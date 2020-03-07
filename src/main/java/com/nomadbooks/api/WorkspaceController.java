@@ -1,0 +1,47 @@
+package com.nomadbooks.api;
+
+import java.io.IOException;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+import com.nomadbooks.service.DocumentProcessingService;
+import com.nomadbooks.service.StorageService;
+
+@Controller
+public class WorkspaceController {
+	private final StorageService storageService;
+	private final DocumentProcessingService documentService;
+
+	@Autowired
+	public WorkspaceController(StorageService storageService, DocumentProcessingService documentService) {
+		this.storageService = storageService;
+		this.documentService = documentService;
+	}
+
+	@GetMapping("/ws/{filename:.+}")
+//	@GetMapping("/ws")
+//	@ResponseBody
+	public String loadDocumentPreview(@PathVariable String filename, ModelMap modelMap) throws IOException {
+		final Resource document = storageService.loadAsResource(filename);
+		
+		documentService.setDocument(document);
+		
+		final List<String> images = documentService.getDocumentPagesImageData();	
+		// return images;
+
+		modelMap.addAttribute("pages", images);
+
+		return "workspace";
+
+		/*
+		 * return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
+		 * "attachment; filename=\"" + file.getFilename() + "\"").body(file);
+		 */
+	}
+}

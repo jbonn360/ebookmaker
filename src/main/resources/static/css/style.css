@@ -1,0 +1,41 @@
+body{
+	background-image: url("/canvas-bg.jpg");
+}
+
+#mainContainer {
+	width: 60%;
+}
+
+#wsMainContainer {
+	text-align: center;	
+}
+
+#wsMainContainer h4{
+	margin-top: 0;	
+}
+
+#wsControls{
+	margin-top: 5px;
+	margin-bottom: 10px;
+}
+
+#wsDocumentContainer{
+	overflow-y: scroll;
+	height: 85vh;
+	background-color: rgba(245, 245, 245, 0.5);
+}
+
+#wsDocumentContainer img{
+	border:1px dotted transparent;
+	max-height: 60vh;
+	margin-bottom: 10px;
+	margin-top: 10px;
+}
+
+#wsDocumentContainer img:hover{
+	border-color:black;
+}
+
+.middle {
+	margin: auto;
+}
