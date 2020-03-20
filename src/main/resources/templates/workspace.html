@@ -1,56 +1,46 @@
-<html xmlns:th="https://www.thymeleaf.org" >
+<html xmlns:th="https://www.thymeleaf.org">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link href="/css/style.css" rel="stylesheet" />
-<link rel="stylesheet"
-	href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" />
 <script
 	src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-<script
-	src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
 </head>
 <body>
 	<div id='mainContainer' class='middle'>
-		<h2>Nomad Books</h2>
-		<br />
+		<header>
+			<div class="logo">NomadBooks.io</div>
+			<!-- <div class="logo">NomadInk.io</div> -->
+			<select id="previewSelect">
+				<option>Preview Mode</option>
+				<option>Overlay</option>
+				<option>Scroll</option>
+			</select> 
+			<!-- <form method="POST" enctype="multipart/form-data" action="/download"> -->
+			<input id="saveButton" type="submit" value="SAVE" />
+			<!-- </form> -->
+			
+		</header>
 
-
-		<div id='wsMainContainer'>
-			<h4>Workspace</h4>
-			<div th:if="${message}">
-				<h2 th:text="${message}" />
-			</div>
-			<div>
-				<div id="wsControls">
-				
-					<button>Overlay</button>
-					<button>Scroll</button>
-					<br/>
-					<select>
-						<option>Kindle</option>
-						<option>iPad</option>
-						<option>Custom</option>
-					</select>
-					<br/>
-					<label>Book pages per page</label>
-					<input type="radio" id="pagesOne" name="pagesPerPage" value="1">
-					<label for="pagesOne">One</label><br>
-					<input type="radio" id="pagesTwo" name="pagesPerPage" value="2">
-					<label for="pagesTwo">Two</label>
-					<br>
+		<aside>
+			<div id='scroll'>
+				<div th:each="pageData: ${pages}">
+					<div id="wsDocumentPageDiv">
+						<img th:src="${pageData}" class='middle' />
+					</div>
 				</div>
-				<form method="POST" enctype="multipart/form-data" action="/download">
+			</div>
+		</aside>
+		<div id='wsMainContainer'>
+				
 
-					<div id='wsDocumentContainer'>
+					<!-- <div id='wsDocumentContainer'>
 						<div th:each="pageData: ${pages}">
 							<div id="wsDocumentPageDiv">
-								<img th:src="${pageData}" class='middle'/>
+								<img th:src="${pageData}" class='middle' />
 							</div>
 						</div>
-					</div>
-				</form>
-			</div>
+					</div> -->
 		</div>
 	</div>
 </body>

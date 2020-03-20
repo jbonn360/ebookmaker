@@ -1,39 +1,94 @@
-body{
+body {
 	background-color: #122D42;
 }
 
+header {
+	/* overflow: auto; */
+	margin-bottom: 20px;
+	margin-top: 15px;
+/* 	width: 100%;
+	position: relative; */
+	
+	display: grid;
+	grid-template-rows: auto;
+	grid-template-columns: auto auto auto;
+	
+	grid-template-areas: "headerLeft headerMid headerRight";
+}
+
+header .logo{
+	grid-area: headerLeft;
+	justify-self: start;
+	align-self: end;	
+}
+
+header select {
+	grid-area: headerMid;
+	justify-self: end;
+	align-self: end;
+}
+
+header input{
+	grid-area: headerRight;
+	justify-self: end;
+	align-self: end;
+}
+
+.logo {
+	font-family: serif;
+	font-size: 35px;
+	color: #fff;
+	height: 1em;
+}
+
 #mainContainer {
-	width: 60%;
+	width: 93%;
+	max-width: 1500px;
+}
+
+#scroll {
+	width: 15%;
+	overflow-y: scroll;
+	max-height: 85vh;
+	padding: 7px;
+	background-color: rgba(245, 245, 245, 0.5);
+}
+
+#scroll img {
+	border: 2px solid black;
+	width: 100%;
+	margin-bottom: 7px;
+}
+
+#previewSelect{
+	/* margin: auto; */
+  	width: 200px;
+/*   	float: none;
+  	display: flex;
+  	position: relative;
+  	bottom: 0;
+  	left 0; */
+  		justify-self: center;
+	align-self: end;
+}
+
+#saveButton{
+	/* float: right; */
+	width: 100px;
+	height: 20px;
 }
 
 #wsMainContainer {
-	text-align: center;	
+	text-align: center;
 }
 
-#wsMainContainer h4{
-	margin-top: 0;	
-}
-
-#wsControls{
-	margin-top: 5px;
-	margin-bottom: 10px;
-}
-
-#wsDocumentContainer{
-	overflow-y: scroll;
+#wsDocumentContainer {
 	height: 85vh;
 	background-color: rgba(245, 245, 245, 0.5);
 }
 
-#wsDocumentContainer img{
-	border:1px dotted transparent;
-	max-height: 60vh;
-	margin-bottom: 10px;
-	margin-top: 10px;
-}
-
-#wsDocumentContainer img:hover{
-	border-color:black;
+#wsDocumentContainer img:hover {
+	border-color: black;
 }
 
 .middle {
