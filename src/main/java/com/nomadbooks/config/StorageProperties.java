@@ -9,6 +9,8 @@ public class StorageProperties {
 	 * Folder location for storing files
 	 */
 	private String location = "upload-dir";
+	//private String location = "test-doc-dir";
+	//private String location = "C:\\Users\\jbonn\\Documents\\temp\\";
 
 	public String getLocation() {
 		return location;

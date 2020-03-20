@@ -23,9 +23,23 @@ public class WorkspaceController {
 		this.storageService = storageService;
 		this.documentService = documentService;
 	}
+	
+//	-------------------TODO: END MY MISERABLE EXISTENCE WHEN DONE PL0X ------------------------------------
+	@GetMapping("/ws")
+	public String testWs(ModelMap modelMap) throws IOException {
+		final Resource document = storageService.loadAsResource("test.pdf");
+		
+		documentService.setDocument(document);
+		
+		final List<String> images = documentService.getDocumentPagesImageData();	
+		// return images;
+
+		modelMap.addAttribute("pages", images);
+
+		return "workspace";
+	}
 
 	@GetMapping("/ws/{filename:.+}")
-//	@GetMapping("/ws")
 //	@ResponseBody
 	public String loadDocumentPreview(@PathVariable String filename, ModelMap modelMap) throws IOException {
 		final Resource document = storageService.loadAsResource(filename);

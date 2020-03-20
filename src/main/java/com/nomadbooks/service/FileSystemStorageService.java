@@ -28,7 +28,7 @@ public class FileSystemStorageService implements StorageService {
 
 	@Autowired
 	public FileSystemStorageService(StorageProperties properties) {
-		this.rootLocation = Paths.get(properties.getLocation());
+		this.rootLocation = Paths.get(properties.getLocation()).toAbsolutePath();
 	}
 
 	@Override
@@ -93,16 +93,16 @@ public class FileSystemStorageService implements StorageService {
 
 	@Override
 	public void deleteAll() {
-		FileSystemUtils.deleteRecursively(rootLocation.toFile());
+		//FileSystemUtils.deleteRecursively(rootLocation.toFile());
 	}
 
 	@Override
 	public void init() {
-		try {
-			Files.createDirectories(rootLocation);
-		}
-		catch (IOException e) {
-			throw new StorageException("Could not initialize storage", e);
-		}
+//		try {
+//			Files.createDirectories(rootLocation);
+//		}
+//		catch (IOException e) {
+//			throw new StorageException("Could not initialize storage", e);
+//		}
 	}
 }

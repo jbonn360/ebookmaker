@@ -1,4 +1,4 @@
-<html xmlns:th="https://www.thymeleaf.org">
+<html xmlns:th="https://www.thymeleaf.org" >
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -23,8 +23,22 @@
 			</div>
 			<div>
 				<div id="wsControls">
-					<button>overlay</button>
-					<button>scroll</button>
+				
+					<button>Overlay</button>
+					<button>Scroll</button>
+					<br/>
+					<select>
+						<option>Kindle</option>
+						<option>iPad</option>
+						<option>Custom</option>
+					</select>
+					<br/>
+					<label>Book pages per page</label>
+					<input type="radio" id="pagesOne" name="pagesPerPage" value="1">
+					<label for="pagesOne">One</label><br>
+					<input type="radio" id="pagesTwo" name="pagesPerPage" value="2">
+					<label for="pagesTwo">Two</label>
+					<br>
 				</div>
 				<form method="POST" enctype="multipart/form-data" action="/download">
 
