@@ -1,10 +1,11 @@
+<!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link href="/css/style.css" rel="stylesheet" />
-<script
-	src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+<!-- <script
+	src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script> -->
 </head>
 <body>
 	<div id='mainContainer' class='middle'>
@@ -15,32 +16,25 @@
 				<option>Preview Mode</option>
 				<option>Overlay</option>
 				<option>Scroll</option>
-			</select> 
+			</select>
 			<!-- <form method="POST" enctype="multipart/form-data" action="/download"> -->
 			<input id="saveButton" type="submit" value="SAVE" />
 			<!-- </form> -->
-			
-		</header>
 
-		<aside>
-			<div id='scroll'>
-				<div th:each="pageData: ${pages}">
-					<div id="wsDocumentPageDiv">
-						<img th:src="${pageData}" class='middle' />
+		</header>
+		<div id='workspaceMain'>
+			<aside>
+				<div id='scroll'>
+					<div th:each="pageData: ${pages}">
+						<div id="wsDocumentPageDiv">
+							<img th:src="${pageData}" class='middle' />
+						</div>
 					</div>
 				</div>
-			</div>
-		</aside>
-		<div id='wsMainContainer'>
-				
-
-					<!-- <div id='wsDocumentContainer'>
-						<div th:each="pageData: ${pages}">
-							<div id="wsDocumentPageDiv">
-								<img th:src="${pageData}" class='middle' />
-							</div>
-						</div>
-					</div> -->
+			</aside>
+			<main> 
+				<div id='workspace'></div>
+			</main>
 		</div>
 	</div>
 </body>
