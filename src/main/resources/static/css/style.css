@@ -1,17 +1,28 @@
 @import url('https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@400;500&display=swap');
 
+/* Containers */
 body, html {
 	background-color: #122D42;
 	font-family: 'Baloo Thambi 2', cursive;
-	height: 100vh;
-	margin: 0;
-	padding: 0;
+	height: calc(100vh - 15px); /* 15px to cater for extra inherited magin at the top */
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+#mainContainer {
+	width: 93%;
+	max-width: 1500px;
+	display: grid;
+	grid-template-rows: 35px auto;
+	grid-template-columns: auto;
+	grid-gap: 12px;
+	margin-top: 15px;
+	height: calc(100% - 15px);
 }
 
 /* Header */
 header {
-	margin-bottom: 20px;
-	margin-top: 15px;
+	height: 100%;
 	display: grid;
 	grid-template-rows: auto;
 	grid-template-columns: auto auto auto;	
@@ -33,7 +44,7 @@ header select { /* Preview DDL */
 	justify-self: center;
 	align-self: end;
 	width: 130px;
-	height: 1.8em;
+	height: 1.6em;
 	background-color: #3E6B89;
 	color: white;
 	border: none;
@@ -56,23 +67,31 @@ header input{ /* SAVE button */
 	color: white;
 	font-family: 'Baloo Thambi 2', cursive;
 	font-size: 20px;
+	font-weight: 500;
 	border:none;
 }
 
-#mainContainer {
-	width: 93%;
-	max-width: 1500px;
+/* General */
+.middle {
+	margin: auto;
 }
+
+/* Home Page */
+
 
 /* Workspace */
 #workspaceMain {
 	display: grid;
-	grid-template-columns: 14% auto;
-	grid-template-rows: 85vh;
+	grid-template-columns: 12% 1fr;
+	grid-template-rows: auto;
+	height: 100%;
+	min-height: 0;
 }
 
 aside, main{
 	display: flex;
+	height: 100%;
+	min-height: 0;
 }
 
 #scroll {
@@ -80,7 +99,7 @@ aside, main{
 	overflow-y: scroll;	
 	padding: 7px;
 	padding-right: 12px;
-	background-color: rgba(245, 245, 245, 0.5);
+	background-color: rgba(245, 245, 245, 0.3);
 	max-height: 100%;
 }
 
@@ -94,14 +113,47 @@ aside, main{
 	margin-left: 12px;
 	width: 100%;
 	height: 100%;
-	background-color: rgba(245, 245, 245, 0.5);	
+	background-color: rgba(245, 245, 245, 0.8);
 	max-height: 100%;
+	
+	position: relative;
 }
 
-#wsDocumentContainer img:hover {
-	border-color: black;
+#workspace canvas, #canvasOverlay{
+	position: absolute;
 }
 
-.middle {
-	margin: auto;
+canvas {
+	/* height: 100%; */
+}
+
+#canvasOverlay {
+	pointer-events: none; /* Only supported by Firefox 3.6+, Chrome and Safari, allows clicks through overlay TODO: find equivalent for IE*/
+	width: 100%;
+	height: 100%;	
+	display: grid;
+	grid-template-columns: auto 250px auto;
+	grid-template-rows: auto 450px auto;
+}
+
+#wsCanvas{
+	width: 100%;
+	height: 100%;
+	float: left;
+}
+
+/* Test */
+#workspaceBG{
+
+}
+
+#canvasOverlay > * {
+	background-color: #122D42CA;
+}
+
+#viewPort{
+	grid-column: 2;
+	grid-row: 2;
+	background-color: rgba(245, 245, 245, 0);
+	border: 3px solid black;
 }
