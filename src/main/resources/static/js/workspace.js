@@ -1,6 +1,8 @@
 $(function() {
-	const canvas = document.getElementById('wsCanvas');
+	const canvas = document.getElementById('canvas');
 	const ctx = canvas.getContext('2d');
+	
+//	fitToContainer(canvas);
 
 	var BB=canvas.getBoundingClientRect();
 	var offsetX=BB.left;
@@ -68,7 +70,6 @@ $(function() {
 
 	// handle mousedown events
 	function myDown(e){
-
 	  // tell the browser we're handling this mouse event
 	  e.preventDefault();
 	  e.stopPropagation();
@@ -156,5 +157,10 @@ $(function() {
 	    startY=my;
 
 	  }
+	}
+	
+	function fitToContainer(canvas){
+		 canvas.width  = canvas.offsetWidth;
+		 canvas.height = canvas.offsetHeight;
 	}
 });

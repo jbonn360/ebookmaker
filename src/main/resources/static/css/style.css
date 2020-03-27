@@ -113,47 +113,38 @@ aside, main{
 	margin-left: 12px;
 	width: 100%;
 	height: 100%;
-	background-color: rgba(245, 245, 245, 0.8);
+	background-color: rgba(245, 245, 245, 1);
 	max-height: 100%;
 	
 	position: relative;
 }
 
-#workspace canvas, #canvasOverlay{
+#workspace canvas, #wsCanvasOverlay{
 	position: absolute;
 }
 
-canvas {
-	/* height: 100%; */
-}
-
-#canvasOverlay {
-	pointer-events: none; /* Only supported by Firefox 3.6+, Chrome and Safari, allows clicks through overlay TODO: find equivalent for IE*/
-	width: 100%;
-	height: 100%;	
-	display: grid;
-	grid-template-columns: auto 250px auto;
-	grid-template-rows: auto 450px auto;
-}
-
-#wsCanvas{
+#workspace canvas {
 	width: 100%;
 	height: 100%;
 	float: left;
 }
 
-/* Test */
-#workspaceBG{
-
+#workspace #overlay {
+	pointer-events: none; /* Only supported by Firefox 3.6+, Chrome and Safari, allows clicks through overlay TODO: find equivalent for IE*/
+	width: 100%;
+	height: 100%;	
+	display: grid;
+	grid-template-columns: auto 392px auto;
+	grid-template-rows: auto 500px auto;
 }
 
-#canvasOverlay > * {
+#workspace #overlay > * {
 	background-color: #122D42CA;
 }
 
-#viewPort{
+#workspace #viewPort{
 	grid-column: 2;
 	grid-row: 2;
 	background-color: rgba(245, 245, 245, 0);
-	border: 3px solid black;
+	border: 2px solid black;
 }
