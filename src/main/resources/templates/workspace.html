@@ -10,8 +10,22 @@
 <!-- JS -->
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"
 	integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo="
-	crossorigin="anonymous"></script>
-<script src="/js/workspace.js"></script>
+	crossorigin="anonymous"></script>	
+
+<script th:inline="javascript">
+	var pageImageData = [[${pages}]];
+	var wsData = [];
+	var curPage = 0;
+	
+	for(var i = 0; i < pageImageData.length; i++){
+		wsData[i] = { imgData: pageImageData[i] };
+	}
+</script>
+
+<script type="text/javascript" src="/js/scrollBar.js"></script>
+<script type="text/javascript" src="/js/canvas.js"></script>
+
+
 </head>
 <body>
 	<div id='mainContainer' class='middle'>
@@ -33,25 +47,28 @@
 				<div id='scroll'>
 					<div th:each="pageData: ${pages}">
 						<div id="wsDocumentPageDiv">
-							<img th:src="${pageData}" class='middle' />
+							<!-- <img th:src="${pageData}" class='middle' /> -->
+							<img th:id="${'page' + pageDataStat.index}" th:src="${pageData}" class='middle' />
 						</div>
 					</div>
 				</div>
 			</aside>
 			<main>
-			<div id='workspace'>					
-					<canvas id="canvas" width=1105.94 height=552></canvas>
-					<div id="overlay">
-						<div></div>
-						<div></div>
-						<div></div>
-						<div></div>
-						<div id="viewPort"></div>
-						<div></div>
-						<div></div>
-						<div></div>
-						<div></div>
-					</div>				
+			<div id='workspace'>
+				<canvas id="canvas"></canvas>
+				<!-- Width and Height are managed by JS -->
+				<div id="overlay">
+					<div></div>
+					<div></div>
+					<div></div>
+					<div></div>
+					<div id="viewPort"></div>
+					<div></div>
+					<div></div>
+					<div></div>
+					<div></div>
+				</div>
+
 			</div>
 			</main>
 		</div>

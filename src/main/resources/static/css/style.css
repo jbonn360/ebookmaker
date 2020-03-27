@@ -107,26 +107,28 @@ aside, main{
 	border: 2px solid black;
 	width: 100%;
 	margin-bottom: 7px;
+	cursor: pointer;
 }
+
+/* Actual Workspace Area
+
+-------- HTML WS Area Layers -------
+1 = #workspace div
+2 = html canvas
+3 = #overlay grid div (all 8 divs have blue background except the viewport in the middle) 
+-------- WS Area Layers -------*/
 
 #workspace {
 	margin-left: 12px;
 	width: 100%;
 	height: 100%;
-	background-color: rgba(245, 245, 245, 1);
-	max-height: 100%;
-	
+	background-color: rgba(245, 245, 245, 0.5);
+	max-height: 100%;	
 	position: relative;
 }
 
-#workspace canvas, #wsCanvasOverlay{
+#workspace canvas, #overlay{
 	position: absolute;
-}
-
-#workspace canvas {
-	width: 100%;
-	height: 100%;
-	float: left;
 }
 
 #workspace #overlay {
@@ -138,13 +140,21 @@ aside, main{
 	grid-template-rows: auto 500px auto;
 }
 
-#workspace #overlay > * {
-	background-color: #122D42CA;
+#workspace canvas{
+	width: 100%;
+	height: 100%;
+	float: left;
 }
 
+/* The actual overlay - What we DONT want of the page */
+#workspace #overlay > * {
+	background-color: #122D42BA;
+}
+
+/* The view port - What we DO want of the page */
 #workspace #viewPort{
 	grid-column: 2;
 	grid-row: 2;
 	background-color: rgba(245, 245, 245, 0);
-	border: 2px solid black;
+	border: 2px dashed black;
 }
