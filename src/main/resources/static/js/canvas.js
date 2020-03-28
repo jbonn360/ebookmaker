@@ -1,11 +1,12 @@
-$(function() {	
+$(function() {
 	const canvas = document.getElementById('canvas');
 	const ctx = canvas.getContext('2d');
-	
-	//console.log(pagesData.length);
+
+	// console.log(pagesData.length);
 	console.log(curPage);
 
 	fitToContainer(canvas);
+	initScrollBar();
 
 	var BB = canvas.getBoundingClientRect();
 	var offsetX = BB.left;
@@ -18,15 +19,18 @@ $(function() {
 	var startX;
 	var startY;
 
-	// the current page being worked on
+	// init the current page being worked on
 	var page = {
 		x : 150,
 		y : 100,
 		width : 450,
 		height : 500,
-		imgData : wsData[curPage].imgData,
+		image : new Image(450, 500),
 		isDragging : false
 	};
+	// setting page image base64 data
+	page.image.src = wsData[curPage].imgData;
+	// page.image.onMouseOver="this.style.cursor='pointer'";
 
 	// listen for mouse events
 	canvas.onmousedown = myDown;
@@ -46,13 +50,14 @@ $(function() {
 		clear();
 
 		// redraw page
-		if (page != null) {
-			var image = new Image();
-
-			image.onload = function() {
-				ctx.drawImage(image, page.x, page.y, page.width, page.height);
-			}
-			image.src = page.imgData;
+		if (!page.image.naturalWidth) {
+			page.image.onload = function() {
+				ctx.drawImage(page.image, page.x, page.y, page.width,
+						page.height);
+			};
+		} else {
+			ctx.drawImage(page.image, page.x, page.y, page.width,
+					page.height);
 		}
 	}
 
@@ -95,16 +100,27 @@ $(function() {
 
 	// handle mouse moves
 	function myMove(e) {
+		// get the current mouse position
+		var mx = parseInt(e.clientX - offsetX);
+		var my = parseInt(e.clientY - offsetY);
+		
+		// if mouse is over page
+		if((mx >= page.x && mx <= (page.x + page.width)) && 
+				(my >= page.y && my <= (page.y + page.height))){
+			if(canvas.style.cursor !== 'move'){
+				canvas.style.cursor = 'move';
+			}
+		}else{
+			if(canvas.style.cursor !== 'default'){
+				canvas.style.cursor = 'default';
+			}
+		}
+		
 		// if we're dragging anything...
 		if (dragok) {
-
 			// tell the browser we're handling this mouse event
 			e.preventDefault();
 			e.stopPropagation();
-
-			// get the current mouse position
-			var mx = parseInt(e.clientX - offsetX);
-			var my = parseInt(e.clientY - offsetY);
 
 			// calculate the distance the mouse has moved
 			// since the last mousemove
@@ -124,7 +140,6 @@ $(function() {
 			// reset the starting mouse position for the next mousemove
 			startX = mx;
 			startY = my;
-
 		}
 	}
 
@@ -132,5 +147,13 @@ $(function() {
 		// Set the internal size to match
 		canvas.width = canvas.offsetWidth;
 		canvas.height = canvas.offsetHeight;
+	}
+	
+	function initScrollBar(){
+		$("#scroll img").click(function() {
+			var id = $(this).attr('id');
+			curPage = id.replace('page', '');
+			draw();
+		});
 	}
 });
