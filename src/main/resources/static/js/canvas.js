@@ -1,41 +1,45 @@
 $(function() {
 	const canvas = document.getElementById('canvas');
-	const ctx = canvas.getContext('2d');
+	const ctx = canvas.getContext('2d');	
+	// holds data about all transformations done to each page
+	const workspaceData = [];
 
-	// console.log(pagesData.length);
-	console.log(curPage);
+	fitToContainer(canvas);	
 
-	fitToContainer(canvas);
-	initScrollBar();
-
+	// canvas properties
 	var BB = canvas.getBoundingClientRect();
 	var offsetX = BB.left;
 	var offsetY = BB.top;
 	var WIDTH = canvas.width;
 	var HEIGHT = canvas.height;
 
-	// drag related variables
+	// drag related variable
 	var dragok = false;
-	var startX;
-	var startY;
 
-	// init the current page being worked on
-	var page = {
-		x : 150,
-		y : 100,
-		width : 450,
-		height : 500,
-		image : new Image(450, 500),
-		isDragging : false
-	};
-	// setting page image base64 data
-	page.image.src = wsData[curPage].imgData;
-	// page.image.onMouseOver="this.style.cursor='pointer'";
+	// page spawn properties
+	var startX = 150;
+	var startY = 100;
+	var startWidth = 450;
+	var startHeight = 500;
+	
+	// initialising components
+	initScrollBar();
+	initWorkspaceData();
+
+	// has another page been selected?
+	var pageChanged = true;
+
+	// the currently selected page
+	var currentPageNumber = 0;
+
+	// container that handles current page graphic image
+	var currentPage = workspaceData[0];
 
 	// listen for mouse events
 	canvas.onmousedown = myDown;
 	canvas.onmouseup = myUp;
-	canvas.onmousemove = myMove;
+	canvas.onmouseleave = myUp; // stop dragging page if mouse leaves canvas
+	canvas.onmousemove = myMove;	
 
 	// call to draw the scene
 	draw();
@@ -49,15 +53,21 @@ $(function() {
 	function draw() {
 		clear();
 
-		// redraw page
-		if (!page.image.naturalWidth) {
-			page.image.onload = function() {
-				ctx.drawImage(page.image, page.x, page.y, page.width,
-						page.height);
+		// if the selected page has changed
+		if (pageChanged) {
+			currentPage = workspaceData[currentPageNumber];
+			pageChanged = false;
+		}
+
+		// redraw page - uses image caching to increase efficiency
+		if (!currentPage.image.naturalWidth) {
+			currentPage.image.onload = function() {
+				ctx.drawImage(currentPage.image, currentPage.x, currentPage.y,
+						currentPage.width, currentPage.height);
 			};
 		} else {
-			ctx.drawImage(page.image, page.x, page.y, page.width,
-					page.height);
+			ctx.drawImage(currentPage.image, currentPage.x, currentPage.y,
+					currentPage.width, currentPage.height);
 		}
 	}
 
@@ -74,11 +84,12 @@ $(function() {
 		// test page to see if mouse is inside
 		dragok = false;
 		// test if the mouse is inside this rect
-		if (mx > page.x && mx < page.x + page.width && my > page.y
-				&& my < page.y + page.height) {
+		if (mx > currentPage.x && mx < currentPage.x + currentPage.width
+				&& my > currentPage.y
+				&& my < currentPage.y + currentPage.height) {
 			// if yes, set that rects isDragging=true
 			dragok = true;
-			page.isDragging = true;
+			currentPage.isDragging = true;
 		}
 		// save the current mouse position
 		startX = mx;
@@ -94,8 +105,8 @@ $(function() {
 		// clear all the dragging flags
 		dragok = false;
 
-		// raise 'dragging' flag
-		page.isDragging = false;
+		// stop dragging
+		currentPage.isDragging = false;
 	}
 
 	// handle mouse moves
@@ -103,19 +114,19 @@ $(function() {
 		// get the current mouse position
 		var mx = parseInt(e.clientX - offsetX);
 		var my = parseInt(e.clientY - offsetY);
-		
+
 		// if mouse is over page
-		if((mx >= page.x && mx <= (page.x + page.width)) && 
-				(my >= page.y && my <= (page.y + page.height))){
-			if(canvas.style.cursor !== 'move'){
+		if ((mx >= currentPage.x && mx <= (currentPage.x + currentPage.width))
+				&& (my >= currentPage.y && my <= (currentPage.y + currentPage.height))) {
+			if (canvas.style.cursor !== 'move') {
 				canvas.style.cursor = 'move';
 			}
-		}else{
-			if(canvas.style.cursor !== 'default'){
+		} else {
+			if (canvas.style.cursor !== 'default') {
 				canvas.style.cursor = 'default';
 			}
 		}
-		
+
 		// if we're dragging anything...
 		if (dragok) {
 			// tell the browser we're handling this mouse event
@@ -129,9 +140,9 @@ $(function() {
 
 			// move page by the distance the mouse has moved
 			// since the last mousemove
-			if (page.isDragging) {
-				page.x += dx;
-				page.y += dy;
+			if (currentPage.isDragging) {
+				currentPage.x += dx;
+				currentPage.y += dy;
 			}
 
 			// redraw the scene with the new rect positions
@@ -141,6 +152,9 @@ $(function() {
 			startX = mx;
 			startY = my;
 		}
+		
+		//update the workspace data
+		workspaceData[currentPageNumber] = currentPage;
 	}
 
 	function fitToContainer(canvas) {
@@ -148,12 +162,30 @@ $(function() {
 		canvas.width = canvas.offsetWidth;
 		canvas.height = canvas.offsetHeight;
 	}
-	
-	function initScrollBar(){
+
+	function initScrollBar() {
 		$("#scroll img").click(function() {
+			// switching to the new page
 			var id = $(this).attr('id');
-			curPage = id.replace('page', '');
+			currentPageNumber = id.replace('page', '');
+			pageChanged = true;
+			console.log("scroll img is calling draw");
 			draw();
 		});
+	}
+	
+	// populates workspace data with initial values
+	function initWorkspaceData() {
+		for (var i = 0; i < pageImageData.length; i++) {
+			workspaceData[i] = {
+				x : startX,
+				y : startY,
+				width : startWidth,
+				height : startHeight,
+				image : new Image(startWidth, startHeight),
+				isDragging : false
+			};
+			workspaceData[i].image.src = pageImageData[i];
+		}
 	}
 });

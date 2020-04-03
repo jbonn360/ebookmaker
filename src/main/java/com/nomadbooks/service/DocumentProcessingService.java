@@ -37,6 +37,7 @@ public class DocumentProcessingService {
 				image = renderer.renderImage(i);			
 				ImageIO.write(image, "jpg", baos);
 				result.add(utils.generateImageData(baos));
+				baos.reset();
 			}
 		}		
 		
