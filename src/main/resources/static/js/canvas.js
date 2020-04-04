@@ -164,9 +164,15 @@ $(function() {
 	}
 
 	function initScrollBar() {
-		$("#scroll img").click(function() {
+		const selectedPageBGColor = "#F78536"; // save color as SAVE CTA button
+		
+		$("#page0").parent().css("background-color",  selectedPageBGColor);
+		
+		$("#scroll .scrollPageContainer").click(function() {
 			// switching to the new page
-			var id = $(this).attr('id');
+			$("#scroll .scrollPageContainer").css("background-color",  "transparent");
+			$(this).css("background-color",  selectedPageBGColor);
+			var id = $(this).find('img').attr('id');
 			currentPageNumber = id.replace('page', '');
 			pageChanged = true;
 			console.log("scroll img is calling draw");

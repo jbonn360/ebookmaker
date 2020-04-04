@@ -7,6 +7,7 @@ body, html {
 	height: calc(100vh - 15px); /* 15px to cater for extra inherited magin at the top */
 	margin: 0 !important;
 	padding: 0 !important;
+	overflow-y: hidden;	
 }
 
 #mainContainer {
@@ -97,17 +98,26 @@ aside, main{
 #scroll {
 	width: 100%;
 	overflow-y: scroll;	
+	overflow-x: hidden;
 	padding: 7px;
-	padding-right: 12px;
+	padding-right: 18px;
 	background-color: rgba(245, 245, 245, 0.3);
 	max-height: 100%;
 }
 
-#scroll img {
-	border: 2px solid black;
+#scroll .scrollPageContainer {
 	width: 100%;
 	margin-bottom: 7px;
+	/* background-color: orange; */
+	border-radius: 7px;
+	padding: 4px;
+	display:inline-flex;
 	cursor: pointer;
+}
+
+#scroll img {
+	width: calc(100% - 4px);
+	border: 2px solid black;
 }
 
 /* Actual Workspace Area
@@ -136,8 +146,8 @@ aside, main{
 	width: 100%;
 	height: 100%;	
 	display: grid;
-	grid-template-columns: auto 486px auto;
-	grid-template-rows: auto 620px auto;
+	grid-template-columns: auto 396px auto;
+	grid-template-rows: auto 500px auto;
 }
 
 #workspace canvas{
