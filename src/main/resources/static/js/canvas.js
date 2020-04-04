@@ -1,10 +1,11 @@
 $(function() {
+	const DEVICE = "kindle";
 	const canvas = document.getElementById('canvas');
-	const ctx = canvas.getContext('2d');	
+	const ctx = canvas.getContext('2d');
 	// holds data about all transformations done to each page
-	const workspaceData = [];
+	const workspaceData = [];	
 
-	fitToContainer(canvas);	
+	fitToContainer(canvas);
 
 	// canvas properties
 	var BB = canvas.getBoundingClientRect();
@@ -21,8 +22,10 @@ $(function() {
 	var startY = 100;
 	var startWidth = 450;
 	var startHeight = 500;
-	
+
 	// initialising components
+	sizeViewPort();
+	// initWorkspaceElement();
 	initScrollBar();
 	initWorkspaceData();
 
@@ -37,9 +40,16 @@ $(function() {
 
 	// listen for mouse events
 	canvas.onmousedown = myDown;
+	canvas.ontouchstart = myDown;
+
 	canvas.onmouseup = myUp;
 	canvas.onmouseleave = myUp; // stop dragging page if mouse leaves canvas
-	canvas.onmousemove = myMove;	
+	canvas.ontouchend = myUp;
+
+	canvas.onmousemove = myMove;
+	canvas.ontouchmove = myMove;
+
+	window.onresize = resizeCanvas;
 
 	// call to draw the scene
 	draw();
@@ -73,6 +83,8 @@ $(function() {
 
 	// handle mousedown events
 	function myDown(e) {
+		// console.log("myDown");
+
 		// tell the browser we're handling this mouse event
 		e.preventDefault();
 		e.stopPropagation();
@@ -98,6 +110,8 @@ $(function() {
 
 	// handle mouseup events
 	function myUp(e) {
+		// console.log("myUp");
+
 		// tell the browser we're handling this mouse event
 		e.preventDefault();
 		e.stopPropagation();
@@ -111,6 +125,8 @@ $(function() {
 
 	// handle mouse moves
 	function myMove(e) {
+		// console.log("myMove");
+
 		// get the current mouse position
 		var mx = parseInt(e.clientX - offsetX);
 		var my = parseInt(e.clientY - offsetY);
@@ -152,8 +168,8 @@ $(function() {
 			startX = mx;
 			startY = my;
 		}
-		
-		//update the workspace data
+
+		// update the workspace data
 		workspaceData[currentPageNumber] = currentPage;
 	}
 
@@ -165,21 +181,22 @@ $(function() {
 
 	function initScrollBar() {
 		const selectedPageBGColor = "#F78536"; // save color as SAVE CTA button
-		
-		$("#page0").parent().css("background-color",  selectedPageBGColor);
-		
-		$("#scroll .scrollPageContainer").click(function() {
-			// switching to the new page
-			$("#scroll .scrollPageContainer").css("background-color",  "transparent");
-			$(this).css("background-color",  selectedPageBGColor);
-			var id = $(this).find('img').attr('id');
-			currentPageNumber = id.replace('page', '');
-			pageChanged = true;
-			console.log("scroll img is calling draw");
-			draw();
-		});
+
+		$("#page0").parent().css("background-color", selectedPageBGColor);
+
+		$("#scroll .scrollPageContainer").click(
+				function() {
+					// switching to the new page
+					$("#scroll .scrollPageContainer").css("background-color",
+							"transparent");
+					$(this).css("background-color", selectedPageBGColor);
+					var id = $(this).find('img').attr('id');
+					currentPageNumber = id.replace('page', '');
+					pageChanged = true;
+					draw();
+				});
 	}
-	
+
 	// populates workspace data with initial values
 	function initWorkspaceData() {
 		for (var i = 0; i < pageImageData.length; i++) {
@@ -194,4 +211,34 @@ $(function() {
 			workspaceData[i].image.src = pageImageData[i];
 		}
 	}
+
+	function sizeViewPort() {
+		var aspectRatio = -1;
+
+		if (DEVICE == "kindle") {
+			aspectRatio = 1.35074626866;
+		} else {
+			aspectRatio = 1;
+		}
+
+		const viewPortHeight = $("#workspace #viewPort").height();
+		var viewPortWidth = viewPortHeight / aspectRatio;
+
+		$("#workspace #overlay").css("grid-template-columns",
+				"auto " + viewPortWidth + "px auto");
+		// $("#workspace #viewPort").width(viewPortWidth);
+
+	}
+
+	function resizeCanvas() {
+		fitToContainer(canvas);
+		sizeViewPort();
+		draw();
+	}
+
+	// function initWorkspaceElement() {
+	// $(window).resize(function() {
+	// fitToContainer(canvas);
+	// });
+	// }
 });

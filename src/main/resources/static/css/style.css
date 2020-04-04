@@ -108,7 +108,6 @@ aside, main{
 #scroll .scrollPageContainer {
 	width: 100%;
 	margin-bottom: 7px;
-	/* background-color: orange; */
 	border-radius: 7px;
 	padding: 4px;
 	display:inline-flex;
@@ -146,8 +145,8 @@ aside, main{
 	width: 100%;
 	height: 100%;	
 	display: grid;
-	grid-template-columns: auto 396px auto;
-	grid-template-rows: auto 500px auto;
+	grid-template-columns: auto 100px auto;
+	grid-template-rows: auto 90% auto;
 }
 
 #workspace canvas{
