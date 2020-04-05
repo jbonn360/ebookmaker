@@ -3,9 +3,9 @@ $(function() {
 	const canvas = document.getElementById('canvas');
 	const ctx = canvas.getContext('2d');
 	// holds data about all transformations done to each page
-	const workspaceData = [];	
+	const workspaceData = [];
 
-	fitToContainer(canvas);
+	fitToContainer();
 
 	// canvas properties
 	var BB = canvas.getBoundingClientRect();
@@ -20,12 +20,10 @@ $(function() {
 	// page spawn properties
 	var startX = 150;
 	var startY = 100;
-	var startWidth = 450;
-	var startHeight = 500;
+	var startHeight = 800;
 
 	// initialising components
-	sizeViewPort();
-	// initWorkspaceElement();
+	resizeViewPort();
 	initScrollBar();
 	initWorkspaceData();
 
@@ -173,7 +171,7 @@ $(function() {
 		workspaceData[currentPageNumber] = currentPage;
 	}
 
-	function fitToContainer(canvas) {
+	function fitToContainer() {
 		// Set the internal size to match
 		canvas.width = canvas.offsetWidth;
 		canvas.height = canvas.offsetHeight;
@@ -199,20 +197,30 @@ $(function() {
 
 	// populates workspace data with initial values
 	function initWorkspaceData() {
+		var naturalAspectRatio = -1;
+
 		for (var i = 0; i < pageImageData.length; i++) {
 			workspaceData[i] = {
 				x : startX,
 				y : startY,
-				width : startWidth,
+				width : -1,
 				height : startHeight,
-				image : new Image(startWidth, startHeight),
+				image : new Image(),
 				isDragging : false
 			};
+
+			// assign page image source and dimensions using the natural aspect
+			// ratio of the image
 			workspaceData[i].image.src = pageImageData[i];
+			workspaceData[i].image.height = startHeight;
+			naturalAspectRatio = workspaceData[i].image.naturalHeight
+					/ workspaceData[i].image.naturalWidth;
+			workspaceData[i].width = workspaceData[i].image.width = workspaceData[i].height
+					/ naturalAspectRatio;
 		}
 	}
 
-	function sizeViewPort() {
+	function resizeViewPort() {
 		var aspectRatio = -1;
 
 		if (DEVICE == "kindle") {
@@ -226,19 +234,80 @@ $(function() {
 
 		$("#workspace #overlay").css("grid-template-columns",
 				"auto " + viewPortWidth + "px auto");
-		// $("#workspace #viewPort").width(viewPortWidth);
-
 	}
 
 	function resizeCanvas() {
-		fitToContainer(canvas);
-		sizeViewPort();
+		var oldWidth = canvas.width;
+		var oldHeight = canvas.height;
+
+		fitToContainer();
+		repositionPage(oldWidth, oldHeight);
+		resizePage(oldHeight);
+		resizeViewPort();
+
 		draw();
 	}
 
-	// function initWorkspaceElement() {
-	// $(window).resize(function() {
-	// fitToContainer(canvas);
-	// });
-	// }
+	function repositionPage(canvasOldWidth, canvasOldHeight) {
+		var oldMidX = canvasOldWidth / 2;
+		var newMidX = canvas.width / 2;
+
+		var resizeRatioY = canvas.height / canvasOldHeight;
+
+		// console.log(newMidX + " + ( " + oldMidX + " - " currentPage.x + "
+		// )");
+
+		// console.log("oldMidX: " + oldMidX);
+		// console.log("newMidX: " + newMidX);
+		// console.log("posX: " + currentPage.x);
+
+		currentPage.x = currentPage.image.x = newMidX
+				- (oldMidX - currentPage.x);
+
+		// console.log("newPosX: " + currentPage.x);
+		// console.log("---------------------------------------")
+
+		currentPage.y = currentPage.image.y = currentPage.y * resizeRatioY;
+
+		// console.log("currentPage.x: " + currentPage.x);
+		// console.log("currentPage.y: " + currentPage.y);
+	}
+
+	function resizePage(canvasOldHeight) {
+		// change page height and width to stay to scale while maintaining the
+		// aspect ratio of the page image
+		var naturalAspectRatio = currentPage.image.naturalHeight
+				/ currentPage.image.naturalWidth;
+		var oldWidth = currentPage.width;
+
+		currentPage.height = currentPage.image.height = currentPage.height
+				* (canvas.height / canvasOldHeight);
+
+		currentPage.width = currentPage.image.width = currentPage.height
+				/ naturalAspectRatio;
+
+		// reposition on the X to keep page in the middle, as its width has
+		// changed
+		var pageMid = currentPage.width / 2;
+		var pageMidLocation = currentPage.x + pageMid;
+		var widthChange = oldWidth - currentPage.width;
+		
+		var canvasMid = canvas.width / 2;
+		var resizeRatio = currentPage.width / oldWidth;
+		
+		// distance from canvas mid relative to change in width
+		var newDistanceFromMid = (canvasMid - currentPage.x) / resizeRatio;
+
+		// if page mid is on the right of canvas mid
+		if (pageMidLocation < canvasMid) {
+			currentPage.x = currentPage.x + widthChange + newDistanceFromMid;
+		} 
+	//	else if (pageMidLocation > canvas.width / 2) {
+//			currentPage.x = currentPage.x - ((oldWidth - currentPage.width));
+//		} else {
+//			currentPage.x = currentPage.x
+//					+ ((oldWidth - currentPage.width) / 2);
+//		}
+
+	}
 });
