@@ -38,8 +38,8 @@ $(function() {
 	// the currently selected page
 	var currentPageNumber = 0;
 
-	// container that handles current page graphic image
-	var currentPage = workspaceData[0];
+	// container that handles current page graphic image and render processes
+	var currentPage = loadCurrentPage();
 
 	// listen for mouse events
 	canvas.onmousedown = myDown;
@@ -68,7 +68,8 @@ $(function() {
 
 		// if the selected page has changed
 		if (pageChanged) {
-			currentPage = workspaceData[currentPageNumber];
+			//currentPage = workspaceData[currentPageNumber];
+			currentPage = loadCurrentPage();
 			pageChanged = false;
 		}
 
@@ -173,7 +174,8 @@ $(function() {
 		}
 
 		// update the workspace data
-		workspaceData[currentPageNumber] = currentPage;
+		workspaceData[currentPageNumber].x = currentPage.x;
+		workspaceData[currentPageNumber].y = currentPage.y;
 	}
 
 	function fitToContainer() {
@@ -224,6 +226,35 @@ $(function() {
 					/ naturalAspectRatio;
 		}
 	}
+	
+	// initialise the 2 zoom buttons at the bottom left
+	function initZoomControls() {
+		// total zoom levels
+		const zoomLevels = 4;
+		
+		const max = 1;
+		const min = 0.5				
+		
+		const unit = (max - min) / zoomLevels;
+
+		$("#btnZoomIn").click(function() {
+			if (zoom < max) {
+				zoom = zoom + unit;
+				resizeViewPort();
+				currentPage = loadCurrentPage();
+				draw();
+			}
+		});
+
+		$("#btnZoomOut").click(function() {
+			if (zoom > 0.5) {
+				zoom = zoom - unit;
+				resizeViewPort();
+				currentPage = loadCurrentPage();
+				draw();
+			}
+		});
+	}
 
 	function resizeViewPort() {
 		// get the aspect ratio
@@ -253,14 +284,14 @@ $(function() {
 		var oldHeight = canvas.height;
 
 		fitToContainer();
-		repositionPage(oldWidth, oldHeight);
-		resizePage(oldHeight);
+		repositionPageOnCanvasSizeChange(oldWidth, oldHeight);
+		resizePageOnCanvasSizeChange(oldHeight);
 		resizeViewPort();
 
 		draw();
 	}
 
-	function repositionPage(canvasOldWidth, canvasOldHeight) {
+	function repositionPageOnCanvasSizeChange(canvasOldWidth, canvasOldHeight) {
 		var oldMidX = canvasOldWidth / 2;
 		var newMidX = canvas.width / 2;
 
@@ -272,7 +303,7 @@ $(function() {
 		currentPage.y = currentPage.image.y = currentPage.y * resizeRatioY;
 	}
 
-	function resizePage(canvasOldHeight) {
+	function resizePageOnCanvasSizeChange(canvasOldHeight) {
 		// change page height and width to stay to scale while maintaining the
 		// aspect ratio of the page image
 		var naturalAspectRatio = currentPage.image.naturalHeight
@@ -285,38 +316,42 @@ $(function() {
 		currentPage.width = currentPage.image.width = currentPage.height
 				/ naturalAspectRatio;
 
-		// reposition on the X to keep page in the middle, as its width has
-		// changed. I.E, keep it looking like the shrinking and expanding is
-		// happening from the middle of the canvas
-		var canvasMid = canvas.width / 2;
 		var resizeRatio = currentPage.width / oldWidth;
-		var distanceFromMid = currentPage.x - canvasMid;
+		currentPage.x = repositionAroundMidLine(currentPage.x, resizeRatio, canvas.width / 2);
+	}
+	
+	function repositionAroundMidLine(position, resizeRatio, midPoint){
+		// reposition the entered position around midPoint according resizeRatio
+		// I.E, keep it looking like the shrinking and expanding is
+		// happening around the midPoint	
+		var distanceFromMid = position - midPoint;
 		var newDistanceFromMid = distanceFromMid * resizeRatio;
 
-		currentPage.x = currentPage.x + (newDistanceFromMid - distanceFromMid);
-	}
-
-	function initZoomControls() {
-		const zoomUnit = 0.2;
-
-		$("#btnZoomIn").click(function() {
-			if (zoom < 1) {
-				zoom = zoom + zoomUnit;
-				resizeViewPort();
-			}
-		});
-
-		$("#btnZoomOut").click(function() {
-			if (zoom > 0.5) {
-				zoom = zoom - zoomUnit;
-				resizeViewPort();
-			}
-		});
-
+		return position + (newDistanceFromMid - distanceFromMid);
 	}
 
 	function getViewPortHeightPercent() {
 		const viewPort = $("#workspace #viewPort");
 		return (viewPort.height() / viewPort.parent().height()) * 100;
+	}
+	
+	// loads current page's graphical representation and applies 
+	// zoom to it
+	function loadCurrentPage(){
+		const currentPageRaw = workspaceData[currentPageNumber];		
+		const zoomResizeRatio = (currentPageRaw.x * zoom) / currentPageRaw.x;
+		
+		var result = {
+				x : repositionAroundMidLine(currentPageRaw.x, zoomResizeRatio, canvas.width/2),
+				y : repositionAroundMidLine(currentPageRaw.y, zoomResizeRatio, canvas.height/2),
+				width : currentPageRaw.width * zoom,
+				height : currentPageRaw.height * zoom,
+				image : currentPageRaw.image,
+				isDragging : currentPageRaw.isDragging
+		};
+		
+		console.log(result);
+		
+		return result;
 	}
 });
