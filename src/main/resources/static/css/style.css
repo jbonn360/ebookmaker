@@ -167,3 +167,19 @@ aside, main{
 	background-color: rgba(245, 245, 245, 0);
 	border: 2px dashed black;
 }
+
+
+#workspace #zoomControls{
+	position: absolute;
+	z-index: 1;
+	margin-left: 8px;
+	bottom: 6px;
+}
+
+#workspace #zoomControls input{
+	margin-right: 3px;
+	border-radius: 3px;
+	border:none;
+	font-size: 18px;
+	width: 2em;
+}

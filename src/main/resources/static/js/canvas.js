@@ -14,18 +14,23 @@ $(function() {
 	var WIDTH = canvas.width;
 	var HEIGHT = canvas.height;
 
-	// drag related variable
+	// drag related variables
 	var dragok = false;
 
 	// page spawn properties
 	var startX = 150;
 	var startY = 100;
-	var startHeight = 800;
+	var startHeight = 350;
+
+	// zoom related variables
+	var zoom = 1;
+	var viewPortBaseHeightPercent = getViewPortHeightPercent();
 
 	// initialising components
 	resizeViewPort();
 	initScrollBar();
 	initWorkspaceData();
+	initZoomControls();
 
 	// has another page been selected?
 	var pageChanged = true;
@@ -221,19 +226,26 @@ $(function() {
 	}
 
 	function resizeViewPort() {
+		// get the aspect ratio
 		var aspectRatio = -1;
-
 		if (DEVICE == "kindle") {
 			aspectRatio = 1.35074626866;
 		} else {
 			aspectRatio = 1;
 		}
 
-		const viewPortHeight = $("#workspace #viewPort").height();
-		var viewPortWidth = viewPortHeight / aspectRatio;
+		var overlayGrid = $("#workspace #overlay");
 
-		$("#workspace #overlay").css("grid-template-columns",
-				"auto " + viewPortWidth + "px auto");
+		// get the final height percent and set it
+		const heightPercent = viewPortBaseHeightPercent * zoom;
+		overlayGrid.css("grid-template-rows", "auto " + heightPercent
+				+ "% auto");
+
+		// get the height in px and set the width
+		const height = $("#workspace #viewPort").height();
+		var width = height / aspectRatio;
+
+		overlayGrid.css("grid-template-columns", "auto " + width + "px auto");
 	}
 
 	function resizeCanvas() {
@@ -254,23 +266,10 @@ $(function() {
 
 		var resizeRatioY = canvas.height / canvasOldHeight;
 
-		// console.log(newMidX + " + ( " + oldMidX + " - " currentPage.x + "
-		// )");
-
-		// console.log("oldMidX: " + oldMidX);
-		// console.log("newMidX: " + newMidX);
-		// console.log("posX: " + currentPage.x);
-
 		currentPage.x = currentPage.image.x = newMidX
 				- (oldMidX - currentPage.x);
 
-		// console.log("newPosX: " + currentPage.x);
-		// console.log("---------------------------------------")
-
 		currentPage.y = currentPage.image.y = currentPage.y * resizeRatioY;
-
-		// console.log("currentPage.x: " + currentPage.x);
-		// console.log("currentPage.y: " + currentPage.y);
 	}
 
 	function resizePage(canvasOldHeight) {
@@ -287,27 +286,37 @@ $(function() {
 				/ naturalAspectRatio;
 
 		// reposition on the X to keep page in the middle, as its width has
-		// changed
-		var pageMid = currentPage.width / 2;
-		var pageMidLocation = currentPage.x + pageMid;
-		var widthChange = oldWidth - currentPage.width;
-		
+		// changed. I.E, keep it looking like the shrinking and expanding is
+		// happening from the middle of the canvas
 		var canvasMid = canvas.width / 2;
 		var resizeRatio = currentPage.width / oldWidth;
-		
-		// distance from canvas mid relative to change in width
-		var newDistanceFromMid = (canvasMid - currentPage.x) / resizeRatio;
+		var distanceFromMid = currentPage.x - canvasMid;
+		var newDistanceFromMid = distanceFromMid * resizeRatio;
 
-		// if page mid is on the right of canvas mid
-		if (pageMidLocation < canvasMid) {
-			currentPage.x = currentPage.x + widthChange + newDistanceFromMid;
-		} 
-	//	else if (pageMidLocation > canvas.width / 2) {
-//			currentPage.x = currentPage.x - ((oldWidth - currentPage.width));
-//		} else {
-//			currentPage.x = currentPage.x
-//					+ ((oldWidth - currentPage.width) / 2);
-//		}
+		currentPage.x = currentPage.x + (newDistanceFromMid - distanceFromMid);
+	}
 
+	function initZoomControls() {
+		const zoomUnit = 0.2;
+
+		$("#btnZoomIn").click(function() {
+			if (zoom < 1) {
+				zoom = zoom + zoomUnit;
+				resizeViewPort();
+			}
+		});
+
+		$("#btnZoomOut").click(function() {
+			if (zoom > 0.5) {
+				zoom = zoom - zoomUnit;
+				resizeViewPort();
+			}
+		});
+
+	}
+
+	function getViewPortHeightPercent() {
+		const viewPort = $("#workspace #viewPort");
+		return (viewPort.height() / viewPort.parent().height()) * 100;
 	}
 });
