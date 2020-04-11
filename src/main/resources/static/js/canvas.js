@@ -33,7 +33,7 @@ $(function() {
 	initZoomControls();
 
 	// has another page been selected?
-	var pageChanged = true;
+	var pageChanged = false;
 
 	// the currently selected page
 	var currentPageNumber = 0;
@@ -87,8 +87,6 @@ $(function() {
 
 	// handle mousedown events
 	function myDown(e) {
-		// console.log("myDown");
-
 		// tell the browser we're handling this mouse event
 		e.preventDefault();
 		e.stopPropagation();
@@ -114,8 +112,6 @@ $(function() {
 
 	// handle mouseup events
 	function myUp(e) {
-		// console.log("myUp");
-
 		// tell the browser we're handling this mouse event
 		e.preventDefault();
 		e.stopPropagation();
@@ -125,6 +121,16 @@ $(function() {
 
 		// stop dragging
 		currentPage.isDragging = false;
+		
+		// update the workspace data with the location adjustments. reverse the
+		// equation used to apply the zoom so we get the REAL position of the page
+		const currentPageOriginal = workspaceData[currentPageNumber];
+		const resizeRatioInverse = currentPageOriginal.x / (currentPageOriginal.x * zoom);
+		const currentPageXNoZoom = repositionAroundMidLine(currentPage.x, resizeRatioInverse, canvas.width/2);
+		const currentPageYNoZoom = repositionAroundMidLine(currentPage.y, resizeRatioInverse, canvas.height/2);
+		
+		workspaceData[currentPageNumber].x = currentPageXNoZoom;
+		workspaceData[currentPageNumber].y = currentPageYNoZoom;
 	}
 
 	// handle mouse moves
@@ -135,7 +141,7 @@ $(function() {
 		var mx = parseInt(e.clientX - offsetX);
 		var my = parseInt(e.clientY - offsetY);
 
-		// if mouse is over page
+		// if mouse is over page change cursor
 		if ((mx >= currentPage.x && mx <= (currentPage.x + currentPage.width))
 				&& (my >= currentPage.y && my <= (currentPage.y + currentPage.height))) {
 			if (canvas.style.cursor !== 'move') {
@@ -172,10 +178,6 @@ $(function() {
 			startX = mx;
 			startY = my;
 		}
-
-		// update the workspace data
-		workspaceData[currentPageNumber].x = currentPage.x;
-		workspaceData[currentPageNumber].y = currentPage.y;
 	}
 
 	function fitToContainer() {
@@ -349,8 +351,6 @@ $(function() {
 				image : currentPageRaw.image,
 				isDragging : currentPageRaw.isDragging
 		};
-		
-		console.log(result);
 		
 		return result;
 	}
