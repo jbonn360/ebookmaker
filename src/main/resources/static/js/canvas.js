@@ -11,20 +11,23 @@ $(function() {
 	var BB = canvas.getBoundingClientRect();
 	var offsetX = BB.left;
 	var offsetY = BB.top;
-	var WIDTH = canvas.width;
-	var HEIGHT = canvas.height;
+//	var WIDTH = canvas.width;
+//	var HEIGHT = canvas.height;
 
 	// drag related variables
 	var dragok = false;
 
 	// page spawn properties
-	var startX = 150;
-	var startY = 100;
-	var startHeight = 350;
+	var startX = 373;
+	var startY = 30;
+	var startHeight = (90/100) * canvas.height;
 
 	// zoom related variables
 	var zoom = 1;
 	var viewPortBaseHeightPercent = getViewPortHeightPercent();
+	
+	var baseCanvasHeight = canvas.height;
+	var canvasResizeMultiplier = 1;
 
 	// initialising components
 	resizeViewPort();
@@ -59,7 +62,8 @@ $(function() {
 
 	// clear the canvas
 	function clear() {
-		ctx.clearRect(0, 0, WIDTH, HEIGHT);
+		//ctx.clearRect(0, 0, WIDTH, HEIGHT);
+		ctx.clearRect(0, 0, canvas.width, canvas.height);
 	}
 
 	// redraw the scene
@@ -83,6 +87,10 @@ $(function() {
 			ctx.drawImage(currentPage.image, currentPage.x, currentPage.y,
 					currentPage.width, currentPage.height);
 		}
+		
+		console.log(currentPage.x);
+		console.log(currentPage.image.x);
+		console.log('------------------------------------')
 	}
 
 	// handle mousedown events
@@ -129,8 +137,8 @@ $(function() {
 		const currentPageXNoZoom = repositionAroundMidLine(currentPage.x, resizeRatioInverse, canvas.width/2);
 		const currentPageYNoZoom = repositionAroundMidLine(currentPage.y, resizeRatioInverse, canvas.height/2);
 		
-		workspaceData[currentPageNumber].x = currentPageXNoZoom;
-		workspaceData[currentPageNumber].y = currentPageYNoZoom;
+		workspaceData[currentPageNumber].x = workspaceData[currentPageNumber].image.x = currentPageXNoZoom;
+		workspaceData[currentPageNumber].y = workspaceData[currentPageNumber].image.y = currentPageYNoZoom;
 	}
 
 	// handle mouse moves
@@ -140,6 +148,11 @@ $(function() {
 		// get the current mouse position
 		var mx = parseInt(e.clientX - offsetX);
 		var my = parseInt(e.clientY - offsetY);
+		
+		// test - REMOVE ME PL0X
+		$("#lblMouseCoords").html(mx + ', ' + my);
+		$("#lblMouseCoords2").html("x: " + e.clientX + " - " + offsetX);
+		$("#lblMouseCoords3").html("y: " + e.clientY + " - " + offsetY);
 
 		// if mouse is over page change cursor
 		if ((mx >= currentPage.x && mx <= (currentPage.x + currentPage.width))
@@ -184,6 +197,9 @@ $(function() {
 		// Set the internal size to match
 		canvas.width = canvas.offsetWidth;
 		canvas.height = canvas.offsetHeight;
+		
+		offsetX = canvas.getBoundingClientRect().left;
+		offsetY = canvas.getBoundingClientRect().top;
 	}
 
 	function initScrollBar() {
@@ -284,11 +300,26 @@ $(function() {
 	function resizeCanvas() {
 		var oldWidth = canvas.width;
 		var oldHeight = canvas.height;
+		
+		console.log('resize!');
+		console.log('oldWidth: ' + oldWidth);
+		
 
 		fitToContainer();
+		
+		console.log('new width: ' + canvas.width);
+		
+		canvasResizeMultiplier = canvas.height / baseCanvasHeight;
+		
+		currentPage = loadCurrentPage();
+		
 		repositionPageOnCanvasSizeChange(oldWidth, oldHeight);
-		resizePageOnCanvasSizeChange(oldHeight);
+		//resizePageOnCanvasSizeChange(oldHeight);
 		resizeViewPort();
+		
+		// test - REMOVE ME PL0X
+		$("#canvasWidth").html("canvas width: " + canvas.width);
+		$("#canvasHeight").html("canvas height: " + canvas.height);
 
 		draw();
 	}
@@ -299,28 +330,30 @@ $(function() {
 
 		var resizeRatioY = canvas.height / canvasOldHeight;
 
-		currentPage.x = currentPage.image.x = newMidX
+		currentPage.x = newMidX
 				- (oldMidX - currentPage.x);
+		
+		currentPage.x = repositionAroundMidLine(currentPage.x, canvasResizeMultiplier, canvas.width / 2);
 
-		currentPage.y = currentPage.image.y = currentPage.y * resizeRatioY;
+		currentPage.y = currentPage.y * resizeRatioY;
 	}
 
-	function resizePageOnCanvasSizeChange(canvasOldHeight) {
-		// change page height and width to stay to scale while maintaining the
-		// aspect ratio of the page image
-		var naturalAspectRatio = currentPage.image.naturalHeight
-				/ currentPage.image.naturalWidth;
-		var oldWidth = currentPage.width;
-
-		currentPage.height = currentPage.image.height = currentPage.height
-				* (canvas.height / canvasOldHeight);
-
-		currentPage.width = currentPage.image.width = currentPage.height
-				/ naturalAspectRatio;
-
-		var resizeRatio = currentPage.width / oldWidth;
-		currentPage.x = repositionAroundMidLine(currentPage.x, resizeRatio, canvas.width / 2);
-	}
+//	function resizePageOnCanvasSizeChange(canvasOldHeight) {
+//		// change page height and width to stay to scale while maintaining the
+//		// aspect ratio of the page image
+//		var naturalAspectRatio = currentPage.image.naturalHeight
+//				/ currentPage.image.naturalWidth;
+//		var oldWidth = currentPage.width;
+//
+//		currentPage.height = currentPage.image.height = currentPage.height
+//				* (canvas.height / canvasOldHeight);
+//
+//		currentPage.width = currentPage.image.width = currentPage.height
+//				/ naturalAspectRatio;
+//
+//		var resizeRatio = currentPage.width / oldWidth;
+//		currentPage.x = repositionAroundMidLine(currentPage.x, resizeRatio, canvas.width / 2);
+//	}
 	
 	function repositionAroundMidLine(position, resizeRatio, midPoint){
 		// reposition the entered position around midPoint according resizeRatio
@@ -346,11 +379,14 @@ $(function() {
 		var result = {
 				x : repositionAroundMidLine(currentPageRaw.x, zoomResizeRatio, canvas.width/2),
 				y : repositionAroundMidLine(currentPageRaw.y, zoomResizeRatio, canvas.height/2),
-				width : currentPageRaw.width * zoom,
-				height : currentPageRaw.height * zoom,
+				width : currentPageRaw.width * zoom * canvasResizeMultiplier,
+				height : currentPageRaw.height * zoom * canvasResizeMultiplier,
 				image : currentPageRaw.image,
 				isDragging : currentPageRaw.isDragging
 		};
+		
+		result.image.x = result.x;
+		result.image.y = result.y;
 		
 		return result;
 	}
