@@ -1,19 +1,17 @@
 $(function() {
+	const DEBUG = true;
 	const DEVICE = "kindle";
 	const canvas = document.getElementById('canvas');
 	const ctx = canvas.getContext('2d');
+	
 	// holds data about all transformations done to each page
 	const workspaceData = [];
 
-	fitToContainer();
+	fitCanvasToContainer();
 	
+	// MUST come after the fitting of the canvas
 	const BASE_CANVAS_WIDTH = canvas.width;
 	const BASE_CANVAS_HEIGHT = canvas.height;	
-	
-	 $("#canvasBaseWidth").html("canvas base width: " + BASE_CANVAS_WIDTH);
-	 $("#canvasBaseHeight").html("canvas base height: " + BASE_CANVAS_HEIGHT);
-	 $("#canvasWidth").html("canvas width: " + canvas.width);
-	 $("#canvasHeight").html("canvas height: " + canvas.height);
 
 	// canvas properties
 	var BB = canvas.getBoundingClientRect();
@@ -50,16 +48,13 @@ $(function() {
 	initWorkspaceData();
 	initZoomControls();
 
-	// has another page been selected?
-	var pageChanged = false;
-
 	// the currently selected page
 	var currentPageNumber = 0;
 
 	// container that handles current page graphic image and render processes
 	var currentPage = loadCurrentPage();
 
-	// listen for mouse events
+	// event binding
 	canvas.onmousedown = myDown;
 	canvas.ontouchstart = myDown;
 
@@ -77,20 +72,15 @@ $(function() {
 
 	// clear the canvas
 	function clear() {
-		// ctx.clearRect(0, 0, WIDTH, HEIGHT);
 		ctx.clearRect(0, 0, canvas.width, canvas.height);
 	}
 
 	// redraw the scene
 	function draw() {
 		clear();
-
-		// if the selected page has changed
-		if (pageChanged) {
-			// currentPage = workspaceData[currentPageNumber];
-			currentPage = loadCurrentPage();
-			pageChanged = false;
-		}
+		
+		if(DEBUG)
+			refreshDebugInfo();
 
 		// redraw page - uses image caching to increase efficiency
 		if (!currentPage.image.naturalWidth) {
@@ -142,15 +132,13 @@ $(function() {
 		currentPage.isDragging = false;
 		
 		// update the workspace data with the location adjustments. reverse the
-		// equation used to apply the zoom so we get the REAL position of the
+		// equation used to get the apparent position so we get the REAL position of the
 		// page
-		const currentPageOriginal = workspaceData[currentPageNumber];
-		const resizeRatioInverse = currentPageOriginal.x / (currentPageOriginal.x * zoomMultiplier);
-		const currentPageXNoZoom = repositionAroundAxis(currentPage.x, resizeRatioInverse, canvas.width/2);
-		const currentPageYNoZoom = repositionAroundAxis(currentPage.y, resizeRatioInverse, canvas.height/2);
+		const currentPageBaseX = getBasePosition(currentPage.x, true);
+		const currentPageBaseY = getBasePosition(currentPage.y, false);
 		
-//		workspaceData[currentPageNumber].x = currentPageXNoZoom;
-//		workspaceData[currentPageNumber].y = currentPageYNoZoom;
+		workspaceData[currentPageNumber].x = currentPageBaseX;
+		workspaceData[currentPageNumber].y = currentPageBaseY;
 	}
 
 	// handle mouse moves
@@ -159,10 +147,9 @@ $(function() {
 		var mx = parseInt(e.clientX - offsetX);
 		var my = parseInt(e.clientY - offsetY);
 		
-		// test - REMOVE ME PL0X
- $("#lblMouseCoords").html(mx + ', ' + my);
- $("#lblMouseCoords2").html("x: " + e.clientX + " - " + offsetX);
- $("#lblMouseCoords3").html("y: " + e.clientY + " - " + offsetY);
+		// is debugging on?
+		if(DEBUG)
+			refreshMousePosition(mx, my, e.clientX, e.clientY, offsetX, offsetY);
 
 		// if mouse is over page change cursor
 		if ((mx >= currentPage.x && mx <= (currentPage.x + currentPage.width))
@@ -203,7 +190,7 @@ $(function() {
 		}
 	}
 
-	function fitToContainer() {
+	function fitCanvasToContainer() {
 		// Set the internal size to match
 		canvas.width = canvas.offsetWidth;
 		canvas.height = canvas.offsetHeight;
@@ -217,17 +204,18 @@ $(function() {
 
 		$("#page0").parent().css("background-color", selectedPageBGColor);
 
-		$("#scroll .scrollPageContainer").click(
-				function() {
-					// switching to the new page
-					$("#scroll .scrollPageContainer").css("background-color",
-							"transparent");
-					$(this).css("background-color", selectedPageBGColor);
-					var id = $(this).find('img').attr('id');
-					currentPageNumber = id.replace('page', '');
-					pageChanged = true;
-					draw();
-				});
+		$("#scroll .scrollPageContainer").click(function() {
+			// switching to the new page
+			$("#scroll .scrollPageContainer").css("background-color",
+					"transparent");
+			$(this).css("background-color", selectedPageBGColor);
+			
+			var id = $(this).find('img').attr('id');
+			
+			currentPageNumber = id.replace('page', '');
+			currentPage = loadCurrentPage();
+			draw();
+		});
 	}
 
 	// populates workspace data with initial values
@@ -283,6 +271,13 @@ $(function() {
 			}
 		});
 	}
+	
+	// gets the viewport height as a percentage of the canvas height
+	// zoom multiplier IS factored in
+	function getViewPortHeightPercent() {
+		const viewPort = $("#workspace #viewPort");
+		return (viewPort.height() / viewPort.parent().height()) * 100;
+	}
 
 	function resizeViewPort() {
 		// get the aspect ratio
@@ -308,85 +303,36 @@ $(function() {
 	}
 
 	function resizeCanvas() {
-		var oldWidth = canvas.width;
-		var oldHeight = canvas.height;
-
-		fitToContainer();
-		
-		 $("#canvasWidth").html("canvas width: " + canvas.width);
-		 $("#canvasHeight").html("canvas height: " + canvas.height);
+		fitCanvasToContainer();
 		
 		canvasResizeMultiplier.y = canvas.height / BASE_CANVAS_HEIGHT;
 		canvasResizeMultiplier.x = canvas.width / BASE_CANVAS_WIDTH;
 		
-		// console.log(canvasResizeMultiplier + ' = ' + canvas.height + " / " +
-		// BASE_CANVAS_HEIGHT)
-		
 		currentPage = loadCurrentPage();
 		
-		// repositionPageOnCanvasSizeChange(oldWidth, oldHeight);
-		// resizePageOnCanvasSizeChange(oldHeight);
 		resizeViewPort();
-		
-		// test - REMOVE ME PL0X
-		 $("#canvasWidth").html("canvas width: " + canvas.width);
-		 $("#canvasHeight").html("canvas height: " + canvas.height);
 
 		draw();
 	}
-
-	function repositionPageOnCanvasSizeChange(canvasOldWidth, canvasOldHeight) {
-		var oldMidX = canvasOldWidth / 2;
-		var newMidX = canvas.width / 2;
-
-		var resizeRatioY = canvas.height / canvasOldHeight;
-
-		currentPage.x = newMidX
-				- (oldMidX - currentPage.x);
-		
-		currentPage.x = repositionAroundAxis(currentPage.x, canvasResizeMultiplier.x, canvas.width / 2);
-
-		currentPage.y = currentPage.y * resizeRatioY;
-	}
-
-// function resizePageOnCanvasSizeChange(canvasOldHeight) {
-// // change page height and width to stay to scale while maintaining the
-// // aspect ratio of the page image
-// var naturalAspectRatio = currentPage.image.naturalHeight
-// / currentPage.image.naturalWidth;
-// var oldWidth = currentPage.width;
-//
-// currentPage.height = currentPage.image.height = currentPage.height
-// * (canvas.height / canvasOldHeight);
-//
-// currentPage.width = currentPage.image.width = currentPage.height
-// / naturalAspectRatio;
-//
-// var resizeRatio = currentPage.width / oldWidth;
-// currentPage.x = repositionAroundAxis(currentPage.x, resizeRatio, canvas.width
-// / 2);
-// }
 	
 	function repositionAroundAxis(position, resizeRatio, axis){
 		// reposition the entered position around axis according resizeRatio
 		// I.E, keep it looking like the shrinking and expanding is
 		// happening around the axis
-		var distanceFromAxis = position - axis;
-		var newDistanceFromAxis = distanceFromAxis * resizeRatio;
+		const distanceFromAxis = position - axis;
+		const newDistanceFromAxis = distanceFromAxis * resizeRatio;
 
 		return position + (newDistanceFromAxis - distanceFromAxis);
 	}
 	
-	//position = coord of page
-	//size = the size of the side of the page along the axis of 'position'
-	// isX = if position lies along the vertical or horizontal axis
-	function repositionAroundMid(basePosition, size, isX){		
+	// basePosition: real coord of page
+	// isX: if position lies along the horizontal axis or not
+	function getApparentPosition(basePosition, isX){		
 		var canvasMid;
-		var baseCanvasMid;
 		
 		if(isX){			
 			canvasMid = canvas.width / 2;
-			baseCanvasMid = BASE_CANVAS_WIDTH / 2;
+			const baseCanvasMid = BASE_CANVAS_WIDTH / 2;
 			
 			// the real distance from the real mid
 			const baseDistanceFromMid = baseCanvasMid - basePosition;
@@ -405,44 +351,97 @@ $(function() {
 			
 			// the apparent position without any zoom
 			const positionNoZoom = basePosition * canvasResizeMultiplier.y;
+			//const multiplier = zoomMultiplier * canvasResizeMultiplier.y;
 			
 			// the actual apparent position with zoom applied 
 			const position = repositionAroundAxis(positionNoZoom, zoomMultiplier, canvasMid);
+			//const position = repositionAroundAxis(basePosition, multiplier, canvasMid);
+			
 			
 			return position;
 		}		
 	}
-
-	// gets the viewport height as a percentage of the canvas height
-	// zoom multiplier IS factored in
-	function getViewPortHeightPercent() {
-		const viewPort = $("#workspace #viewPort");
-		return (viewPort.height() / viewPort.parent().height()) * 100;
+	
+	// position = coord of page
+	// isX = if position lies along the horizontal axis or not
+	function getBasePosition(apparentPosition, isX){		
+		var canvasMid;
+		
+		if(isX){			
+			canvasMid = canvas.width / 2;
+			const baseCanvasMid = BASE_CANVAS_WIDTH / 2;
+			
+			// the apparent distance from the apparent mid
+			const apparentDistanceFromMid = canvasMid - apparentPosition;
+			
+			// un-apply the zoom factor and Y resize factor from the apparent
+			// distance from mid to get the base distance from mid
+			const baseDistanceFromMid = apparentDistanceFromMid / (zoomMultiplier * canvasResizeMultiplier.y);
+			
+			// get the real position by going to the real canvas mid
+			// and moving by the real distance
+			const position = baseCanvasMid - baseDistanceFromMid;
+			
+			return position;
+		}else{
+			canvasMid = canvas.height / 2;
+			
+			// the apparent position without the canvasResizeMultiplier applied
+			const apparentPositionNoCanvasResize = apparentPosition / canvasResizeMultiplier.y;
+			
+			// the inverted zoom multiplier
+			const inverseZoomMultiplier = 1 / zoomMultiplier;
+			
+			// the actual, real position with zoom un-applied 
+			const position = repositionAroundAxis(apparentPositionNoCanvasResize, inverseZoomMultiplier, canvasMid);
+			
+			return position;
+		}		
 	}
 	
 	// loads current page's graphical representation and applies
-	// zoom to it
+	// workspace multipliers to it
 	function loadCurrentPage(){
 		const currentPageRaw = workspaceData[currentPageNumber];		
-		const zoomResizeRatio = (currentPageRaw.x * zoomMultiplier) / currentPageRaw.x;
 		
 		var result = {
-				x : repositionAroundMid(currentPageRaw.x, currentPageRaw.width, true),
-				y : repositionAroundMid(currentPageRaw.y, currentPageRaw.height, false),
+				x : getApparentPosition(currentPageRaw.x, true),
+				y : getApparentPosition(currentPageRaw.y, false),
 				width : currentPageRaw.width * zoomMultiplier * canvasResizeMultiplier.y,
 				height : currentPageRaw.height * zoomMultiplier * canvasResizeMultiplier.y,
 				image : currentPageRaw.image,
 				isDragging : currentPageRaw.isDragging
 		};
 		
-		// console.log(currentPageRaw.x + " needs to become " + result.x);
-		
-		// console.log("width: " + currentPageRaw.width + " * " + zoomMultiplier
-		// + " * " + canvasResizeMultiplier);
-		
-		 $("#pageX").html("page x: " + result.x);
-		 $("#pageY").html("page y: " + result.y);
-		
 		return result;
+	}
+	
+	function refreshDebugInfo(){
+		$("#pageX").html("page x: " + currentPage.x);
+		$("#pageY").html("page y: " + currentPage.y);
+		$("#realPageX").html("real page x: " + workspaceData[currentPageNumber].x);
+		$("#realPageY").html("real page y: " + workspaceData[currentPageNumber].y);
+		$("#zoom").html("zoom: " + zoomMultiplier);
+		$("#resizeX").html("resize factor x: " + canvasResizeMultiplier.x);
+		$("#resizeY").html("resize factor y: " + canvasResizeMultiplier.y);
+		$("#canvasWidth").html("canvas width: " + canvas.width);
+		$("#canvasHeight").html("canvas height: " + canvas.height);
+		
+		if($("#canvasBaseWidth").html() == ''){
+			 $("#canvasBaseWidth").html("canvas base width: " + BASE_CANVAS_WIDTH);
+			 $("#canvasBaseHeight").html("canvas base height: " + BASE_CANVAS_HEIGHT);
+		}
+		
+		if($("#lblMouseCoords").html() == ''){
+			$("#lblMouseCoords").html('x: N/A, y: N/A');
+			$("#lblMouseCoords2").html("x: N/A - N/A");
+			$("#lblMouseCoords3").html("y: N/A - N/A");
+		}
+	}
+	
+	function refreshMousePosition(mouseX, mouseY, clientX, clientY, offsetX, offsetY){
+		$("#lblMouseCoords").html('x: ' + mouseX + ', y: ' + mouseY);
+		$("#lblMouseCoords2").html("x: " + clientX + " - " + offsetX);
+		$("#lblMouseCoords3").html("y: " + clientY + " - " + offsetY);
 	}
 });
