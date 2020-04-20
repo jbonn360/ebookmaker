@@ -125,20 +125,24 @@ $(function() {
 		e.preventDefault();
 		e.stopPropagation();
 
-		// clear all the dragging flags
-		dragok = false;
+		if(currentPage.isDragging){
+			// clear all the dragging flags
+			dragok = false;
 
-		// stop dragging
-		currentPage.isDragging = false;
-		
-		// update the workspace data with the location adjustments. reverse the
-		// equation used to get the apparent position so we get the REAL position of the
-		// page
-		const currentPageBaseX = getBasePosition(currentPage.x, true);
-		const currentPageBaseY = getBasePosition(currentPage.y, false);
-		
-		workspaceData[currentPageNumber].x = currentPageBaseX;
-		workspaceData[currentPageNumber].y = currentPageBaseY;
+			// stop dragging
+			currentPage.isDragging = false;
+			
+			// update the workspace data with the location adjustments. reverse the
+			// equation used to get the apparent position so we get the REAL position of the
+			// page
+			const currentPageBaseX = getBasePosition(currentPage.x, true);
+			const currentPageBaseY = getBasePosition(currentPage.y, false);
+			
+			console.log('test');
+			
+			workspaceData[currentPageNumber].x = currentPageBaseX;
+			workspaceData[currentPageNumber].y = currentPageBaseY;
+		}
 	}
 
 	// handle mouse moves
@@ -308,7 +312,13 @@ $(function() {
 		canvasResizeMultiplier.y = canvas.height / BASE_CANVAS_HEIGHT;
 		canvasResizeMultiplier.x = canvas.width / BASE_CANVAS_WIDTH;
 		
+		//test
+		var oldY = currentPage.y;
+		
 		currentPage = loadCurrentPage();
+		
+		//console.log(oldY + " -> " + currentPage.y);
+		console.log('1');
 		
 		resizeViewPort();
 
@@ -320,9 +330,13 @@ $(function() {
 		// I.E, keep it looking like the shrinking and expanding is
 		// happening around the axis
 		const distanceFromAxis = position - axis;
-		const newDistanceFromAxis = distanceFromAxis * resizeRatio;
+		
+		const apparentDistanceFromAxis = distanceFromAxis * resizeRatio;
+		
+		const apparentAxis = axis * resizeRatio;
 
-		return position + (newDistanceFromAxis - distanceFromAxis);
+		//return position + (newDistanceFromAxis - distanceFromAxis);
+		return apparentAxis + apparentDistanceFromAxis;
 	}
 	
 	// basePosition: real coord of page
@@ -335,7 +349,7 @@ $(function() {
 			const baseCanvasMid = BASE_CANVAS_WIDTH / 2;
 			
 			// the real distance from the real mid
-			const baseDistanceFromMid = baseCanvasMid - basePosition;
+			const baseDistanceFromMid = basePosition - baseCanvasMid;
 			
 			// apply the zoom factor and Y resize factor to the distance from mid 
 			// to get the apparent distance
@@ -343,22 +357,40 @@ $(function() {
 			
 			// get the apparent position by going to the 'apparent' canvas mid
 			// and moving by the apparent distance
-			const position = canvasMid - distanceFromMid;
+			const position = canvasMid + distanceFromMid;
 			
 			return position;
 		}else{
 			canvasMid = canvas.height / 2;
+			const baseCanvasMid = BASE_CANVAS_HEIGHT / 2;
+			
+			
+			const baseDistanceFromMid = basePosition - baseCanvasMid;
+			
+			console.log(basePosition + ' - ' + baseCanvasMid + ' = ' + baseDistanceFromMid);
+			
+			const distanceFromMid = baseDistanceFromMid * zoomMultiplier * canvasResizeMultiplier.y;
+			
+			console.log(baseDistanceFromMid + ' * ' + zoomMultiplier + ' * ' + canvasResizeMultiplier.y);
+			console.log(distanceFromMid);
+			console.log('-----------');
+			
+			const position = canvasMid + distanceFromMid;
+			return position;
 			
 			// the apparent position without any zoom
-			const positionNoZoom = basePosition * canvasResizeMultiplier.y;
+			//const positionNoZoom = basePosition * canvasResizeMultiplier.y;
 			//const multiplier = zoomMultiplier * canvasResizeMultiplier.y;
 			
+			//console.log(multiplier);
+			
 			// the actual apparent position with zoom applied 
-			const position = repositionAroundAxis(positionNoZoom, zoomMultiplier, canvasMid);
+			//const position = repositionAroundAxis(basePosition, multiplier, canvasMid);
 			//const position = repositionAroundAxis(basePosition, multiplier, canvasMid);
 			
+			//console.log(position);
 			
-			return position;
+			//return position;
 		}		
 	}
 	
@@ -372,7 +404,7 @@ $(function() {
 			const baseCanvasMid = BASE_CANVAS_WIDTH / 2;
 			
 			// the apparent distance from the apparent mid
-			const apparentDistanceFromMid = canvasMid - apparentPosition;
+			const apparentDistanceFromMid = apparentPosition - canvasMid;
 			
 			// un-apply the zoom factor and Y resize factor from the apparent
 			// distance from mid to get the base distance from mid
@@ -380,20 +412,18 @@ $(function() {
 			
 			// get the real position by going to the real canvas mid
 			// and moving by the real distance
-			const position = baseCanvasMid - baseDistanceFromMid;
+			const position = baseCanvasMid + baseDistanceFromMid;
 			
 			return position;
 		}else{
 			canvasMid = canvas.height / 2;
+			const baseCanvasMid = BASE_CANVAS_HEIGHT / 2;
+
+			const apparentDistanceFromMid = apparentPosition - canvasMid;
 			
-			// the apparent position without the canvasResizeMultiplier applied
-			const apparentPositionNoCanvasResize = apparentPosition / canvasResizeMultiplier.y;
+			const baseDistanceFromMid = apparentDistanceFromMid / (zoomMultiplier * canvasResizeMultiplier.y);
 			
-			// the inverted zoom multiplier
-			const inverseZoomMultiplier = 1 / zoomMultiplier;
-			
-			// the actual, real position with zoom un-applied 
-			const position = repositionAroundAxis(apparentPositionNoCanvasResize, inverseZoomMultiplier, canvasMid);
+			const position = baseCanvasMid + baseDistanceFromMid;
 			
 			return position;
 		}		
