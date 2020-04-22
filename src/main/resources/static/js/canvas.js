@@ -1,15 +1,18 @@
 $(function() {
-	const DEBUG = true;
+	const DEBUG = false;
 	const DEVICE = "kindle";
+	const ASPECT_RATIO = getAspectRatio(DEVICE);
+	
 	const canvas = document.getElementById('canvas');
 	const ctx = canvas.getContext('2d');
 	
 	// holds data about all transformations done to each page
 	const workspaceData = [];
 
+	// MUST be called before anything involving canvas width/height
 	fitCanvasToContainer();
 	
-	// MUST come after the fitting of the canvas
+	// MUST come after fitting the canvas
 	const BASE_CANVAS_WIDTH = canvas.width;
 	const BASE_CANVAS_HEIGHT = canvas.height;	
 
@@ -21,26 +24,20 @@ $(function() {
 	// drag related variables
 	var dragok = false;
 
-	// page spawn properties
-	//var startX = (BASE_CANVAS_WIDTH - (BASE_CANVAS_HEIGHT / 1.35074626866)) / 2;
-	var startX = BASE_CANVAS_WIDTH / 3;
-	//var startY =  (5/100) * BASE_CANVAS_HEIGHT;
-	var startY =  BASE_CANVAS_HEIGHT / 3;
-	var startHeight = (90/100) * BASE_CANVAS_HEIGHT;
+	// page spawn properties	
+	var startHeight = (90/100) * BASE_CANVAS_HEIGHT;	
+	var startX = (BASE_CANVAS_WIDTH / 2) - ((startHeight / ASPECT_RATIO) /2);
+	var startY = (BASE_CANVAS_HEIGHT / 2) - (startHeight / 2);
 
 	// percentage of the height of the viewport relative to the canvas height
 	var viewPortBaseHeightPercent = getViewPortHeightPercent();
 	
 	// workspace context multipliers
-	// zoom related variables
 	var zoomMultiplier = 1;
 	var canvasResizeMultiplier = {
 			x : 1,
 			y : 1
 	};
-	
-	var zoomRepositionMultiplier = 1;
-	var canvasResizeRepositionMultiplier = 1;
 
 	// initialising components
 	resizeViewPort();
@@ -137,8 +134,6 @@ $(function() {
 			// page
 			const currentPageBaseX = getBasePosition(currentPage.x, true);
 			const currentPageBaseY = getBasePosition(currentPage.y, false);
-			
-			console.log('test');
 			
 			workspaceData[currentPageNumber].x = currentPageBaseX;
 			workspaceData[currentPageNumber].y = currentPageBaseY;
@@ -284,14 +279,6 @@ $(function() {
 	}
 
 	function resizeViewPort() {
-		// get the aspect ratio
-		var aspectRatio = -1;
-		if (DEVICE == "kindle") {
-			aspectRatio = 1.35074626866;
-		} else {
-			aspectRatio = 1;
-		}
-
 		var overlayGrid = $("#workspace #overlay");
 
 		// get the final height percent and set it
@@ -301,9 +288,21 @@ $(function() {
 
 		// get the height in px and set the width
 		const height = $("#workspace #viewPort").height();
-		var width = height / aspectRatio;
+		var width = height / ASPECT_RATIO;
 
 		overlayGrid.css("grid-template-columns", "auto " + width + "px auto");
+	}
+	
+	function getAspectRatio(device){
+		var aspectRatio = -1;
+		
+		if (device == "kindle") {
+			aspectRatio = 1.35074626866;
+		} else {
+			aspectRatio = 1;
+		}
+		
+		return aspectRatio;
 	}
 
 	function resizeCanvas() {
@@ -312,121 +311,67 @@ $(function() {
 		canvasResizeMultiplier.y = canvas.height / BASE_CANVAS_HEIGHT;
 		canvasResizeMultiplier.x = canvas.width / BASE_CANVAS_WIDTH;
 		
-		//test
-		var oldY = currentPage.y;
-		
 		currentPage = loadCurrentPage();
-		
-		//console.log(oldY + " -> " + currentPage.y);
-		console.log('1');
 		
 		resizeViewPort();
 
 		draw();
 	}
 	
-	function repositionAroundAxis(position, resizeRatio, axis){
-		// reposition the entered position around axis according resizeRatio
-		// I.E, keep it looking like the shrinking and expanding is
-		// happening around the axis
-		const distanceFromAxis = position - axis;
-		
-		const apparentDistanceFromAxis = distanceFromAxis * resizeRatio;
-		
-		const apparentAxis = axis * resizeRatio;
-
-		//return position + (newDistanceFromAxis - distanceFromAxis);
-		return apparentAxis + apparentDistanceFromAxis;
-	}
-	
-	// basePosition: real coord of page
-	// isX: if position lies along the horizontal axis or not
+	// basePosition: base coord of page (without any multipliers)
+	// isX = if position lies along the horizontal (x) axis or vertical (y) axis
 	function getApparentPosition(basePosition, isX){		
 		var canvasMid;
+		var baseCanvasMid;
 		
 		if(isX){			
 			canvasMid = canvas.width / 2;
-			const baseCanvasMid = BASE_CANVAS_WIDTH / 2;
-			
-			// the real distance from the real mid
-			const baseDistanceFromMid = basePosition - baseCanvasMid;
-			
-			// apply the zoom factor and Y resize factor to the distance from mid 
-			// to get the apparent distance
-			const distanceFromMid = baseDistanceFromMid * zoomMultiplier * canvasResizeMultiplier.y;
-			
-			// get the apparent position by going to the 'apparent' canvas mid
-			// and moving by the apparent distance
-			const position = canvasMid + distanceFromMid;
-			
-			return position;
+			baseCanvasMid = BASE_CANVAS_WIDTH / 2;
 		}else{
 			canvasMid = canvas.height / 2;
-			const baseCanvasMid = BASE_CANVAS_HEIGHT / 2;
-			
-			
-			const baseDistanceFromMid = basePosition - baseCanvasMid;
-			
-			console.log(basePosition + ' - ' + baseCanvasMid + ' = ' + baseDistanceFromMid);
-			
-			const distanceFromMid = baseDistanceFromMid * zoomMultiplier * canvasResizeMultiplier.y;
-			
-			console.log(baseDistanceFromMid + ' * ' + zoomMultiplier + ' * ' + canvasResizeMultiplier.y);
-			console.log(distanceFromMid);
-			console.log('-----------');
-			
-			const position = canvasMid + distanceFromMid;
-			return position;
-			
-			// the apparent position without any zoom
-			//const positionNoZoom = basePosition * canvasResizeMultiplier.y;
-			//const multiplier = zoomMultiplier * canvasResizeMultiplier.y;
-			
-			//console.log(multiplier);
-			
-			// the actual apparent position with zoom applied 
-			//const position = repositionAroundAxis(basePosition, multiplier, canvasMid);
-			//const position = repositionAroundAxis(basePosition, multiplier, canvasMid);
-			
-			//console.log(position);
-			
-			//return position;
+			baseCanvasMid = BASE_CANVAS_HEIGHT / 2;
 		}		
+		
+		// the real distance from the real mid
+		const baseDistanceFromMid = basePosition - baseCanvasMid;
+		
+		// apply the zoom factor and resize factor to the distance from mid 
+		// to get the apparent distance
+		const distanceFromMid = baseDistanceFromMid * zoomMultiplier * canvasResizeMultiplier.y;
+		
+		// get the apparent position by going to the 'apparent' canvas mid
+		// and moving by the apparent distance
+		const position = canvasMid + distanceFromMid;
+		
+		return position;
 	}
 	
-	// position = coord of page
-	// isX = if position lies along the horizontal axis or not
+	// apparentPosition: apparent coord of page (with multipliers applied)
+	// isX = if position lies along the horizontal (x) axis or vertical (y) axis
 	function getBasePosition(apparentPosition, isX){		
 		var canvasMid;
+		var baseCanvasMid;
 		
 		if(isX){			
 			canvasMid = canvas.width / 2;
-			const baseCanvasMid = BASE_CANVAS_WIDTH / 2;
-			
-			// the apparent distance from the apparent mid
-			const apparentDistanceFromMid = apparentPosition - canvasMid;
-			
-			// un-apply the zoom factor and Y resize factor from the apparent
-			// distance from mid to get the base distance from mid
-			const baseDistanceFromMid = apparentDistanceFromMid / (zoomMultiplier * canvasResizeMultiplier.y);
-			
-			// get the real position by going to the real canvas mid
-			// and moving by the real distance
-			const position = baseCanvasMid + baseDistanceFromMid;
-			
-			return position;
+			baseCanvasMid = BASE_CANVAS_WIDTH / 2;
 		}else{
 			canvasMid = canvas.height / 2;
-			const baseCanvasMid = BASE_CANVAS_HEIGHT / 2;
-
-			const apparentDistanceFromMid = apparentPosition - canvasMid;
-			
-			const baseDistanceFromMid = apparentDistanceFromMid / (zoomMultiplier * canvasResizeMultiplier.y);
-			
-			const position = baseCanvasMid + baseDistanceFromMid;
-			
-			return position;
-		}		
+			baseCanvasMid = BASE_CANVAS_HEIGHT / 2;
+		}	
+		
+		// the apparent distance from the apparent mid
+		const apparentDistanceFromMid = apparentPosition - canvasMid;
+		
+		// un-apply the zoom factor and resize factor from the apparent
+		// distance from mid to get the base distance from mid
+		const baseDistanceFromMid = apparentDistanceFromMid / (zoomMultiplier * canvasResizeMultiplier.y);
+		
+		// get the real position by going to the real canvas mid
+		// and moving by the real distance
+		const position = baseCanvasMid + baseDistanceFromMid;
+		
+		return position;
 	}
 	
 	// loads current page's graphical representation and applies
