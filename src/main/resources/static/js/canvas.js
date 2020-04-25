@@ -23,6 +23,13 @@ $(function() {
 
 	// drag related variables
 	var dragok = false;
+	var mouseDragStart = {
+			x : 0,
+			y : 0
+	}
+	
+	// rotation related variables
+	var rotating = false;
 
 	// page spawn properties	
 	var startHeight = (90/100) * BASE_CANVAS_HEIGHT;	
@@ -82,13 +89,34 @@ $(function() {
 		// redraw page - uses image caching to increase efficiency
 		if (!currentPage.image.naturalWidth) {
 			currentPage.image.onload = function() {
-				ctx.drawImage(currentPage.image, currentPage.x, currentPage.y,
-						currentPage.width, currentPage.height);
+				drawImage(currentPage.image, currentPage.x, currentPage.y,
+						currentPage.width, currentPage.height, currentPage.rotation);
 			};
 		} else {
-			ctx.drawImage(currentPage.image, currentPage.x, currentPage.y,
-					currentPage.width, currentPage.height);
+			drawImage(currentPage.image, currentPage.x, currentPage.y,
+							currentPage.width, currentPage.height, currentPage.rotation);
 		}
+	}
+	
+	// draw the actual selected page image
+	function drawImage(img,x,y,width,height,deg){
+	    // Store the current context state (i.e. rotation, translation etc..)
+	    ctx.save()
+
+	    //Convert degrees to radian 
+	    var rad = deg * Math.PI / 180;
+
+	    //Set the origin to the center of the image
+	    ctx.translate(x + width / 2, y + height / 2);
+
+	    //Rotate the canvas around the origin
+	    ctx.rotate(rad);
+
+	    //draw the image    
+	    ctx.drawImage(img,width / 2 * (-1),height / 2 * (-1),width,height);
+
+	    // Restore canvas state as saved from above
+	    ctx.restore();
 	}
 
 	// handle mousedown events
@@ -103,6 +131,7 @@ $(function() {
 
 		// test page to see if mouse is inside
 		dragok = false;
+		
 		// test if the mouse is inside this rect
 		if (mx > currentPage.x && mx < currentPage.x + currentPage.width
 				&& my > currentPage.y
@@ -110,12 +139,85 @@ $(function() {
 			// if yes, set that rects isDragging=true
 			dragok = true;
 			currentPage.isDragging = true;
+		} 
+		else if (mouseIsOnRotateAnchor(mx, my)){
+			rotating = true;
 		}
+		
+		
 		// save the current mouse position
-		startX = mx;
-		startY = my;
+		mouseDragStart.x = mx;
+		mouseDragStart.y = my;
+	}
+	
+	function mouseIsOnRotateAnchor(mouseX, mouseY){
+		var result = false;
+		
+		// if we're in the bottom right corner
+		if(mouseX > currentPage.x + currentPage.width && mouseX < currentPage.x + currentPage.width + 10
+				&& mouseY > currentPage.y + currentPage.height && mouseY < currentPage.y + currentPage.height + 10){
+			result = true;
+		}
+		
+		return result;
 	}
 
+	// handle mouse moves
+	function myMove(e) {
+		// get the current mouse position
+		var mx = parseInt(e.clientX - offsetX);
+		var my = parseInt(e.clientY - offsetY);
+		
+		if(DEBUG)
+			refreshMousePosition(mx, my, e.clientX, e.clientY, offsetX, offsetY);
+		
+		handleMouseCursor(mx, my);
+
+		// if we're dragging anything...
+		if (dragok) {
+			// tell the browser we're handling this mouse event
+			e.preventDefault();
+			e.stopPropagation();
+
+			// calculate the distance the mouse has moved
+			// since the last mousemove
+			var dx = mx - mouseDragStart.x;
+			var dy = my - mouseDragStart.y;
+
+			// move page by the distance the mouse has moved
+			// since the last mousemove
+			if (currentPage.isDragging) {
+				currentPage.x += dx;
+				currentPage.y += dy;
+			}
+
+			// redraw the scene with the new rect positions
+			draw();
+
+			// reset the starting mouse position for the next mousemove
+			mouseDragStart.x = mx;
+			mouseDragStart.y = my;
+		}
+	}
+	
+	function handleMouseCursor(mouseX, mouseY){
+		// if mouse is over page change cursor
+		if ((mouseX >= currentPage.x && mouseX <= (currentPage.x + currentPage.width))
+				&& (mouseY >= currentPage.y && mouseY <= (currentPage.y + currentPage.height))) {
+			if (canvas.style.cursor !== 'move')
+				canvas.style.cursor = 'move';		
+		}		
+		// if mouse is over page rotate anchor change cursor
+		else if(mouseIsOnRotateAnchor(mouseX, mouseY)){
+			if (canvas.style.cursor !== 'wait')
+				canvas.style.cursor = 'wait';	
+		}
+		else {
+			if (canvas.style.cursor !== 'default')
+				canvas.style.cursor = 'default';			
+		}
+	}
+	
 	// handle mouseup events
 	function myUp(e) {
 		// tell the browser we're handling this mouse event
@@ -137,55 +239,6 @@ $(function() {
 			
 			workspaceData[currentPageNumber].x = currentPageBaseX;
 			workspaceData[currentPageNumber].y = currentPageBaseY;
-		}
-	}
-
-	// handle mouse moves
-	function myMove(e) {
-		// get the current mouse position
-		var mx = parseInt(e.clientX - offsetX);
-		var my = parseInt(e.clientY - offsetY);
-		
-		// is debugging on?
-		if(DEBUG)
-			refreshMousePosition(mx, my, e.clientX, e.clientY, offsetX, offsetY);
-
-		// if mouse is over page change cursor
-		if ((mx >= currentPage.x && mx <= (currentPage.x + currentPage.width))
-				&& (my >= currentPage.y && my <= (currentPage.y + currentPage.height))) {
-			if (canvas.style.cursor !== 'move') {
-				canvas.style.cursor = 'move';
-			}
-		} else {
-			if (canvas.style.cursor !== 'default') {
-				canvas.style.cursor = 'default';
-			}
-		}
-
-		// if we're dragging anything...
-		if (dragok) {
-			// tell the browser we're handling this mouse event
-			e.preventDefault();
-			e.stopPropagation();
-
-			// calculate the distance the mouse has moved
-			// since the last mousemove
-			var dx = mx - startX;
-			var dy = my - startY;
-
-			// move page by the distance the mouse has moved
-			// since the last mousemove
-			if (currentPage.isDragging) {
-				currentPage.x += dx;
-				currentPage.y += dy;
-			}
-
-			// redraw the scene with the new rect positions
-			draw();
-
-			// reset the starting mouse position for the next mousemove
-			startX = mx;
-			startY = my;
 		}
 	}
 
@@ -227,6 +280,7 @@ $(function() {
 				y : startY,
 				width : -1,
 				height : startHeight,
+				rotation : 0,
 				image : new Image(),
 				isDragging : false
 			};
@@ -294,12 +348,10 @@ $(function() {
 	}
 	
 	function getAspectRatio(device){
-		var aspectRatio = -1;
+		var aspectRatio = 1;
 		
 		if (device == "kindle") {
 			aspectRatio = 1.35074626866;
-		} else {
-			aspectRatio = 1;
 		}
 		
 		return aspectRatio;
@@ -384,6 +436,7 @@ $(function() {
 				y : getApparentPosition(currentPageRaw.y, false),
 				width : currentPageRaw.width * zoomMultiplier * canvasResizeMultiplier.y,
 				height : currentPageRaw.height * zoomMultiplier * canvasResizeMultiplier.y,
+				rotation : currentPageRaw.rotation,
 				image : currentPageRaw.image,
 				isDragging : currentPageRaw.isDragging
 		};
