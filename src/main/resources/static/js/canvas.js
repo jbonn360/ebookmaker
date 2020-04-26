@@ -1,5 +1,5 @@
 $(function() {
-	const DEBUG = false;
+	const DEBUG = true;
 	const DEVICE = "kindle";
 	const ASPECT_RATIO = getAspectRatio(DEVICE);
 	
@@ -54,11 +54,11 @@ $(function() {
 
 	// the currently selected page
 	var currentPageNumber = 0;
-
 	// container that handles current page graphic image and render processes
 	var currentPage = loadCurrentPage();
 
-	// event binding
+	// ------------------------------------------------- EVENT BINDING -----------------------------------------------
+	
 	canvas.onmousedown = myDown;
 	canvas.ontouchstart = myDown;
 
@@ -73,6 +73,8 @@ $(function() {
 
 	// call to draw the scene
 	draw();
+	
+	// --------------------------------------------------- RENDERING -------------------------------------------------
 
 	// clear the canvas
 	function clear() {
@@ -113,11 +115,13 @@ $(function() {
 	    ctx.rotate(rad);
 
 	    //draw the image    
-	    ctx.drawImage(img,width / 2 * (-1),height / 2 * (-1),width,height);
+	    ctx.drawImage(img,width / 2 * (-1), height / 2 * (-1), width, height);
 
 	    // Restore canvas state as saved from above
 	    ctx.restore();
 	}
+	
+	// ------------------------------------------------ MOUSE-RELATED SHIZZ ----------------------------------------------
 
 	// handle mousedown events
 	function myDown(e) {
@@ -133,33 +137,19 @@ $(function() {
 		dragok = false;
 		
 		// test if the mouse is inside this rect
-		if (mx > currentPage.x && mx < currentPage.x + currentPage.width
-				&& my > currentPage.y
-				&& my < currentPage.y + currentPage.height) {
+		if (mouseIsOnPage(mx, my)) {
 			// if yes, set that rects isDragging=true
 			dragok = true;
 			currentPage.isDragging = true;
 		} 
 		else if (mouseIsOnRotateAnchor(mx, my)){
+			dragok = true;
 			rotating = true;
 		}
-		
 		
 		// save the current mouse position
 		mouseDragStart.x = mx;
 		mouseDragStart.y = my;
-	}
-	
-	function mouseIsOnRotateAnchor(mouseX, mouseY){
-		var result = false;
-		
-		// if we're in the bottom right corner
-		if(mouseX > currentPage.x + currentPage.width && mouseX < currentPage.x + currentPage.width + 10
-				&& mouseY > currentPage.y + currentPage.height && mouseY < currentPage.y + currentPage.height + 10){
-			result = true;
-		}
-		
-		return result;
 	}
 
 	// handle mouse moves
@@ -171,6 +161,13 @@ $(function() {
 		if(DEBUG)
 			refreshMousePosition(mx, my, e.clientX, e.clientY, offsetX, offsetY);
 		
+//		const mousePosition = {x : mx, y : my}
+//		const pageCenter = 
+//			{x : currentPage.x + (currentPage.width / 2), 
+//				y : currentPage.y + (currentPage.height / 2)}
+//		getAngleToCenter(mousePosition, pageCenter);
+		
+		// change the cursor image if necessary
 		handleMouseCursor(mx, my);
 
 		// if we're dragging anything...
@@ -179,16 +176,36 @@ $(function() {
 			e.preventDefault();
 			e.stopPropagation();
 
-			// calculate the distance the mouse has moved
-			// since the last mousemove
-			var dx = mx - mouseDragStart.x;
-			var dy = my - mouseDragStart.y;
-
 			// move page by the distance the mouse has moved
 			// since the last mousemove
 			if (currentPage.isDragging) {
+				// calculate the distance the mouse has moved
+				// since the last mousemove
+				const dx = mx - mouseDragStart.x;
+				const dy = my - mouseDragStart.y;
+				
+				// add distance to current locations
 				currentPage.x += dx;
 				currentPage.y += dy;
+			} else if (rotating){
+				// page center will be the axis of rotation
+				const pageCenter = 
+					{x : currentPage.x + (currentPage.width / 2), 
+						y : currentPage.y + (currentPage.height / 2)};
+				
+				// current mouse position
+				const mousePosition = {x : mx, y : my}
+						
+				// the starting and the current angle of the mouse to the page center
+				const startAngle = getAngleToCenter(mouseDragStart, pageCenter);
+				const currentAngle = getAngleToCenter(mousePosition, pageCenter);
+				
+				// the difference in the angles
+				const angleChange = currentAngle - startAngle;
+				
+				// add the angle change to the current angle 
+				// (uses same premise as drag above)
+				currentPage.rotation += angleChange;
 			}
 
 			// redraw the scene with the new rect positions
@@ -197,25 +214,7 @@ $(function() {
 			// reset the starting mouse position for the next mousemove
 			mouseDragStart.x = mx;
 			mouseDragStart.y = my;
-		}
-	}
-	
-	function handleMouseCursor(mouseX, mouseY){
-		// if mouse is over page change cursor
-		if ((mouseX >= currentPage.x && mouseX <= (currentPage.x + currentPage.width))
-				&& (mouseY >= currentPage.y && mouseY <= (currentPage.y + currentPage.height))) {
-			if (canvas.style.cursor !== 'move')
-				canvas.style.cursor = 'move';		
-		}		
-		// if mouse is over page rotate anchor change cursor
-		else if(mouseIsOnRotateAnchor(mouseX, mouseY)){
-			if (canvas.style.cursor !== 'wait')
-				canvas.style.cursor = 'wait';	
-		}
-		else {
-			if (canvas.style.cursor !== 'default')
-				canvas.style.cursor = 'default';			
-		}
+		} 		
 	}
 	
 	// handle mouseup events
@@ -223,11 +222,11 @@ $(function() {
 		// tell the browser we're handling this mouse event
 		e.preventDefault();
 		e.stopPropagation();
+		
+		// clear all the dragging flags
+		dragok = false;
 
 		if(currentPage.isDragging){
-			// clear all the dragging flags
-			dragok = false;
-
 			// stop dragging
 			currentPage.isDragging = false;
 			
@@ -239,9 +238,129 @@ $(function() {
 			
 			workspaceData[currentPageNumber].x = currentPageBaseX;
 			workspaceData[currentPageNumber].y = currentPageBaseY;
+		} else if (rotating){
+			rotating = false;
+			
+			workspaceData[currentPageNumber].rotation = currentPage.rotation;
 		}
 	}
+	
+	function handleMouseCursor(mouseX, mouseY){
+		const onPageEdge = mouseIsOnPageEdge(mouseX, mouseY);
+				
+		if (mouseIsOnPage(mouseX, mouseY)) {
+			// if mouse is over page change cursor
+			if (canvas.style.cursor !== 'move')
+				canvas.style.cursor = 'move';		
+		}				
+		else if(mouseIsOnRotateAnchor(mouseX, mouseY)){
+			// if mouse is over page rotate anchor change cursor
+			if (canvas.style.cursor !== 'crosshair')
+				canvas.style.cursor = 'crosshair';	
+		}
+		else if(onPageEdge){	
+			// if mouse is over page edge
+			if(onPageEdge == 'top' || onPageEdge == 'bottom'){
+				if (canvas.style.cursor !== 'n-resize')
+					canvas.style.cursor = 'n-resize';	
+			} else {
+				if (canvas.style.cursor !== 'w-resize')
+					canvas.style.cursor = 'w-resize';
+			}				
+		}
+		else {
+			if (canvas.style.cursor !== 'default')
+				canvas.style.cursor = 'default';			
+		}
+	}
+	
+	function applyRotation(position, center, degrees){
+		const radians = degrees * Math.PI / 180;
+	    
+		const cos = Math.cos(radians);
+		const sin = Math.sin(radians);
+		
+		const result = {};
+        
+        result.x = (cos * (position.x - center.x)) + (sin * (position.y - center.y)) + center.x,
+        result.y = (cos * (position.y - center.y)) - (sin * (position.x - center.x)) + center.y;
+		
+		return result;
+	}
+	
+	function getAngleToCenter(position, center){
+		const distanceX = position.x - center.x;
+		const distanceY = position.y - center.y;
+		
+		const angleRadians = Math.atan2(distanceX, -distanceY); // calculate tangent, range [-PI, PI]
+		
+		var angle = angleRadians * 180 / Math.PI; // rads to degs, range [-180, 180]
+		
+		if (angle < 0) 
+			angle = 360 + angle; // range [0, 360]
+		
+		return angle;
+	}
+	
+	function mouseIsOnPage(mouseX, mouseY){
+		var result = false;
 
+		const pageCenter = { x : currentPage.x + (currentPage.width / 2), y : currentPage.y + (currentPage.height / 2)};
+		const mouse = applyRotation({ x : mouseX, y : mouseY}, pageCenter, currentPage.rotation);
+		
+		//ctx.fillRect(mouse.x, mouse.y, 10, 10);
+		
+		if ((mouse.x >= currentPage.x && mouse.x <= (currentPage.x + currentPage.width))
+				&& (mouse.y >= currentPage.y && mouse.y <= (currentPage.y + currentPage.height))) {
+			result = true;
+		}
+		
+		return result;
+	}
+	
+	function mouseIsOnRotateAnchor(mouseX, mouseY){
+		var result = false;
+		
+		const pageCenter = { x : currentPage.x + (currentPage.width / 2), y : currentPage.y + (currentPage.height / 2)};
+		const mouse = applyRotation({ x : mouseX, y : mouseY}, pageCenter, currentPage.rotation);
+		
+		// if we're in the bottom right corner
+		if(mouse.x > currentPage.x + currentPage.width && mouse.x < currentPage.x + currentPage.width + 10
+				&& mouse.y > currentPage.y + currentPage.height && mouse.y < currentPage.y + currentPage.height + 10){
+			result = true;
+		}
+		
+		return result;
+	}
+	
+	function mouseIsOnPageEdge(mouseX, mouseY){
+		var result = null;
+		
+		const left = currentPage.x;
+		const top = currentPage.y;		
+		const right = currentPage.x + currentPage.width;
+		const bottom = currentPage.y + currentPage.height;
+		
+		const allowance = 5;		
+		
+		if(mouseY < top && mouseY > top - allowance && mouseX > left && mouseX < right){
+			// if we're on the top edge
+			result = 'top';
+		}else if(mouseX > right && mouseX < right + allowance && mouseY > top && mouseY < bottom){
+			 // if we're on the right edge
+			result = 'right';
+		}else if(mouseY > bottom && mouseY < bottom + allowance && mouseX > left && mouseX < right){ 
+			// if we're on the bottom edge
+			result = 'bottom';
+		}else if(mouseX < left && mouseX > left - allowance && mouseY > top && mouseY < bottom){ 
+			// if we're on the left edge
+			result = 'left';
+		}
+		
+		return result;
+	}
+
+	// ---------------------------------------------- INIT METHODS ----------------------------------------------
 	function fitCanvasToContainer() {
 		// Set the internal size to match
 		canvas.width = canvas.offsetWidth;
@@ -325,6 +444,18 @@ $(function() {
 		});
 	}
 	
+	// ---------------------------------------------- RESIZE METHODS ----------------------------------------------
+	
+	function getAspectRatio(device){
+		var aspectRatio = 1;
+		
+		if (device == "kindle") {
+			aspectRatio = 1.35074626866;
+		}
+		
+		return aspectRatio;
+	}
+	
 	// gets the viewport height as a percentage of the canvas height
 	// zoom multiplier IS factored in
 	function getViewPortHeightPercent() {
@@ -346,16 +477,6 @@ $(function() {
 
 		overlayGrid.css("grid-template-columns", "auto " + width + "px auto");
 	}
-	
-	function getAspectRatio(device){
-		var aspectRatio = 1;
-		
-		if (device == "kindle") {
-			aspectRatio = 1.35074626866;
-		}
-		
-		return aspectRatio;
-	}
 
 	function resizeCanvas() {
 		fitCanvasToContainer();
@@ -369,6 +490,8 @@ $(function() {
 
 		draw();
 	}
+	
+	// ---------------------------------------------- POSITION TRANSLATION METHODS ----------------------------------------------
 	
 	// basePosition: base coord of page (without any multipliers)
 	// isX = if position lies along the horizontal (x) axis or vertical (y) axis
@@ -443,6 +566,8 @@ $(function() {
 		
 		return result;
 	}
+	
+	// ---------------------------------------------- DEBUG METHODS ----------------------------------------------
 	
 	function refreshDebugInfo(){
 		$("#pageX").html("page x: " + currentPage.x);
