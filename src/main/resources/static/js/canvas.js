@@ -1,7 +1,17 @@
 $(function() {
-	const DEBUG = true;
+	const DEBUG = false;
 	const DEVICE = "kindle";
 	const ASPECT_RATIO = getAspectRatio(DEVICE);
+	
+	// rotate and resize grab points
+	const ANCHOR_POINT_SIZE = 10;
+	const ROTATE_ANCHOR_DISTANCE = 50;
+	const RESIZE_ICON = new Image();
+	RESIZE_ICON.src = './img/Ellipse 8@2x.png';
+	const ROTATE_ICON = new Image();
+	ROTATE_ICON.src = './img/Rectangle 19@2x.png';
+	const RESIZE_ICON_2 = new Image();
+	RESIZE_ICON_2.src = './img/Rectangle 18@2x.png';
 	
 	const canvas = document.getElementById('canvas');
 	const ctx = canvas.getContext('2d');
@@ -40,7 +50,7 @@ $(function() {
 	var viewPortBaseHeightPercent = getViewPortHeightPercent();
 	
 	// workspace context multipliers
-	var zoomMultiplier = 1;
+	var zoomMultiplier = 0.75;
 	var canvasResizeMultiplier = {
 			x : 1,
 			y : 1
@@ -88,20 +98,100 @@ $(function() {
 		if(DEBUG)
 			refreshDebugInfo();
 
-		// redraw page - uses image caching to increase efficiency
-		if (!currentPage.image.naturalWidth) {
-			currentPage.image.onload = function() {
-				drawImage(currentPage.image, currentPage.x, currentPage.y,
-						currentPage.width, currentPage.height, currentPage.rotation);
+		drawPage();	
+	}
+	
+	function drawPage(){		
+		// draw the current page image - uses image caching to increase efficiency		
+		cacheDrawImage(currentPage.image, currentPage.x, currentPage.y,
+				currentPage.width, currentPage.height, currentPage.rotation);
+		
+		// draw the resize and rotate anchor grab points
+		// can't use the cacheDrawImage function as it doesn't work with redrawing the 
+		// same image multiple times
+		cacheDrawResizePoints();
+		
+		cacheDrawRotateAnchor();
+	}
+	
+	function cacheDrawRotateAnchor(){
+		// increase size because rotated squares appear smaller
+		const iconSize = ANCHOR_POINT_SIZE + (ANCHOR_POINT_SIZE / 3);	
+		
+		const anchorX = currentPage.x + currentPage.width + ROTATE_ANCHOR_DISTANCE;
+		const anchorY = currentPage.y + (currentPage.height / 2) - (iconSize / 2);	
+		
+		const pageWidthHalf = currentPage.width / 2;
+		const pageHeightHalf = currentPage.height / 2;
+		const pageCenter = {x: currentPage.x + pageWidthHalf, y: currentPage.y + pageHeightHalf};
+		
+		const invertedRotation = 360 - currentPage.rotation;
+		
+		const rotatedPosition = applyRotation({x: anchorX, y: anchorY}, pageCenter, invertedRotation);
+		
+		cacheDrawImage(ROTATE_ICON, rotatedPosition.x, rotatedPosition.y, iconSize, iconSize, currentPage.rotation);
+	}
+	
+	function cacheDrawResizePoints(){
+		// draw the current page image - uses image caching to increase efficiency
+		if (!RESIZE_ICON.naturalWidth && !RESIZE_ICON_2.naturalWidth) {
+			RESIZE_ICON.onload = RESIZE_ICON_2.onload = function() {
+				drawResizePoints();
 			};
 		} else {
-			drawImage(currentPage.image, currentPage.x, currentPage.y,
-							currentPage.width, currentPage.height, currentPage.rotation);
+			drawResizePoints();
+		}
+	}
+	
+	// anchor grab points icons for resize
+	function drawResizePoints(){
+		const iconSize = ANCHOR_POINT_SIZE;
+		
+		const iconSizeHalf = ANCHOR_POINT_SIZE / 2;
+		const pageWidthHalf = currentPage.width / 2;
+		const pageHeightHalf = currentPage.height / 2;
+		const pageCenter = {x: pageWidthHalf, y: pageHeightHalf};
+		
+		var rotatedPosition;
+		
+		// _______________________________________ TOP _________________________________________
+		//top left
+		drawImage(RESIZE_ICON, currentPage.x - iconSizeHalf, currentPage.y - iconSizeHalf, iconSize, iconSize, 0);		
+		// top right
+		drawImage(RESIZE_ICON, currentPage.x + currentPage.width - iconSizeHalf, currentPage.y - iconSizeHalf, iconSize, iconSize, 0);
+		// top center
+		drawImage(RESIZE_ICON_2, currentPage.x + pageWidthHalf - iconSizeHalf, currentPage.y - iconSizeHalf, iconSize, iconSize, 0);
+		
+		// _______________________________________ CENTER _________________________________________
+		// left center
+		drawImage(RESIZE_ICON_2, currentPage.x - iconSizeHalf, currentPage.y + pageHeightHalf - iconSizeHalf, iconSize, iconSize, 0);
+		// right center
+		drawImage(RESIZE_ICON_2, currentPage.x + pageWidthHalf - iconSizeHalf, currentPage.y + currentPage.height-iconSizeHalf, iconSize, iconSize, 0);
+		
+		
+		// _______________________________________ BOTTOM _________________________________________
+		// bottom left
+		drawImage(RESIZE_ICON, currentPage.x - iconSizeHalf, currentPage.y + currentPage.height-iconSizeHalf, iconSize, iconSize, 0);
+		// bottom right
+		drawImage(RESIZE_ICON, currentPage.x + currentPage.width - iconSizeHalf, currentPage.y + currentPage.height - iconSizeHalf, iconSize, iconSize, 0);	
+		// bottom center
+		drawImage(RESIZE_ICON_2, currentPage.x + currentPage.width - iconSizeHalf, currentPage.y + pageHeightHalf - iconSizeHalf, iconSize, iconSize, 0);
+	}
+	
+	
+	function cacheDrawImage(img, x, y, width, height, rotation){
+		// draw the current page image - uses image caching to increase efficiency
+		if (!img.naturalWidth) {
+			img.onload = function() {
+				drawImage(img, x, y, width, height, rotation);
+			};
+		} else {
+			drawImage(img, x, y, width, height, rotation);
 		}
 	}
 	
 	// draw the actual selected page image
-	function drawImage(img,x,y,width,height,deg){
+	function drawImage(img, x, y, width, height, deg, rotationCenter){
 	    // Store the current context state (i.e. rotation, translation etc..)
 	    ctx.save()
 
@@ -109,7 +199,7 @@ $(function() {
 	    var rad = deg * Math.PI / 180;
 
 	    //Set the origin to the center of the image
-	    ctx.translate(x + width / 2, y + height / 2);
+		ctx.translate(x + width / 2, y + height / 2);	    
 
 	    //Rotate the canvas around the origin
 	    ctx.rotate(rad);
@@ -254,9 +344,16 @@ $(function() {
 				canvas.style.cursor = 'move';		
 		}				
 		else if(mouseIsOnRotateAnchor(mouseX, mouseY)){
-			// if mouse is over page rotate anchor change cursor
-			if (canvas.style.cursor !== 'crosshair')
-				canvas.style.cursor = 'crosshair';	
+			if(dragok){
+				// if mouse is over page rotate anchor change cursor
+				if (canvas.style.cursor !== 'grabbing')
+					canvas.style.cursor = 'grabbing';	
+			}else{
+				// if mouse is over page rotate anchor change cursor
+				if (canvas.style.cursor !== 'grab')
+					canvas.style.cursor = 'grab';	
+			}
+			
 		}
 		else if(onPageEdge){	
 			// if mouse is over page edge
@@ -321,12 +418,18 @@ $(function() {
 	function mouseIsOnRotateAnchor(mouseX, mouseY){
 		var result = false;
 		
+		const anchorIconSize = ANCHOR_POINT_SIZE + (ANCHOR_POINT_SIZE / 3);		
+		const anchorX = currentPage.x + currentPage.width + ROTATE_ANCHOR_DISTANCE;
+		const anchorY = currentPage.y + (currentPage.height / 2) - (anchorIconSize / 2);	
+		
+		const padding = 7; 
+		
 		const pageCenter = { x : currentPage.x + (currentPage.width / 2), y : currentPage.y + (currentPage.height / 2)};
 		const mouse = applyRotation({ x : mouseX, y : mouseY}, pageCenter, currentPage.rotation);
 		
-		// if we're in the bottom right corner
-		if(mouse.x > currentPage.x + currentPage.width && mouse.x < currentPage.x + currentPage.width + 10
-				&& mouse.y > currentPage.y + currentPage.height && mouse.y < currentPage.y + currentPage.height + 10){
+		// if we're on the green rotate anchor	
+		if(mouse.x > anchorX - padding && mouse.x < anchorX + anchorIconSize + padding && 
+				mouse.y > anchorY - padding && mouse.y < anchorY + anchorIconSize + padding){
 			result = true;
 		}
 		
@@ -421,13 +524,14 @@ $(function() {
 		const zoomLevels = 4;
 		
 		const max = 1;
-		const min = 0.5				
+		const min = 0.5;
 		
 		const unit = (max - min) / zoomLevels;
 
 		$("#btnZoomIn").click(function() {
 			if (zoomMultiplier < max) {
 				zoomMultiplier = zoomMultiplier + unit;
+				console.log(zoomMultiplier);
 				resizeViewPort();
 				currentPage = loadCurrentPage();
 				draw();
@@ -435,13 +539,16 @@ $(function() {
 		});
 
 		$("#btnZoomOut").click(function() {
-			if (zoomMultiplier > 0.5) {
+			if (zoomMultiplier > min) {
 				zoomMultiplier = zoomMultiplier - unit;
+				console.log(zoomMultiplier);
 				resizeViewPort();
 				currentPage = loadCurrentPage();
 				draw();
 			}
 		});
+		
+		console.log(zoomMultiplier);
 	}
 	
 	// ---------------------------------------------- RESIZE METHODS ----------------------------------------------
