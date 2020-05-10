@@ -39,6 +39,7 @@ $(function() {
 	
 	// rotation related variables
 	var rotating = false;
+	//var resizing = false;
 
 	// page spawn properties	
 	var startHeight = (90/100) * BASE_CANVAS_HEIGHT;	
@@ -344,12 +345,24 @@ $(function() {
 				const currentAngle = getAngleToCenter(mousePosition, pageCenter);
 				
 				// the difference in the angles
-				const angleChange = currentAngle - startAngle;
+				var angleChange = currentAngle - startAngle;		
+				
 				
 				// add the angle change to the current angle 
-				// (uses same premise as drag above)
-				currentPage.rotation += angleChange;
+				// (uses same premise as drag above)				
+				var rotation = currentPage.rotation + angleChange;
+				
+				// correcting the issue of having a negative rotation when 
+				// currentAngle is < 180 and startAngle is > 180
+				if(rotation < 0)
+					rotation += 360;
+				
+				// keep it capped to 360
+				currentPage.rotation = rotation % 360;
 			}
+//			} else if (resizing){
+//				
+//			}
 
 			// redraw the scene with the new rect positions
 			draw();
@@ -388,46 +401,53 @@ $(function() {
 		}
 	}
 	
-	function handleMouseCursor(mouseX, mouseY){
+	function handleMouseCursor(mouseX, mouseY){	
 		const onPageAnchor = mouseIsOnAnchor(mouseX, mouseY);
+		
+		var cursorName = 'default';
 				
-		if(onPageAnchor){	
+		if(onPageAnchor){			
 			// rotating
 			if(onPageAnchor == 'r'){				
-				if(dragok){
+				if(dragok)
 					// if mouse is over page rotate anchor change cursor
-					if (canvas.style.cursor !== 'grabbing')
-						canvas.style.cursor = 'grabbing';	
-				}else{
+					cursorName = 'grabbing';	
+				else
 					// if mouse is over page rotate anchor change cursor
-					if (canvas.style.cursor !== 'grab')
-						canvas.style.cursor = 'grab';	
-				}
+					cursorName = 'grab';					
+			}else{
+				var rotateCursor = false;
+				
+				// if page has been rotated more than 45 deg and less than 135
+				if((currentPage.rotation > 45 && currentPage.rotation < 135) ||
+						(currentPage.rotation > 225 && currentPage.rotation < 315)){
+					rotateCursor = true;					
+				}			
+				
+				// resizing
+				if(onPageAnchor == 'tl' || onPageAnchor == 'br')
+					cursorName = ((rotateCursor == true) ? 'ne-resize' : 'nw-resize');
+				else if (onPageAnchor == 'tr' || onPageAnchor == 'bl')
+					cursorName = (rotateCursor ? 'nw-resize' : 'ne-resize');	
+				else if (onPageAnchor == 'tm' || onPageAnchor == 'bm'){
+					if(rotateCursor == true){
+						cursorName = 'w-resize';
+					}else{
+						cursorName = 'n-resize'
+					}
+				}					
+				else if (onPageAnchor == 'ml' || onPageAnchor == 'mr')
+					cursorName = (rotateCursor == true ? 'n-resize' : 'w-resize');
 			}
-			// resizing
-			else if(onPageAnchor == 'tl' || onPageAnchor == 'br'){
-				if (canvas.style.cursor !== 'nw-resize')
-					canvas.style.cursor = 'nw-resize';	
-			} else if (onPageAnchor == 'tr' || onPageAnchor == 'bl') {
-				if (canvas.style.cursor !== 'ne-resize')
-					canvas.style.cursor = 'ne-resize';
-			} else if (onPageAnchor == 'tm' || onPageAnchor == 'bm') {
-				if (canvas.style.cursor !== 'n-resize')
-					canvas.style.cursor = 'n-resize';	
-			} else if (onPageAnchor == 'ml' || onPageAnchor == 'mr') {
-				if (canvas.style.cursor !== 'w-resize')
-					canvas.style.cursor = 'w-resize';	
-			}		
 		}
 		else if (mouseIsOnPage(mouseX, mouseY)) {
 			// if mouse is over page change cursor
-			if (canvas.style.cursor !== 'move')
-				canvas.style.cursor = 'move';		
-		}				
-		else {
-			if (canvas.style.cursor !== 'default')
-				canvas.style.cursor = 'default';			
-		}
+			cursorName = 'move';		
+		}	
+		
+		// setting cursor icon
+		if(canvas.style.cursor != cursorName)
+			canvas.style.cursor = cursorName;	
 	}
 	
 	function applyRotation(position, center, degrees){
