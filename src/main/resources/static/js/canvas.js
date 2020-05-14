@@ -303,7 +303,7 @@ $(function() {
 	}
 
 	// handle mouse moves
-	function myMove(e) {	
+	function myMove(e) {		
 		if(DEBUG)
 			refreshMousePosition(mx, my, e.clientX, e.clientY, offsetX, offsetY);
 		
@@ -463,19 +463,24 @@ $(function() {
 				}			
 				
 				// resizing
-				if(onPageAnchor == 'tl' || onPageAnchor == 'br')
-					cursorName = ((rotateCursor == true) ? 'ne-resize' : 'nw-resize');
-				else if (onPageAnchor == 'tr' || onPageAnchor == 'bl')
-					cursorName = (rotateCursor ? 'nw-resize' : 'ne-resize');	
-				else if (onPageAnchor == 'tm' || onPageAnchor == 'bm'){
-					if(rotateCursor == true){
-						cursorName = 'w-resize';
-					}else{
-						cursorName = 'n-resize'
-					}
-				}					
-				else if (onPageAnchor == 'ml' || onPageAnchor == 'mr')
-					cursorName = (rotateCursor == true ? 'n-resize' : 'w-resize');
+				if(onPageAnchor == 'tl')
+					cursorName = (rotateCursor ? 'ne-resize' : 'nw-resize');
+				else if (onPageAnchor == 'br')
+					cursorName = (rotateCursor ? 'sw-resize' : 'se-resize');
+				else if (onPageAnchor == 'tr')
+					cursorName = (rotateCursor ? 'se-resize' : 'ne-resize');
+				else if (onPageAnchor == 'bl')
+					cursorName = (rotateCursor ? 'nw-resize' : 'sw-resize');
+				else if (onPageAnchor == 'tm')
+					cursorName = (rotateCursor ? 'e-resize' : 'n-resize');					
+				else if (onPageAnchor == 'bm')
+					cursorName = (rotateCursor ? 'w-resize' : 's-resize');
+				else if (onPageAnchor == 'ml')
+					cursorName = (rotateCursor ? 'n-resize' : 'w-resize');
+				else if (onPageAnchor == 'mr')
+					cursorName = (rotateCursor ? 's-resize' : 'e-resize');
+				
+				console.log(cursorName);
 			}
 		}
 		else if (mouseIsOnPage(mouseX, mouseY)) {
