@@ -39,7 +39,7 @@ $(function() {
 	
 	// rotation related variables
 	var rotating = false;
-	//var resizing = false;
+	var resizing = null;
 
 	// page spawn properties	
 	var startHeight = (90/100) * BASE_CANVAS_HEIGHT;	
@@ -283,13 +283,13 @@ $(function() {
 		
 		const mouseOnAnchor = mouseIsOnAnchor(mx, my);
 		if(mouseOnAnchor){
-			if (mouseOnAnchor == 'r'){
-				// rotating
-				dragok = true;
+			dragok = true;
+			if (mouseOnAnchor == 'r')
+				// rotating				
 				rotating = true;
-			}else{
+			else
 				// resizing
-			}
+				resizing = mouseOnAnchor;			
 		}
 		else if (mouseIsOnPage(mx, my)) {
 			// moving
@@ -303,16 +303,25 @@ $(function() {
 	}
 
 	// handle mouse moves
-	function myMove(e) {
-		// get the current mouse position
-		var mx = parseInt(e.clientX - offsetX);
-		var my = parseInt(e.clientY - offsetY);
-		
+	function myMove(e) {	
 		if(DEBUG)
 			refreshMousePosition(mx, my, e.clientX, e.clientY, offsetX, offsetY);
 		
+		// get the current mouse position
+		const mousePosition = {
+				x : parseInt(e.clientX - offsetX), 
+				y : parseInt(e.clientY - offsetY)
+		};
+		
+		// calculate the distance the mouse has moved
+		// since the last mousemove
+		const distanceMoved = {
+				x : mousePosition.x - mouseDragStart.x,
+				y : mousePosition.y - mouseDragStart.y
+		}
+		
 		// change the cursor image if necessary
-		handleMouseCursor(mx, my);
+		handleMouseCursor(mousePosition.x, mousePosition.y);
 
 		// if we're dragging anything...
 		if (dragok) {
@@ -322,24 +331,16 @@ $(function() {
 
 			// move page by the distance the mouse has moved
 			// since the last mousemove
-			if (currentPage.isDragging) {
-				// calculate the distance the mouse has moved
-				// since the last mousemove
-				const dx = mx - mouseDragStart.x;
-				const dy = my - mouseDragStart.y;
-				
+			if (currentPage.isDragging) {	
 				// add distance to current locations
-				currentPage.x += dx;
-				currentPage.y += dy;
+				currentPage.x += distanceMoved.x;
+				currentPage.y += distanceMoved.y;
 			} else if (rotating){
 				// page center will be the axis of rotation
 				const pageCenter = 
 					{x : currentPage.x + (currentPage.width / 2), 
 						y : currentPage.y + (currentPage.height / 2)};
 				
-				// current mouse position
-				const mousePosition = {x : mx, y : my}
-						
 				// the starting and the current angle of the mouse to the page center
 				const startAngle = getAngleToCenter(mouseDragStart, pageCenter);
 				const currentAngle = getAngleToCenter(mousePosition, pageCenter);
@@ -359,17 +360,51 @@ $(function() {
 				
 				// keep it capped to 360
 				currentPage.rotation = rotation % 360;
+			} else if (resizing != null){
+				if(resizing == 'tl'){
+					currentPage.width -= distanceMoved.x;
+					currentPage.height -= distanceMoved.y;	
+					currentPage.x += distanceMoved.x;
+					currentPage.y += distanceMoved.y;					
+				}
+				if(resizing == 'tm'){
+					currentPage.height -= distanceMoved.y;	
+					currentPage.y += distanceMoved.y;
+				}
+				if(resizing == 'tr'){
+					currentPage.width += distanceMoved.x;
+					currentPage.height -= distanceMoved.y;	
+					currentPage.y += distanceMoved.y;
+				}
+				
+				if(resizing == 'mr'){
+					currentPage.width += distanceMoved.x;
+				}	
+				if(resizing == 'ml'){
+					currentPage.width -= distanceMoved.x;
+					currentPage.x += distanceMoved.x;
+				}
+				
+				if(resizing == 'bl'){
+					currentPage.width -= distanceMoved.x;
+					currentPage.height += distanceMoved.y;	
+					currentPage.x += distanceMoved.x;	
+				}
+				if(resizing == 'bm'){
+					currentPage.height += distanceMoved.y;	
+				}
+				if(resizing == 'br'){
+					currentPage.width += distanceMoved.x;
+					currentPage.height += distanceMoved.y;	
+				}				
 			}
-//			} else if (resizing){
-//				
-//			}
 
 			// redraw the scene with the new rect positions
 			draw();
 
 			// reset the starting mouse position for the next mousemove
-			mouseDragStart.x = mx;
-			mouseDragStart.y = my;
+			mouseDragStart.x = mousePosition.x;
+			mouseDragStart.y = mousePosition.y;
 		} 		
 	}
 	
@@ -395,9 +430,12 @@ $(function() {
 			workspaceData[currentPageNumber].x = currentPageBaseX;
 			workspaceData[currentPageNumber].y = currentPageBaseY;
 		} else if (rotating){
-			rotating = false;
-			
+			rotating = false;			
 			workspaceData[currentPageNumber].rotation = currentPage.rotation;
+		} else if (resizing != null){
+			resizing = null;
+			workspaceData[currentPageNumber].width = currentPage.width;
+			workspaceData[currentPageNumber].height = currentPage.height;
 		}
 	}
 	
