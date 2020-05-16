@@ -1,5 +1,5 @@
 $(function() {
-	const DEBUG = false;
+	const DEBUG = true;
 	const DEVICE = "kindle";
 	const ASPECT_RATIO = getAspectRatio(DEVICE);	
 	const canvas = document.getElementById('canvas');
@@ -207,6 +207,18 @@ $(function() {
 		// _________________________________________________________________________________________
 		
 		
+		ANCHOR_POINTS.push({
+			id: 'c',
+			img: ROTATE_ICON, 
+			x: currentPage.x + pageWidthHalf, 
+			y: currentPage.y + pageHeightHalf});
+		
+		ANCHOR_POINTS.push({
+			id: 'c',
+			img: ROTATE_ICON, 
+			x: currentPage.x + pageWidthHalf, 
+			y: currentPage.y + pageHeightHalf});
+		
 		// drawing all anchor points in array
 		for(var i = 0; i < ANCHOR_POINTS.length; i++){
 			const currentAnchor = ANCHOR_POINTS[i];
@@ -230,6 +242,8 @@ $(function() {
 			
 			ANCHOR_POINTS[i] = currentAnchor;
 		}
+		
+		drawImage(ROTATE_ICON, currentPage.x, currentPage.y, iconSize, iconSize, 0);
 	
 	}
 	
@@ -305,7 +319,7 @@ $(function() {
 	// handle mouse moves
 	function myMove(e) {		
 		if(DEBUG)
-			refreshMousePosition(mx, my, e.clientX, e.clientY, offsetX, offsetY);
+			refreshMousePosition(mouseDragStart.x, mouseDragStart.y, e.clientX, e.clientY, offsetX, offsetY);
 		
 		// get the current mouse position
 		const mousePosition = {
@@ -353,50 +367,15 @@ $(function() {
 				// (uses same premise as drag above)				
 				var rotation = currentPage.rotation + angleChange;
 				
-				// correcting the issue of having a negative rotation when 
-				// currentAngle is < 180 and startAngle is > 180
+				// correct the issue of having a negative rotation when 
+				// startAngle is a rotation ahead of currentAngle
 				if(rotation < 0)
 					rotation += 360;
 				
 				// keep it capped to 360
 				currentPage.rotation = rotation % 360;
 			} else if (resizing != null){
-				if(resizing == 'tl'){
-					currentPage.width -= distanceMoved.x;
-					currentPage.height -= distanceMoved.y;	
-					currentPage.x += distanceMoved.x;
-					currentPage.y += distanceMoved.y;					
-				}
-				if(resizing == 'tm'){
-					currentPage.height -= distanceMoved.y;	
-					currentPage.y += distanceMoved.y;
-				}
-				if(resizing == 'tr'){
-					currentPage.width += distanceMoved.x;
-					currentPage.height -= distanceMoved.y;	
-					currentPage.y += distanceMoved.y;
-				}
-				
-				if(resizing == 'mr'){
-					currentPage.width += distanceMoved.x;
-				}	
-				if(resizing == 'ml'){
-					currentPage.width -= distanceMoved.x;
-					currentPage.x += distanceMoved.x;
-				}
-				
-				if(resizing == 'bl'){
-					currentPage.width -= distanceMoved.x;
-					currentPage.height += distanceMoved.y;	
-					currentPage.x += distanceMoved.x;	
-				}
-				if(resizing == 'bm'){
-					currentPage.height += distanceMoved.y;	
-				}
-				if(resizing == 'br'){
-					currentPage.width += distanceMoved.x;
-					currentPage.height += distanceMoved.y;	
-				}				
+				handleResize(resizing, distanceMoved);
 			}
 
 			// redraw the scene with the new rect positions
@@ -406,6 +385,49 @@ $(function() {
 			mouseDragStart.x = mousePosition.x;
 			mouseDragStart.y = mousePosition.y;
 		} 		
+	}
+	
+	function handleResize(resizePoint, mouseDistanceMoved){	
+		if(resizePoint == 'tl'){
+			currentPage.width -= mouseDistanceMoved.x;
+			currentPage.height -= mouseDistanceMoved.y;	
+			currentPage.x += mouseDistanceMoved.x;
+			currentPage.y += mouseDistanceMoved.y;					
+		}
+		if(resizePoint == 'tm'){
+			currentPage.height -= mouseDistanceMoved.y;	
+			currentPage.y += mouseDistanceMoved.y;
+		}
+		if(resizePoint == 'tr'){
+			currentPage.width += mouseDistanceMoved.x;
+			currentPage.height -= mouseDistanceMoved.y;	
+			currentPage.y += mouseDistanceMoved.y;
+		}
+		
+		if(resizePoint == 'mr'){
+			console.log(currentPage.rotation);
+			currentPage.width += mouseDistanceMoved.x;		
+			
+			currentPage.x -= mouseDistanceMoved.x/3;
+			currentPage.y += mouseDistanceMoved.x/3;
+		}	
+		if(resizePoint == 'ml'){
+			currentPage.width -= mouseDistanceMoved.x;
+			currentPage.x += mouseDistanceMoved.x;
+		}
+		
+		if(resizePoint == 'bl'){
+			currentPage.width -= mouseDistanceMoved.x;
+			currentPage.height += mouseDistanceMoved.y;	
+			currentPage.x += mouseDistanceMoved.x;	
+		}
+		if(resizePoint == 'bm'){
+			currentPage.height += mouseDistanceMoved.y;	
+		}
+		if(resizePoint == 'br'){
+			currentPage.width += mouseDistanceMoved.x;
+			currentPage.height += mouseDistanceMoved.y;	
+		}
 	}
 	
 	// handle mouseup events
@@ -434,8 +456,9 @@ $(function() {
 			workspaceData[currentPageNumber].rotation = currentPage.rotation;
 		} else if (resizing != null){
 			resizing = null;
-			workspaceData[currentPageNumber].width = currentPage.width;
-			workspaceData[currentPageNumber].height = currentPage.height;
+			// get the REAL width and height
+			workspaceData[currentPageNumber].width = currentPage.width / zoomMultiplier / canvasResizeMultiplier.y;
+			workspaceData[currentPageNumber].height = currentPage.height / zoomMultiplier / canvasResizeMultiplier.y;
 		}
 	}
 	
@@ -479,8 +502,6 @@ $(function() {
 					cursorName = (rotateCursor ? 'n-resize' : 'w-resize');
 				else if (onPageAnchor == 'mr')
 					cursorName = (rotateCursor ? 's-resize' : 'e-resize');
-				
-				console.log(cursorName);
 			}
 		}
 		else if (mouseIsOnPage(mouseX, mouseY)) {
