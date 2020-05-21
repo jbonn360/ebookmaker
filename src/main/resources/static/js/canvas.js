@@ -404,12 +404,45 @@ $(function() {
 			currentPage.y += mouseDistanceMoved.y;
 		}
 		
-		if(resizePoint == 'mr'){
-			console.log(currentPage.rotation);
-			currentPage.width += mouseDistanceMoved.x;		
+		if(resizePoint == 'mr'){		
+			//currentPage.width += mouseDistanceMoved.x;	
 			
-			currentPage.x -= mouseDistanceMoved.x/3;
-			currentPage.y += mouseDistanceMoved.x/3;
+			//var xAdjustment = Math.cos(currentPage.rotation) * (mouseDistanceMoved.x/2);
+			//var yAdjustment = Math.sin(currentPage.rotation) * (mouseDistanceMoved.x/2);
+					
+			//currentPage.x += xAdjustment;
+			//currentPage.y -= yAdjustment;
+			
+			//console.log(currentPage.rotation);
+			//console.log(xAdjustment);
+			//console.log(yAdjustment);
+			
+			//var widthAdded = (mouseDistanceMoved.x) / Math.cos(currentPage.rotation);
+			//var yAdjustment = (mouseDistanceMoved.x) * Math.tan(currentPage.rotation);
+			
+			//console.log(widthAdded);
+			//console.log(currentPage.rotation);
+			//console.log(mouseDistanceMoved.x);
+			//console.log(widthAdded);
+			
+			//currentPage.width += widthAdded;		
+			
+			//currentPage.x -= mouseDistanceMoved.x;
+			//currentPage.y -= yAdjustment;
+			
+			currentPage.width += mouseDistanceMoved.x;
+			
+			//console.log('cos('+currentPage.rotation+'): ' + Math.cos(currentPage.rotation));
+			
+			//var yAdjustment = Math.cos(currentPage.rotation) * mouseDistanceMoved.x;
+			
+			var yAdjustment = Math.sin(currentPage.rotation) * mouseDistanceMoved.x;
+			//var yAdjustment = 0;
+			
+			console.log('Math.sin('+currentPage.rotation+'): ' + Math.sin(currentPage.rotation));
+			
+			currentPage.y += yAdjustment;
+
 		}	
 		if(resizePoint == 'ml'){
 			currentPage.width -= mouseDistanceMoved.x;
@@ -796,6 +829,7 @@ $(function() {
 		$("#pageY").html("page y: " + currentPage.y);
 		$("#realPageX").html("real page x: " + workspaceData[currentPageNumber].x);
 		$("#realPageY").html("real page y: " + workspaceData[currentPageNumber].y);
+		$("#pageRotation").html("page rotation: " + currentPage.rotation);
 		$("#zoom").html("zoom: " + zoomMultiplier);
 		$("#resizeX").html("resize factor x: " + canvasResizeMultiplier.x);
 		$("#resizeY").html("resize factor y: " + canvasResizeMultiplier.y);

@@ -38,6 +38,20 @@ public class WorkspaceController {
 
 		return "workspace";
 	}
+	
+	@GetMapping("/test")
+	public String testTestWs(ModelMap modelMap) throws IOException {
+		final Resource document = storageService.loadAsResource("test.pdf");
+		
+		documentService.setDocument(document);
+		
+		final List<String> images = documentService.getDocumentPagesImageData();	
+		// return images;
+
+		modelMap.addAttribute("pages", images);
+
+		return "test";
+	}
 
 	@GetMapping("/ws/{filename:.+}")
 //	@ResponseBody
