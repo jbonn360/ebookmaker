@@ -19,7 +19,7 @@ $(function() {
 	const BASE_STAGE_HEIGHT = stage.height();
 	
 	// page spawn properties	
-	var startHeight = (90/100) * BASE_STAGE_HEIGHT;
+	var startHeight = (70/100) * BASE_STAGE_HEIGHT;
 	var startX = (BASE_STAGE_WIDTH / 2) - ((startHeight / ASPECT_RATIO) / 2);
 	var startY = (BASE_STAGE_HEIGHT / 2) - (startHeight / 2);
 
@@ -27,8 +27,8 @@ $(function() {
 	var currentPageNumber = 0;
 	
 	// layer on which page is drawn
-	const layer = new Konva.Layer();
-	stage.add(layer);
+	const layer = initLayer();	
+	const transformer = initTransformer();
 	
 	initWorkspaceData();
 	initScrollBar();
@@ -37,17 +37,17 @@ $(function() {
 	// (we may be able to get rid of this and store in pageImageContainer) <-------------
 	var currentPage = loadCurrentPage();
 	
-	// konva image object that will be added to layer
+	// konva image object that will be added to layer (adds image to layer)
 	var pageImageContainer = initPageImageContainer();
 	
-	// add current page image to layer
+	// add current page image to layer (draws layer)
 	reloadCurrentPageImage();	
 	
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 	
 	window.onresize = resizeStage;
 	
-	// --------------------------------------------------- FUNCTIONS --------------------------------------------------------------
+	// --------------------------------------------------- INIT FUNCTIONS --------------------------------------------------------------
 	
 	function initStage(){
 		// init the workbench
@@ -60,15 +60,52 @@ $(function() {
 		return result;
 	}
 	
+	function initLayer(){
+		var layer = new Konva.Layer();
+		
+		stage.add(layer);
+		
+		return layer;
+	}
+	
+	function initTransformer(){
+		var transformer = new Konva.Transformer({
+			anchorFill: '#08f4fc',
+			anchorStroke: '#08f4fc',
+			borderStrokeWidth: 3,
+			borderStroke: '#08f4fc',
+			borderDash: [4],
+			padding: 1,
+		});
+		
+		layer.add(transformer);	
+		
+		return transformer;
+	}
+	
 	function initPageImageContainer(){
-		var result = new Konva.Image({
+		var konvaImage = new Konva.Image({
 			draggable: true,
 		});
 		
-		layer.add(result);
-		layer.draw();
+		transformer.nodes([konvaImage]);
 		
-		return result;
+		konvaImage.on('mouseenter', function(){
+			stage.container().style.cursor = 'move';
+		});
+		
+		konvaImage.on('mouseleave', function(){
+			stage.container().style.cursor = 'default';
+		});
+		
+		konvaImage.on('mouseup touchend', function(){
+			WORKSPACE_DATA[currentPageNumber].x = konvaImage.x();
+			WORKSPACE_DATA[currentPageNumber].y = konvaImage.y();
+		});
+		
+		layer.add(konvaImage);
+		
+		return konvaImage;
 	}
 	
 	function initScrollBar() {
@@ -117,6 +154,8 @@ $(function() {
 		}
 	}
 	
+	// -----------------------------------------------------------------------------------------------------------------------------
+	
 	// viewport & device related methods
 	function getAspectRatio(device){
 		var aspectRatio = 1;
@@ -152,6 +191,7 @@ $(function() {
         stage.draw();
     }
 	
+    // load page data
 	function loadCurrentPage(){
 		var currentPageRaw = WORKSPACE_DATA[currentPageNumber];
 		
