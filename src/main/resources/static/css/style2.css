@@ -1,0 +1,189 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@400;500&display=swap');
+
+/* Containers */
+body, html {
+	/* background-color: #122D42; */
+	background-color: rgba(18, 45, 66, 1);
+	font-family: 'Baloo Thambi 2', cursive;
+	height: calc(100vh - 15px); /* 15px to cater for extra inherited magin at the top */
+	margin: 0 !important;
+	padding: 0 !important;
+	overflow-y: hidden;	
+}
+
+#mainContainer {
+	width: 93%;
+	max-width: 1500px;
+	display: grid;
+	grid-template-rows: 35px auto;
+	grid-template-columns: 100%;
+	grid-gap: 12px;
+	margin-top: 15px;
+	height: calc(100% - 15px);
+}
+
+/* Header */
+header {
+	height: 100%;
+	display: grid;
+	grid-template-rows: auto;
+	grid-template-columns: auto auto auto;	
+	grid-template-areas: "headerLeft headerMid headerRight";
+}
+
+header .logo{
+	grid-area: headerLeft;
+	justify-self: start;
+	align-self: end;	
+	font-family: serif;
+	font-size: 35px;
+	color: #fff;
+	height: 1em;
+}
+
+header select { /* Preview DDL */
+	grid-area: headerMid;
+	justify-self: center;
+	align-self: end;
+	width: 130px;
+	height: 1.6em;
+	background-color: #3E6B89;
+	color: white;
+	border: none;
+	border-radius: 6px;
+	text-align: center;
+  	text-align-last: center;  	
+  	font-size: 15px;
+  	font-family: 'Baloo Thambi 2', cursive;
+}
+
+header input{ /* SAVE button */
+	grid-area: headerRight;
+	justify-self: end;
+	align-self: end;
+	width: 4em;
+	height: 2em;
+	background-color: #F78536;
+	border-radius: 6px;
+	height: 32px;
+	color: white;
+	font-family: 'Baloo Thambi 2', cursive;
+	font-size: 20px;
+	font-weight: 500;
+	border:none;
+}
+
+/* General */
+.middle {
+	margin: auto;
+}
+
+/* Home Page */
+
+
+/* Workspace */
+#workspaceMain {
+	display: grid;
+	grid-template-columns: auto 86%;
+	grid-template-rows: auto;
+	grid-column-gap: 12px;
+	height: 100%;
+	min-height: 0;
+}
+
+aside, main{
+	display: flex;
+	height: 100%;
+	min-height: 0;
+}
+
+#scroll {
+	width: 100%;
+	overflow-y: scroll;	
+	overflow-x: hidden;
+	padding: 7px;
+	padding-right: 18px;
+	background-color: rgba(245, 245, 245, 0.3);
+	max-height: 100%;
+}
+
+#scroll .scrollPageContainer {
+	width: 100%;
+	margin-bottom: 7px;
+	border-radius: 7px;
+	padding: 4px;
+	display:inline-flex;
+	cursor: pointer;
+}
+
+#scroll img {
+	width: calc(100% - 4px);
+	border: 2px solid black;
+}
+
+/* Actual Workspace Area
+
+-------- HTML WS Area Layers -------
+1 = #workspace div
+2 = html canvas
+3 = #overlay grid div (all 8 divs have blue background except the viewport in the middle) 
+-------- WS Area Layers -------*/
+
+#workspace {
+	/* margin-left: 12px; */
+	width: 100%;
+	height: 100%;
+	background-color: rgba(245, 245, 245, 0.1);
+	max-height: 100%;	
+	position: relative;
+}
+
+#workspace canvas, #overlay{
+	position: absolute;
+}
+
+#workspace #overlay {
+	pointer-events: none; /* Only supported by Firefox 3.6+, Chrome and Safari, allows clicks through overlay TODO: find equivalent for IE*/
+	width: 100%;
+	height: 100%;	
+	display: grid;
+	grid-template-columns: auto 100px auto;
+	grid-template-rows: auto 90% auto;
+}
+
+#workspace canvas{
+	width: 100%;
+	height: 100%;
+	float: left;
+} 
+
+
+/* The actual overlay - What we DONT want of the page */
+#workspace #overlay > * {
+	/* background-color: #122D42BA; */
+	background-color: rgba(18, 45, 66, 0.3);
+}
+
+/* The view port - What we DO want of the page */
+#workspace #viewPort{
+	grid-column: 2;
+	grid-row: 2;
+	background-color: rgba(245, 245, 245, 0);
+	border: 2px dashed black;
+}
+
+
+#workspace #zoomControls{
+	position: absolute;
+	z-index: 1;
+	margin-left: 8px;
+	bottom: 6px;
+}
+
+#workspace #zoomControls input{
+	margin-right: 3px;
+	border-radius: 3px;
+	border:none;
+	font-size: 18px;
+	width: 2em;
+}

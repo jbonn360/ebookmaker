@@ -1,5 +1,5 @@
 $(function() {
-	// // ------------------------------------------------ INIT -----------------------------------------------------------------
+	// // ------------------------------------------------ INIT VARIABLES -----------------------------------------------------------------
 	const DEBUG = true;
 	const DEVICE = "kindle";
 	const ASPECT_RATIO = getAspectRatio(DEVICE);
@@ -7,46 +7,88 @@ $(function() {
 	// holds data about all transformations done to each page
 	const WORKSPACE_DATA = [];
 	
+	// containers of the stage(canvas)
+	const container = $('#konvaContainer');
+	const parentContainer = container.parent();
+	
+	// konva stage
+	const stage = initStage();
+	
+	// the start width & height of the stage. will be used as absolute values
+	const BASE_STAGE_WIDTH = stage.width();
+	const BASE_STAGE_HEIGHT = stage.height();
+	
 	// page spawn properties	
-	var startProps = {
-		height: 200, //(90/100) * BASE_CANVAS_HEIGHT,
-		x: 200, // (BASE_CANVAS_WIDTH / 2) - ((startHeight / ASPECT_RATIO) /2),
-		y: 200, // (BASE_CANVAS_HEIGHT / 2) - (startHeight / 2),
-	}
+	var startHeight = (90/100) * BASE_STAGE_HEIGHT;
+	var startX = (BASE_STAGE_WIDTH / 2) - ((startHeight / ASPECT_RATIO) / 2);
+	var startY = (BASE_STAGE_HEIGHT / 2) - (startHeight / 2);
+
+	// the currently selected page number
+	var currentPageNumber = 0;
+	
+	// layer on which page is drawn
+	const layer = new Konva.Layer();
+	stage.add(layer);
 	
 	initWorkspaceData();
+	initScrollBar();
 	
-	// --------------------------------------------------- INIT END --------------------------------------------------------------
+	// current page data (position, size, image, etc...)
+	// (we may be able to get rid of this and store in pageImageContainer) <-------------
+	var currentPage = loadCurrentPage();
 	
-	// init the workbench
-	const STAGE = new Konva.Stage({
-		height: 600,
-		width: 600,
-		container: "workspace",
-	});
+	// konva image object that will be added to layer
+	var pageImageContainer = initPageImageContainer();
 	
-	const LAYER = new Konva.Layer();
-	STAGE.add(LAYER);
+	// add current page image to layer
+	reloadCurrentPageImage();	
 	
-	var currentPage = new Konva.Image.fromURL("./img/download.jpeg", function(image){
-		image.x(100);
-		image.y(100);
-		image.width("480");
-		image.height("360");
-		image.draggable(true);
-		LAYER.add(image);
-		LAYER.draw();
-	});
+	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 	
-	var tr = new Konva.Transformer();
-	LAYER.add(tr);
+	window.onresize = resizeStage;
 	
-    tr.nodes([currentPage]);
-    LAYER.draw();
-    
+	// --------------------------------------------------- FUNCTIONS --------------------------------------------------------------
 	
-//	LAYER.add(currentPage);
-//	LAYER.draw();
+	function initStage(){
+		// init the workbench
+		var result = new Konva.Stage({
+			height: parentContainer.height(),
+			width: parentContainer.width(),
+			container: "konvaContainer",
+		});
+		
+		return result;
+	}
+	
+	function initPageImageContainer(){
+		var result = new Konva.Image({
+			draggable: true,
+		});
+		
+		layer.add(result);
+		layer.draw();
+		
+		return result;
+	}
+	
+	function initScrollBar() {
+		const selectedPageBGColor = "#F78536"; // save color as SAVE CTA button
+
+		$("#page0").parent().css("background-color", selectedPageBGColor);
+
+		$("#scroll .scrollPageContainer").click(function() {
+			// switching to the new page
+			$("#scroll .scrollPageContainer").css("background-color",
+					"transparent");
+			$(this).css("background-color", selectedPageBGColor);
+			
+			var id = $(this).find('img').attr('id');
+			
+			currentPageNumber = id.replace('page', '');			
+			currentPage = loadCurrentPage();
+			reloadCurrentPageImage();
+		});
+	}
 	
 	// populates workspace data with initial values
 	function initWorkspaceData() {
@@ -54,19 +96,18 @@ $(function() {
 
 		for (var i = 0; i < pageImageData.length; i++) {
 			WORKSPACE_DATA[i] = {
-				x : startProps.x,
-				y : startProps.y,
+				x : startX,
+				y : startY,
 				width : -1,
-				height : startProps.height,
+				height : startHeight,
 				rotation : 0,
 				image : new Image(),
-				isDragging : false
 			};
 
 			// assign page image source and dimensions using the natural aspect
 			// ratio of the image
 			WORKSPACE_DATA[i].image.src = pageImageData[i];
-			WORKSPACE_DATA[i].image.height = startProps.height;
+			WORKSPACE_DATA[i].image.height = startHeight;
 			
 			naturalAspectRatio = WORKSPACE_DATA[i].image.naturalHeight
 					/ WORKSPACE_DATA[i].image.naturalWidth;
@@ -85,5 +126,54 @@ $(function() {
 		}
 		
 		return aspectRatio;
+	}
+	
+    function resizeStage() {
+        // now we need to fit stage into parent
+        var containerHeight = parentContainer.height();
+        var containerWidth = parentContainer.width();
+        
+        // detect height change
+        if(containerHeight !== stage.height){
+        	
+        }
+        // detect width change
+        else if (containerWidth !== stage.width){
+        	
+        }
+        
+        // to do this we need to scale the stage
+        var scaleY = containerHeight / BASE_STAGE_HEIGHT;
+        var scaleX = containerWidth / BASE_STAGE_WIDTH;
+
+        stage.width(BASE_STAGE_WIDTH * scaleX);
+        stage.height(BASE_STAGE_HEIGHT * scaleY);
+        stage.scale({ y: scaleY, x: scaleX });
+        stage.draw();
+    }
+	
+	function loadCurrentPage(){
+		var currentPageRaw = WORKSPACE_DATA[currentPageNumber];
+		
+		var result = {
+	          x: currentPageRaw.x,
+	          y: currentPageRaw.y,
+	          image: currentPageRaw.image,
+	          width: currentPageRaw.width,
+	          height: currentPageRaw.height
+		};
+		
+		return result;		
+	}
+	
+	// add current page image to layer
+	function reloadCurrentPageImage(){
+		pageImageContainer.x(currentPage.x);
+		pageImageContainer.y(currentPage.y);
+		pageImageContainer.image(currentPage.image);
+		pageImageContainer.width(currentPage.width);
+		pageImageContainer.height(currentPage.height);
+		
+		layer.draw();
 	}
 });

@@ -39,7 +39,7 @@ public class WorkspaceController {
 		return "workspace";
 	}
 	
-	@GetMapping("/test")
+	@GetMapping("/workbench")
 	public String testTestWs(ModelMap modelMap) throws IOException {
 		final Resource document = storageService.loadAsResource("test.pdf");
 		
@@ -50,7 +50,7 @@ public class WorkspaceController {
 
 		modelMap.addAttribute("pages", images);
 
-		return "test";
+		return "workbench";
 	}
 
 	@GetMapping("/ws/{filename:.+}")
