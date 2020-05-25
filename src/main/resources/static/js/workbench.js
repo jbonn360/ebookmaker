@@ -27,7 +27,11 @@ $(function() {
 	var currentPageNumber = 0;
 	
 	// layer on which page is drawn
-	const layer = initLayer();	
+	
+	const pageLayer = initPageLayer();	
+	const viewportLayer = initViewPortLayer();
+	
+	
 	const transformer = initTransformer();
 	
 	initWorkspaceData();
@@ -60,7 +64,7 @@ $(function() {
 		return result;
 	}
 	
-	function initLayer(){
+	function initPageLayer(){
 		var layer = new Konva.Layer();
 		
 		stage.add(layer);
@@ -68,17 +72,73 @@ $(function() {
 		return layer;
 	}
 	
+	function initViewPortLayer(){
+		var vpLayer = new Konva.Layer({
+			opacity: 0.5,
+		});	
+		
+		const vpColor = '#122D42';
+		
+		const vpHeight = 400;
+		const vpWidth = vpHeight / ASPECT_RATIO;
+		
+		
+		const vpBorderWidth = (stage.width() - vpWidth) / 2;
+		const vpBorderHeight = (stage.height() - vpHeight) / 2;
+				
+		var topRect = new Konva.Rect({
+			x: 0,
+			y: 0,
+			height: vpBorderHeight,
+			width: stage.width(),
+			fill: vpColor,
+		});
+		
+		var botRect = new Konva.Rect({
+			x: 0,
+			y: (stage.height() - vpBorderHeight),
+			height: vpBorderHeight,
+			width: stage.width(),
+			fill: vpColor,
+		});
+		
+		var leftRect = new Konva.Rect({
+			x: 0,
+			y: (0 + vpBorderHeight),
+			height: vpHeight + 1,
+			width: vpBorderWidth,
+			fill: vpColor,
+		});
+		
+		var rightRect = new Konva.Rect({
+			x: (0 + vpBorderWidth + vpWidth),
+			y: (0 + vpBorderHeight),
+			height: vpHeight + 1,
+			width: vpBorderWidth,
+			fill: vpColor,
+		});
+		
+		vpLayer.add(topRect);
+		vpLayer.add(botRect);
+		vpLayer.add(leftRect);
+		vpLayer.add(rightRect);
+		
+		stage.add(vpLayer);
+		
+		return vpLayer;
+	}
+	
 	function initTransformer(){
 		var transformer = new Konva.Transformer({
 			anchorFill: '#08f4fc',
 			anchorStroke: '#08f4fc',
-			borderStrokeWidth: 3,
+			borderStrokeWidth: 2,
 			borderStroke: '#08f4fc',
 			borderDash: [4],
 			padding: 1,
 		});
 		
-		layer.add(transformer);	
+		pageLayer.add(transformer);	
 		
 		return transformer;
 	}
@@ -103,7 +163,9 @@ $(function() {
 			WORKSPACE_DATA[currentPageNumber].y = konvaImage.y();
 		});
 		
-		layer.add(konvaImage);
+		pageLayer.add(konvaImage);
+		
+		konvaImage.zIndex(0);
 		
 		return konvaImage;
 	}
@@ -214,6 +276,6 @@ $(function() {
 		pageImageContainer.width(currentPage.width);
 		pageImageContainer.height(currentPage.height);
 		
-		layer.draw();
+		pageLayer.draw();
 	}
 });
