@@ -4,9 +4,6 @@ $(function() {
 	const DEVICE = "kindle";
 	const ASPECT_RATIO = getAspectRatio(DEVICE);
 	
-	// holds data about all transformations done to each page
-	const WORKSPACE_DATA = [];
-	
 	// containers of the stage(canvas)
 	const container = $('#konvaContainer');
 	const parentContainer = container.parent();
@@ -21,37 +18,67 @@ $(function() {
 	// page spawn properties	
 	var startHeight = (70/100) * BASE_STAGE_HEIGHT;
 	var startX = (BASE_STAGE_WIDTH / 2) - ((startHeight / ASPECT_RATIO) / 2);
-	var startY = (BASE_STAGE_HEIGHT / 2) - (startHeight / 2);
+	var startY = (BASE_STAGE_HEIGHT / 2) - (startHeight / 2);	
+	
+	// holds data about all transformations done to each page
+	const WORKSPACE_DATA = initWorkspaceData();
 
 	// the currently selected page number
 	var currentPageNumber = 0;
-	
-	// layer on which page is drawn
-	
-	const pageLayer = initPageLayer();	
-	const viewportLayer = initViewPortLayer();
-	
-	
-	const transformer = initTransformer();
-	
-	initWorkspaceData();
-	initScrollBar();
 	
 	// current page data (position, size, image, etc...)
 	// (we may be able to get rid of this and store in pageImageContainer) <-------------
 	var currentPage = loadCurrentPage();
 	
 	// konva image object that will be added to layer (adds image to layer)
-	var pageImageContainer = initPageImageContainer();
+	var pageImageContainer = null;
+	
+	const anchorLayer = initAnchorLayer();		// top most layer - anchors here
+	const pageLayer = initPageLayer();			// back layer - page image here
+	const viewportLayer = initViewPortLayer();	// middle layer - view port overlay here
+	
+	// add all layers to the stage
+	addLayers();
+	
+	const transformer = initTransformer();
+
+	initScrollBar();
+	
+	pageLayer.draw();
+	anchorLayer.draw();
 	
 	// add current page image to layer (draws layer)
-	reloadCurrentPageImage();	
+	//reloadCurrentPageImage();	
 	
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 	
 	window.onresize = resizeStage;
+	pageImageContainer.on('dragmove rotationChange scaleXChange scaleYChange', updatePageLayer);
 	
 	// --------------------------------------------------- INIT FUNCTIONS --------------------------------------------------------------
+	
+	function updatePageLayer(){
+		const pageClone = pageLayer.findOne('#page');	
+		
+		pageClone.position(pageImageContainer.position());		
+		pageClone.rotation(pageImageContainer.rotation());
+		pageClone.skew(pageImageContainer.skew());
+		pageClone.scale(pageImageContainer.scale());
+		
+		pageLayer.draw();
+	}
+	
+	function initPageLayer(){
+		var layer = anchorLayer.clone({ hitGraphEnabled: false });
+		
+		const pageClone = layer.getChildren()[0];
+		
+		pageClone.opacity(1);
+		
+		stage.add(layer);		
+		
+		return layer;
+	}
 	
 	function initStage(){
 		// init the workbench
@@ -64,23 +91,40 @@ $(function() {
 		return result;
 	}
 	
-	function initPageLayer(){
-		var layer = new Konva.Layer();
+	function initAnchorLayer(){
+		pageImageContainer = initPageImageContainer();	
 		
-		stage.add(layer);
+		var layer = new Konva.Layer();					
+		layer.add(pageImageContainer);
 		
 		return layer;
 	}
 	
 	function initViewPortLayer(){
 		var vpLayer = new Konva.Layer({
-			opacity: 0.5,
+			opacity: 0.8,
+			hitGraphEnabled: false, // disable all events on viewport layer (not needed rn but maybe later)			
 		});	
 		
 		const vpColor = '#122D42';
 		
-		const vpHeight = 400;
+		const vpHeight = (90/100) * stage.height();
 		const vpWidth = vpHeight / ASPECT_RATIO;
+		
+/*		var vpRect = new Konva.Rect({
+			x: 200,
+			y: 200,
+			height: vpHeight,
+			width: vpWidth,
+			stroke: vpColor,
+			strokeWidth: 200,
+		});
+		
+		vpLayer.add(vpRect);
+		
+		stage.add(vpLayer);
+		
+		return vpLayer;*/
 		
 		
 		const vpBorderWidth = (stage.width() - vpWidth) / 2;
@@ -123,9 +167,14 @@ $(function() {
 		vpLayer.add(leftRect);
 		vpLayer.add(rightRect);
 		
-		stage.add(vpLayer);
-		
 		return vpLayer;
+	}
+	
+	function addLayers(){
+		// order is important
+		stage.add(pageLayer);
+		stage.add(viewportLayer);
+		stage.add(anchorLayer);		
 	}
 	
 	function initTransformer(){
@@ -138,17 +187,25 @@ $(function() {
 			padding: 1,
 		});
 		
+		transformer.nodes([pageImageContainer]);
+		
 		pageLayer.add(transformer);	
+		anchorLayer.add(transformer);	
 		
 		return transformer;
 	}
 	
 	function initPageImageContainer(){
 		var konvaImage = new Konva.Image({
+			id: "page",
 			draggable: true,
-		});
-		
-		transformer.nodes([konvaImage]);
+			opacity: 0, // set opacity to 0 as we don't want this (front) page showing
+			x: currentPage.x,
+			y: currentPage.y,
+			width: currentPage.width,
+			height: currentPage.height,
+			image: currentPage.image,
+		});	
 		
 		konvaImage.on('mouseenter', function(){
 			stage.container().style.cursor = 'move';
@@ -162,10 +219,6 @@ $(function() {
 			WORKSPACE_DATA[currentPageNumber].x = konvaImage.x();
 			WORKSPACE_DATA[currentPageNumber].y = konvaImage.y();
 		});
-		
-		pageLayer.add(konvaImage);
-		
-		konvaImage.zIndex(0);
 		
 		return konvaImage;
 	}
@@ -192,9 +245,10 @@ $(function() {
 	// populates workspace data with initial values
 	function initWorkspaceData() {
 		var naturalAspectRatio = -1;
+		var result = [];
 
 		for (var i = 0; i < pageImageData.length; i++) {
-			WORKSPACE_DATA[i] = {
+			result[i] = {
 				x : startX,
 				y : startY,
 				width : -1,
@@ -205,15 +259,17 @@ $(function() {
 
 			// assign page image source and dimensions using the natural aspect
 			// ratio of the image
-			WORKSPACE_DATA[i].image.src = pageImageData[i];
-			WORKSPACE_DATA[i].image.height = startHeight;
+			result[i].image.src = pageImageData[i];
+			result[i].image.height = startHeight;
 			
-			naturalAspectRatio = WORKSPACE_DATA[i].image.naturalHeight
-					/ WORKSPACE_DATA[i].image.naturalWidth;
+			naturalAspectRatio = result[i].image.naturalHeight
+					/ result[i].image.naturalWidth;
 			
-			WORKSPACE_DATA[i].width = WORKSPACE_DATA[i].image.width = WORKSPACE_DATA[i].height
+			result[i].width = result[i].image.width = result[i].height
 					/ naturalAspectRatio;
 		}
+		
+		return result;
 	}
 	
 	// -----------------------------------------------------------------------------------------------------------------------------
@@ -269,7 +325,7 @@ $(function() {
 	}
 	
 	// add current page image to layer
-	function reloadCurrentPageImage(){
+	function reloadCurrentPageImage(){		
 		pageImageContainer.x(currentPage.x);
 		pageImageContainer.y(currentPage.y);
 		pageImageContainer.image(currentPage.image);
@@ -277,5 +333,6 @@ $(function() {
 		pageImageContainer.height(currentPage.height);
 		
 		pageLayer.draw();
+		anchorLayer.draw();
 	}
 });
