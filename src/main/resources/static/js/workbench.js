@@ -69,6 +69,7 @@ $(function() {
 	}
 	
 	function initPageLayer(){
+		// 'hitGraphEnabled: false' disables all events on this layer
 		var layer = anchorLayer.clone({ hitGraphEnabled: false });
 		
 		const pageClone = layer.getChildren()[0];
@@ -109,65 +110,52 @@ $(function() {
 		const vpColor = '#122D42';
 		
 		const vpHeight = (90/100) * stage.height();
-		const vpWidth = vpHeight / ASPECT_RATIO;
-		
-/*		var vpRect = new Konva.Rect({
-			x: 200,
-			y: 200,
-			height: vpHeight,
-			width: vpWidth,
-			stroke: vpColor,
-			strokeWidth: 200,
-		});
-		
-		vpLayer.add(vpRect);
-		
-		stage.add(vpLayer);
-		
-		return vpLayer;*/
-		
+		const vpWidth = vpHeight / ASPECT_RATIO;			
 		
 		const vpBorderWidth = (stage.width() - vpWidth) / 2;
 		const vpBorderHeight = (stage.height() - vpHeight) / 2;
-				
-		var topRect = new Konva.Rect({
-			x: 0,
-			y: 0,
-			height: vpBorderHeight,
-			width: stage.width(),
-			fill: vpColor,
-		});
 		
-		var botRect = new Konva.Rect({
-			x: 0,
-			y: (stage.height() - vpBorderHeight),
-			height: vpBorderHeight,
-			width: stage.width(),
-			fill: vpColor,
-		});
+		var viewPortOverlay = createViewPortOverlay(vpColor, vpHeight, vpWidth, vpBorderWidth, vpBorderHeight);
 		
-		var leftRect = new Konva.Rect({
-			x: 0,
-			y: (0 + vpBorderHeight),
-			height: vpHeight + 1,
-			width: vpBorderWidth,
-			fill: vpColor,
-		});
-		
-		var rightRect = new Konva.Rect({
-			x: (0 + vpBorderWidth + vpWidth),
-			y: (0 + vpBorderHeight),
-			height: vpHeight + 1,
-			width: vpBorderWidth,
-			fill: vpColor,
-		});
-		
-		vpLayer.add(topRect);
-		vpLayer.add(botRect);
-		vpLayer.add(leftRect);
-		vpLayer.add(rightRect);
+		vpLayer.add(viewPortOverlay);
 		
 		return vpLayer;
+	}
+	
+	function createViewPortOverlay(vpColor, vpHeight, vpWidth, vpBorderWidth, vpBorderHeight){
+		// amount of extra space allowed on the outside to cover any imperfections in the overlay
+		var padding = 5;		
+		
+		var outNW = { x: 0 - padding, y: 0 - padding};
+		var outSW = { x: 0 - padding, y: stage.height() + padding};
+		var outSE = { x: stage.width() + padding, y: stage.height() + padding};
+		var outNE = { x: stage.width() + padding, y: 0 - padding};
+		
+		var inNW = { x: vpBorderWidth, y: vpBorderHeight};
+		var inSW = { x: vpBorderWidth, y: vpBorderHeight + vpHeight};
+		var inSE = { x: vpBorderWidth + vpWidth, y: vpBorderHeight + vpHeight};
+		var inNE = { x: vpBorderWidth + vpWidth, y: vpBorderHeight};
+		
+		var result = new Konva.Line({
+			x: 0,
+			y: 0,
+			points: [
+				outNW.x, outNW.y, 
+				outSW.x, outSW.y, 
+				outSE.x, outSE.y, 
+				outNE.x, outNE.y, 
+				outNW.x, outNW.y, 
+				inNW.x, inNW.y, 
+				inNE.x, inNE.y, 
+				inSE.x, inSE.y, 
+				inSW.x, inSW.y, 
+				inNW.x, inNW.y
+			],
+			closed: true,
+			fill: vpColor,
+		});
+		
+		return result;
 	}
 	
 	function addLayers(){
