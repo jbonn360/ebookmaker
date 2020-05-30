@@ -8,6 +8,10 @@ $(function() {
 	const container = $('#konvaContainer');
 	const parentContainer = container.parent();
 	
+	const anchorLayerSelector = '#anchorLayer';
+	const viewPortLayerSelector = '#viewPortLayer';
+	const pageLayerSelector = '#pageLayer';
+	
 	// konva stage
 	const stage = initStage();
 	
@@ -16,7 +20,7 @@ $(function() {
 	const BASE_STAGE_HEIGHT = stage.height();
 	
 	// page spawn properties	
-	var startHeight = (70/100) * BASE_STAGE_HEIGHT;
+	var startHeight = (72/100) * BASE_STAGE_HEIGHT;
 	var startX = (BASE_STAGE_WIDTH / 2) - ((startHeight / ASPECT_RATIO) / 2);
 	var startY = (BASE_STAGE_HEIGHT / 2) - (startHeight / 2);	
 	
@@ -33,53 +37,32 @@ $(function() {
 	// konva image object that will be added to layer (adds image to layer)
 	var pageImageContainer = null;
 	
-	const anchorLayer = initAnchorLayer();		// top most layer - anchors here
-	const pageLayer = initPageLayer();			// back layer - page image here
-	const viewportLayer = initViewPortLayer();	// middle layer - view port overlay here
+	initAnchorLayer();		// top most layer - anchors here
+	initPageLayer();			// back layer - page image here
+	initViewPortLayer();	// middle layer - view port overlay here
+	initTransformer();
 	
-	// add all layers to the stage
-	addLayers();
+	setLayersZIndex();
 	
-	const transformer = initTransformer();
-
 	initScrollBar();
+	initZoomControls();
 	
-	pageLayer.draw();
-	anchorLayer.draw();
+	stage.findOne(pageLayerSelector).draw();
+	stage.findOne(anchorLayerSelector).draw();
 	
-	// add current page image to layer (draws layer)
-	//reloadCurrentPageImage();	
+	//console.log(stage);
 	
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 	
 	window.onresize = resizeStage;
 	pageImageContainer.on('dragmove rotationChange scaleXChange scaleYChange', updatePageLayer);
+	stage.on('click', function(e) {
+		//console.log(e.evt.clientX + ', ' + e.evt.clientY);
+		//console.log(stage);
+		console.log(stage.getPointerPosition());
+	});
 	
-	// --------------------------------------------------- INIT FUNCTIONS --------------------------------------------------------------
-	
-	function updatePageLayer(){
-		const pageClone = pageLayer.findOne('#page');	
-		
-		pageClone.position(pageImageContainer.position());		
-		pageClone.rotation(pageImageContainer.rotation());
-		pageClone.skew(pageImageContainer.skew());
-		pageClone.scale(pageImageContainer.scale());
-		
-		pageLayer.draw();
-	}
-	
-	function initPageLayer(){
-		// 'hitGraphEnabled: false' disables all events on this layer
-		var layer = anchorLayer.clone({ hitGraphEnabled: false });
-		
-		const pageClone = layer.getChildren()[0];
-		
-		pageClone.opacity(1);
-		
-		stage.add(layer);		
-		
-		return layer;
-	}
+	// --------------------------------------------------- KONVA INIT --------------------------------------------------------------
 	
 	function initStage(){
 		// init the workbench
@@ -95,92 +78,61 @@ $(function() {
 	function initAnchorLayer(){
 		pageImageContainer = initPageImageContainer();	
 		
-		var layer = new Konva.Layer();					
+		var layer = new Konva.Layer({
+			id: anchorLayerSelector.slice(1),
+		});					
 		layer.add(pageImageContainer);
 		
-		return layer;
+		stage.add(layer);
 	}
 	
 	function initViewPortLayer(){
 		var vpLayer = new Konva.Layer({
+			id: viewPortLayerSelector.slice(1),
 			opacity: 0.8,
 			hitGraphEnabled: false, // disable all events on viewport layer (not needed rn but maybe later)			
 		});	
 		
-		const vpColor = '#122D42';
-		
-		const vpHeight = (90/100) * stage.height();
-		const vpWidth = vpHeight / ASPECT_RATIO;			
-		
-		const vpBorderWidth = (stage.width() - vpWidth) / 2;
-		const vpBorderHeight = (stage.height() - vpHeight) / 2;
-		
-		var viewPortOverlay = createViewPortOverlay(vpColor, vpHeight, vpWidth, vpBorderWidth, vpBorderHeight);
+		var viewPortOverlay = constructViewPortOverlay();
 		
 		vpLayer.add(viewPortOverlay);
 		
-		return vpLayer;
+		stage.add(vpLayer);	
 	}
 	
-	function createViewPortOverlay(vpColor, vpHeight, vpWidth, vpBorderWidth, vpBorderHeight){
-		// amount of extra space allowed on the outside to cover any imperfections in the overlay
-		var padding = 5;		
+	function initPageLayer(){
+		// 'hitGraphEnabled: false' disables all events on this layer
+		var pageLayer = stage.findOne(anchorLayerSelector).clone({ hitGraphEnabled: false });
+		pageLayer.id(pageLayerSelector.slice(1));
 		
-		var outNW = { x: 0 - padding, y: 0 - padding};
-		var outSW = { x: 0 - padding, y: stage.height() + padding};
-		var outSE = { x: stage.width() + padding, y: stage.height() + padding};
-		var outNE = { x: stage.width() + padding, y: 0 - padding};
+		const pageClone = pageLayer.getChildren()[0];
 		
-		var inNW = { x: vpBorderWidth, y: vpBorderHeight};
-		var inSW = { x: vpBorderWidth, y: vpBorderHeight + vpHeight};
-		var inSE = { x: vpBorderWidth + vpWidth, y: vpBorderHeight + vpHeight};
-		var inNE = { x: vpBorderWidth + vpWidth, y: vpBorderHeight};
+		pageClone.opacity(1);
 		
-		var result = new Konva.Line({
-			x: 0,
-			y: 0,
-			points: [
-				outNW.x, outNW.y, 
-				outSW.x, outSW.y, 
-				outSE.x, outSE.y, 
-				outNE.x, outNE.y, 
-				outNW.x, outNW.y, 
-				inNW.x, inNW.y, 
-				inNE.x, inNE.y, 
-				inSE.x, inSE.y, 
-				inSW.x, inSW.y, 
-				inNW.x, inNW.y
-			],
-			closed: true,
-			fill: vpColor,
-		});
-		
-		return result;
+		stage.add(pageLayer);	
 	}
 	
-	function addLayers(){
-		// order is important
-		stage.add(pageLayer);
-		stage.add(viewportLayer);
-		stage.add(anchorLayer);		
+	// set the depth order of the layers
+	function setLayersZIndex(){
+		stage.findOne(pageLayerSelector).zIndex(0);
+		stage.findOne(viewPortLayerSelector).zIndex(1);
+		stage.findOne(anchorLayerSelector).zIndex(2);
 	}
 	
 	function initTransformer(){
 		var transformer = new Konva.Transformer({
+			id: 'trnasformer',
 			anchorFill: '#08f4fc',
 			anchorStroke: '#08f4fc',
 			borderStrokeWidth: 2,
 			borderStroke: '#08f4fc',
 			borderDash: [4],
 			padding: 1,
+			nodes: [pageImageContainer],
 		});
 		
-		transformer.nodes([pageImageContainer]);
-		
-		pageLayer.add(transformer);	
-		anchorLayer.add(transformer);	
-		
-		return transformer;
+		stage.findOne(pageLayerSelector).add(transformer);	
+		stage.findOne(anchorLayerSelector).add(transformer);	
 	}
 	
 	function initPageImageContainer(){
@@ -210,6 +162,8 @@ $(function() {
 		
 		return konvaImage;
 	}
+	
+	// --------------------------------------------------- JS INIT --------------------------------------------------------------
 	
 	function initScrollBar() {
 		const selectedPageBGColor = "#F78536"; // save color as SAVE CTA button
@@ -260,18 +214,26 @@ $(function() {
 		return result;
 	}
 	
-	// -----------------------------------------------------------------------------------------------------------------------------
-	
-	// viewport & device related methods
-	function getAspectRatio(device){
-		var aspectRatio = 1;
+	// initialise the 2 zoom buttons at the bottom left
+	function initZoomControls() {		
+		$("#btnZoomIn").click(function() {
+			zoom(true);
+		});
+
+		$("#btnZoomOut").click(function() {
+			zoom(false);
+			//console.log(stage);
+		});
 		
-		if (device == "kindle") {
-			aspectRatio = 1.35074626866;
-		}
-		
-		return aspectRatio;
+		stage.on('wheel', (e) => {
+			e.evt.preventDefault();
+			
+			var zoomMode = e.evt.deltaY > 0 ? false : true;
+			zoom(zoomMode);
+		});
 	}
+
+	// ----------------------------------------- UPDATE FUNCTIONS ------------------------------------------------------------------
 	
     function resizeStage() {
         // now we need to fit stage into parent
@@ -297,6 +259,130 @@ $(function() {
         stage.draw();
     }
 	
+	function updatePageLayer(){
+		const pageLayer = stage.findOne(pageLayerSelector);
+		const pageClone = pageLayer.findOne('#page');	
+		
+		pageClone.position(pageImageContainer.position());		
+		pageClone.rotation(pageImageContainer.rotation());
+		pageClone.skew(pageImageContainer.skew());
+		pageClone.scale(pageImageContainer.scale());
+		
+		pageLayer.draw();
+	}
+	
+	function redoViewport(){
+		var viewPortOverlay = constructViewPortOverlay();
+		
+		var vpLayer = stage.findOne(viewPortLayerSelector);
+		
+		vpLayer.destroyChildren();
+		vpLayer.add(viewPortOverlay);
+	}
+	
+	function constructViewPortOverlay(){
+		
+		
+		const vpColor = '#122D42';
+		
+		const vpHeight = (70/100) * stage.height();
+		const vpWidth = vpHeight / ASPECT_RATIO;			
+		
+		const vpBorderWidth = (stage.width() - vpWidth) / 2;
+		const vpBorderHeight = (stage.height() - vpHeight) / 2;
+		
+		// amount of extra space allowed on the outside to cover any imperfections in the overlay
+		const padding = 5;		
+		
+		//the offset resulting from zooming in/out
+		var stageOffset = {
+				x: (stage.x() / stage.scaleX()),
+				y: (stage.y() / stage.scaleY()),
+		} 
+		
+		var outNW = { x: 0 - stageOffset.x - padding, y: 0 - stageOffset.y - padding};
+		var outSW = { x: 0 - stageOffset.x - padding, y: stage.height() + stageOffset.y + padding};
+		var outSE = { x: stage.width() + stageOffset.x + padding, y: stage.height() + stageOffset.y + padding};
+		var outNE = { x: stage.width() + stageOffset.x + padding, y: 0 - stageOffset.y - padding};
+		
+		var inNW = { x: vpBorderWidth, y: vpBorderHeight};
+		var inSW = { x: vpBorderWidth, y: vpBorderHeight + vpHeight};
+		var inSE = { x: vpBorderWidth + vpWidth, y: vpBorderHeight + vpHeight};
+		var inNE = { x: vpBorderWidth + vpWidth, y: vpBorderHeight};
+		
+		var result = new Konva.Line({
+			x: 0,
+			y: 0,
+			points: [
+				outNW.x, outNW.y, 
+				outSW.x, outSW.y, 
+				outSE.x, outSE.y, 
+				outNE.x, outNE.y, 
+				outNW.x, outNW.y, 
+				inNW.x, inNW.y, 
+				inNE.x, inNE.y, 
+				inSE.x, inSE.y, 
+				inSW.x, inSW.y, 
+				inNW.x, inNW.y
+			],
+			closed: true,
+			fill: vpColor,
+		});
+		
+		return result;
+	}
+	
+	// mode is boolean; true = zoom in, false = zoom out
+	function zoom(mode){	
+		var scaleBy = 1.15;		
+		var zoomSteps = 2;
+		
+		// check for +/- zoomSteps
+		var zoomLimitReached = false;	
+		if(mode === true)
+			zoomLimitReached = ((stage.scaleX() * scaleBy) > Math.pow(scaleBy, zoomSteps));
+		else
+			zoomLimitReached = ((stage.scaleX() / scaleBy) < Math.pow(scaleBy, -zoomSteps));	
+		
+		if(!zoomLimitReached){
+	        var oldScale = stage.scaleX();		
+			var newScale = (mode === true) ? oldScale * scaleBy : oldScale / scaleBy;
+			
+	        var center = {
+	        	x: stage.width() / 2,
+    			y: stage.height() / 2
+	        };
+
+	        var centerTo = {
+	        	x: (center.x - stage.x()) / oldScale,
+	        	y: (center.y - stage.y()) / oldScale,
+	        };
+
+	        stage.scale({ x: newScale, y: newScale });
+	
+	        var newPos = {
+	          x: center.x - centerTo.x * newScale,
+	          y: center.y - centerTo.y * newScale,
+	        };
+	        			
+	        stage.position(newPos);
+	        
+	        redoViewport();
+	        stage.batchDraw();			
+	     }
+	}
+	
+	// viewport & device related methods
+	function getAspectRatio(device){
+		var aspectRatio = 1;
+		
+		if (device == "kindle") {
+			aspectRatio = 1.35074626866;
+		}
+		
+		return aspectRatio;
+	}
+	
     // load page data
 	function loadCurrentPage(){
 		var currentPageRaw = WORKSPACE_DATA[currentPageNumber];
@@ -320,7 +406,11 @@ $(function() {
 		pageImageContainer.width(currentPage.width);
 		pageImageContainer.height(currentPage.height);
 		
+		const pageLayer = stage.findOne(pageLayerSelector);
+		pageLayer.destroyChildren();
+		pageLayer.add(pageImageContainer.clone({ opacity: 1 }));
+		
 		pageLayer.draw();
-		anchorLayer.draw();
+		stage.findOne(anchorLayerSelector).draw();
 	}
 });
