@@ -55,7 +55,7 @@ $(function() {
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 	
 	window.onresize = resizeStage;
-	pageImageContainer.on('dragmove rotationChange scaleXChange scaleYChange', updatePageLayer);
+	pageImageContainer.on('dragmove rotationChange scaleXChange scaleYChange', updatePagePreview);
 	stage.on('click', function(e) {
 		//console.log(e.evt.clientX + ', ' + e.evt.clientY);
 		//console.log(stage);
@@ -84,6 +84,7 @@ $(function() {
 		layer.add(pageImageContainer);
 		
 		stage.add(layer);
+		// END TEST
 	}
 	
 	function initViewPortLayer(){
@@ -236,30 +237,37 @@ $(function() {
 	// ----------------------------------------- UPDATE FUNCTIONS ------------------------------------------------------------------
 	
     function resizeStage() {
+    	
         // now we need to fit stage into parent
         var containerHeight = parentContainer.height();
-        var containerWidth = parentContainer.width();
+        //var containerWidth = parentContainer.width();
+  
+        var scaleY = containerHeight / BASE_STAGE_HEIGHT;               
         
-        // detect height change
-        if(containerHeight !== stage.height){
-        	
-        }
-        // detect width change
-        else if (containerWidth !== stage.width){
-        	
+        //stage.width(containerWidth);
+        stage.height(containerHeight);  
+        
+        var anchorLayer = stage.findOne(anchorLayerSelector);
+        
+        anchorLayer.scaleY(scaleY);
+        anchorLayer.scaleX(scaleY);
+        
+        const NEW_WIDTH = {
+        	x: BASE_STAGE_WIDTH * scaleY,
         }
         
-        // to do this we need to scale the stage
-        var scaleY = containerHeight / BASE_STAGE_HEIGHT;
-        var scaleX = containerWidth / BASE_STAGE_WIDTH;
+        const STAGE_SIZE_DIFFERENCE = {
+        	x: BASE_STAGE_WIDTH - NEW_WIDTH.x,
+        }	    
 
-        stage.width(BASE_STAGE_WIDTH * scaleX);
-        stage.height(BASE_STAGE_HEIGHT * scaleY);
-        stage.scale({ y: scaleY, x: scaleX });
-        stage.draw();
+        anchorLayer.x(STAGE_SIZE_DIFFERENCE.x / 2);
+        updatePageLayer();
+        redoViewport();
+        
+        stage.batchDraw();       
     }
 	
-	function updatePageLayer(){
+	function updatePagePreview(){
 		const pageLayer = stage.findOne(pageLayerSelector);
 		const pageClone = pageLayer.findOne('#page');	
 		
@@ -271,17 +279,45 @@ $(function() {
 		pageLayer.draw();
 	}
 	
+	function updatePageLayer(){
+		//var pageLayer = stage.findOne(anchorLayerSelector).clone({ hitGraphEnabled: false });
+		//pageLayer.id(pageLayerSelector.slice(1));
+		
+		//const pageClone = pageLayer.getChildren()[0];
+		
+		//pageClone.opacity(1);
+		
+		const pageLayer = stage.findOne(pageLayerSelector);
+		const anchorLayer = stage.findOne(anchorLayerSelector);
+		
+		pageLayer.size(anchorLayer.size());
+		pageLayer.scale(anchorLayer.scale());
+		pageLayer.position(anchorLayer.position());
+	}
+	
 	function redoViewport(){
 		var viewPortOverlay = constructViewPortOverlay();
 		
 		var vpLayer = stage.findOne(viewPortLayerSelector);
 		
+		//vpLayer.scale({y:1,x:1});
+		
 		vpLayer.destroyChildren();
 		vpLayer.add(viewPortOverlay);
+		
+		// TEST - REMOVE ME PL0X
+		vpLayer.add(new Konva.Rect({
+			id: 'test',
+			x: stage.width() - 60,
+			y: 10, 
+			width: 30,
+			height: stage.height()-20,
+			fill: 'pink'
+		}));	
 	}
 	
 	function constructViewPortOverlay(){
-		
+		var vpLayer = stage.findOne(viewPortLayerSelector);
 		
 		const vpColor = '#122D42';
 		
@@ -302,7 +338,7 @@ $(function() {
 		
 		var outNW = { x: 0 - stageOffset.x - padding, y: 0 - stageOffset.y - padding};
 		var outSW = { x: 0 - stageOffset.x - padding, y: stage.height() + stageOffset.y + padding};
-		var outSE = { x: stage.width() + stageOffset.x + padding, y: stage.height() + stageOffset.y + padding};
+		var outSE = { x: stage.width() + stageOffset.x + padding, y: parentContainer.height() + /*stageOffset.y +*/ padding};
 		var outNE = { x: stage.width() + stageOffset.x + padding, y: 0 - stageOffset.y - padding};
 		
 		var inNW = { x: vpBorderWidth, y: vpBorderHeight};
