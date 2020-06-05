@@ -240,27 +240,34 @@ $(function() {
     	
         // now we need to fit stage into parent
         var containerHeight = parentContainer.height();
-        //var containerWidth = parentContainer.width();
+        var containerWidth = parentContainer.width();
   
         var scaleY = containerHeight / BASE_STAGE_HEIGHT;               
+        var scaleX = containerWidth / BASE_STAGE_WIDTH;
         
-        //stage.width(containerWidth);
-        stage.height(containerHeight);  
+        stage.width(containerWidth);
+        stage.height(containerHeight);          
         
-        var anchorLayer = stage.findOne(anchorLayerSelector);
-        
+        var anchorLayer = stage.findOne(anchorLayerSelector);        
         anchorLayer.scaleY(scaleY);
         anchorLayer.scaleX(scaleY);
         
-        const NEW_WIDTH = {
-        	x: BASE_STAGE_WIDTH * scaleY,
-        }
+        // page position adjustment below
+        const yScaledAnchorLayerWidth = BASE_STAGE_WIDTH * scaleY;
+        const xScaledAnchorLayerWidth = BASE_STAGE_WIDTH * scaleX;
         
-        const STAGE_SIZE_DIFFERENCE = {
-        	x: BASE_STAGE_WIDTH - NEW_WIDTH.x,
-        }	    
+        const xPosAfterYResizeCompensation = (BASE_STAGE_WIDTH - yScaledAnchorLayerWidth) / 2;    
+        const xPosAfterXResizeCompensation = (xScaledAnchorLayerWidth - BASE_STAGE_WIDTH) / 2;
+        
+        //console.log(xPosAfterYResizeCompensation);
+        //console.log(scaleX);
+        //console.log(anchorLayer.x() + combinedCompensations);
+        //console.log('------------------------------------------------');
 
-        anchorLayer.x(STAGE_SIZE_DIFFERENCE.x / 2);
+        //console.log(anchorLayer.x());
+        //anchorLayer.x(xPosAfterXResizeCompensation);
+        
+        
         updatePageLayer();
         redoViewport();
         
