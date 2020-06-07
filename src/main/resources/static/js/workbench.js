@@ -60,6 +60,16 @@ $(function() {
 		//console.log(e.evt.clientX + ', ' + e.evt.clientY);
 		//console.log(stage);
 		console.log(stage.getPointerPosition());
+		
+		stage.findOne(viewPortLayerSelector).add(new Konva.Rect({
+		x: stage.getPointerPosition().x,
+		y: stage.getPointerPosition().y, 
+		width: 5,
+		height: 5,
+		fill: 'pink'
+	}));
+		
+		stage.draw();
 	});
 	
 	// --------------------------------------------------- KONVA INIT --------------------------------------------------------------
@@ -91,7 +101,7 @@ $(function() {
 		var vpLayer = new Konva.Layer({
 			id: viewPortLayerSelector.slice(1),
 			opacity: 0.8,
-			hitGraphEnabled: false, // disable all events on viewport layer (not needed rn but maybe later)			
+			hitGraphEnabled: true, // disable all events on viewport layer (not needed rn but maybe later)			
 		});	
 		
 		var viewPortOverlay = constructViewPortOverlay();
@@ -258,15 +268,8 @@ $(function() {
         
         const xPosAfterYResizeCompensation = (BASE_STAGE_WIDTH - yScaledAnchorLayerWidth) / 2;    
         const xPosAfterXResizeCompensation = (xScaledAnchorLayerWidth - BASE_STAGE_WIDTH) / 2;
-        
-        //console.log(xPosAfterYResizeCompensation);
-        //console.log(scaleX);
-        //console.log(anchorLayer.x() + combinedCompensations);
-        //console.log('------------------------------------------------');
 
-        //console.log(anchorLayer.x());
-        //anchorLayer.x(xPosAfterXResizeCompensation);
-        
+        anchorLayer.x(xPosAfterYResizeCompensation + xPosAfterXResizeCompensation);
         
         updatePageLayer();
         redoViewport();
@@ -313,14 +316,14 @@ $(function() {
 		vpLayer.add(viewPortOverlay);
 		
 		// TEST - REMOVE ME PL0X
-		vpLayer.add(new Konva.Rect({
-			id: 'test',
-			x: stage.width() - 60,
-			y: 10, 
-			width: 30,
-			height: stage.height()-20,
-			fill: 'pink'
-		}));	
+//		vpLayer.add(new Konva.Rect({
+//			id: 'test',
+//			x: stage.width() - 60,
+//			y: 10, 
+//			width: 30,
+//			height: stage.height()-20,
+//			fill: 'pink'
+//		}));	
 	}
 	
 	function constructViewPortOverlay(){
@@ -339,14 +342,26 @@ $(function() {
 		
 		//the offset resulting from zooming in/out
 		var stageOffset = {
-				x: (stage.x() / stage.scaleX()),
-				y: (stage.y() / stage.scaleY()),
+				x: 0,
+				y: 0,
+//				x: (stage.x() / stage.scaleX()),
+//				y: (stage.y() / stage.scaleY()),
 		} 
 		
+		console.log('x: ' + stage.x());
+		console.log('scaled x: ' + stage.x() / stage.scaleX());
+		console.log('width: ' + stage.width());
+		console.log('----------------------------------------');
+		
 		var outNW = { x: 0 - stageOffset.x - padding, y: 0 - stageOffset.y - padding};
-		var outSW = { x: 0 - stageOffset.x - padding, y: stage.height() + stageOffset.y + padding};
-		var outSE = { x: stage.width() + stageOffset.x + padding, y: parentContainer.height() + /*stageOffset.y +*/ padding};
 		var outNE = { x: stage.width() + stageOffset.x + padding, y: 0 - stageOffset.y - padding};
+		var outSW = { x: 0 - stageOffset.x - padding, y: stage.height() + stageOffset.y + padding};
+		var outSE = { x: stage.width() + stageOffset.x + padding, y: parentContainer.height() + stageOffset.y + padding};
+		
+		console.log('outNW: ' + outNW.x);
+		console.log('outNE: ' + outNE.x);
+		console.log('----------------------------------------');
+		
 		
 		var inNW = { x: vpBorderWidth, y: vpBorderHeight};
 		var inSW = { x: vpBorderWidth, y: vpBorderHeight + vpHeight};
@@ -370,6 +385,8 @@ $(function() {
 			],
 			closed: true,
 			fill: vpColor,
+			stroke: 'red',
+			draggable: true,
 		});
 		
 		return result;
