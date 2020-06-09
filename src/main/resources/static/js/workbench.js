@@ -11,6 +11,7 @@ $(function() {
 	const anchorLayerSelector = '#anchorLayer';
 	const viewPortLayerSelector = '#viewPortLayer';
 	const pageLayerSelector = '#pageLayer';
+	const transformerSelector = '#transformer';
 	
 	// konva stage
 	const stage = initStage();
@@ -49,8 +50,6 @@ $(function() {
 	
 	stage.findOne(pageLayerSelector).draw();
 	stage.findOne(anchorLayerSelector).draw();
-	
-	//console.log(stage);
 	
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 	
@@ -94,14 +93,13 @@ $(function() {
 		layer.add(pageImageContainer);
 		
 		stage.add(layer);
-		// END TEST
 	}
 	
 	function initViewPortLayer(){
 		var vpLayer = new Konva.Layer({
 			id: viewPortLayerSelector.slice(1),
 			opacity: 0.8,
-			hitGraphEnabled: true, // disable all events on viewport layer (not needed rn but maybe later)			
+			hitGraphEnabled: false, // disable all events on viewport layer (not needed rn but maybe later)			
 		});	
 		
 		var viewPortOverlay = constructViewPortOverlay();
@@ -132,7 +130,7 @@ $(function() {
 	
 	function initTransformer(){
 		var transformer = new Konva.Transformer({
-			id: 'trnasformer',
+			id: transformerSelector.slice(1),
 			anchorFill: '#08f4fc',
 			anchorStroke: '#08f4fc',
 			borderStrokeWidth: 2,
@@ -142,7 +140,7 @@ $(function() {
 			nodes: [pageImageContainer],
 		});
 		
-		stage.findOne(pageLayerSelector).add(transformer);	
+		//stage.findOne(pageLayerSelector).add(transformer);	
 		stage.findOne(anchorLayerSelector).add(transformer);	
 	}
 	
@@ -156,6 +154,7 @@ $(function() {
 			width: currentPage.width,
 			height: currentPage.height,
 			image: currentPage.image,
+			rotation: currentPage.rotation,
 		});	
 		
 		konvaImage.on('mouseenter', function(){
@@ -171,6 +170,12 @@ $(function() {
 			WORKSPACE_DATA[currentPageNumber].y = konvaImage.y();
 		});
 		
+		konvaImage.on('rotationChange', function(){
+			WORKSPACE_DATA[currentPageNumber].x = konvaImage.x();
+			WORKSPACE_DATA[currentPageNumber].y = konvaImage.y();
+			WORKSPACE_DATA[currentPageNumber].rotation = konvaImage.rotation();
+		});
+		
 		return konvaImage;
 	}
 	
@@ -182,13 +187,13 @@ $(function() {
 		$("#page0").parent().css("background-color", selectedPageBGColor);
 
 		$("#scroll .scrollPageContainer").click(function() {
-			// switching to the new page
+			//highlighting the newly selected page in the scroll bar
 			$("#scroll .scrollPageContainer").css("background-color",
 					"transparent");
 			$(this).css("background-color", selectedPageBGColor);
 			
-			var id = $(this).find('img').attr('id');
-			
+			// switching to the new page
+			var id = $(this).find('img').attr('id');			
 			currentPageNumber = id.replace('page', '');			
 			currentPage = loadCurrentPage();
 			reloadCurrentPageImage();
@@ -447,12 +452,15 @@ $(function() {
 	function loadCurrentPage(){
 		var currentPageRaw = WORKSPACE_DATA[currentPageNumber];
 		
+		console.log(currentPageRaw.rotation);
+		
 		var result = {
 	          x: currentPageRaw.x,
 	          y: currentPageRaw.y,
 	          image: currentPageRaw.image,
 	          width: currentPageRaw.width,
-	          height: currentPageRaw.height
+	          height: currentPageRaw.height,
+	          rotation: currentPageRaw.rotation,
 		};
 		
 		return result;		
@@ -460,17 +468,23 @@ $(function() {
 	
 	// add current page image to layer
 	function reloadCurrentPageImage(){		
+		// update the current (invisible) page preview
 		pageImageContainer.x(currentPage.x);
 		pageImageContainer.y(currentPage.y);
 		pageImageContainer.image(currentPage.image);
 		pageImageContainer.width(currentPage.width);
 		pageImageContainer.height(currentPage.height);
+		pageImageContainer.rotation(currentPage.rotation);
 		
+		// update the actual (visible) preview
 		const pageLayer = stage.findOne(pageLayerSelector);
 		pageLayer.destroyChildren();
 		pageLayer.add(pageImageContainer.clone({ opacity: 1 }));
 		
-		pageLayer.draw();
-		stage.findOne(anchorLayerSelector).draw();
+		// update the transformer
+		var transformer = stage.findOne(anchorLayerSelector).findOne(transformerSelector);		
+		transformer.nodes([pageImageContainer]);
+		
+		stage.batchDraw();
 	}
 });
