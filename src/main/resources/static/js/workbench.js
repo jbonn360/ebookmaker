@@ -53,20 +53,25 @@ $(function() {
 	
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 	
+	// windows resize
 	window.onresize = resizeStage;
+	
+	// book page transformations
 	pageImageContainer.on('dragmove rotationChange scaleXChange scaleYChange', updatePagePreview);
+	
+	// TEST - REMOVE ME
 	stage.on('click', function(e) {
 		//console.log(e.evt.clientX + ', ' + e.evt.clientY);
 		//console.log(stage);
 		console.log(stage.getPointerPosition());
 		
 		stage.findOne(viewPortLayerSelector).add(new Konva.Rect({
-		x: stage.getPointerPosition().x,
-		y: stage.getPointerPosition().y, 
-		width: 5,
-		height: 5,
-		fill: 'pink'
-	}));
+			x: stage.getPointerPosition().x,
+			y: stage.getPointerPosition().y, 
+			width: 5,
+			height: 5,
+			fill: 'pink',
+		}));
 		
 		stage.draw();
 	});
@@ -74,7 +79,7 @@ $(function() {
 	// --------------------------------------------------- KONVA INIT --------------------------------------------------------------
 	
 	function initStage(){
-		// init the workbench
+		// init the stage inside the parent canvas
 		var result = new Konva.Stage({
 			height: parentContainer.height(),
 			width: parentContainer.width(),
@@ -315,20 +320,8 @@ $(function() {
 		
 		var vpLayer = stage.findOne(viewPortLayerSelector);
 		
-		//vpLayer.scale({y:1,x:1});
-		
 		vpLayer.destroyChildren();
 		vpLayer.add(viewPortOverlay);
-		
-		// TEST - REMOVE ME PL0X
-//		vpLayer.add(new Konva.Rect({
-//			id: 'test',
-//			x: stage.width() - 60,
-//			y: 10, 
-//			width: 30,
-//			height: stage.height()-20,
-//			fill: 'pink'
-//		}));	
 	}
 	
 	function constructViewPortOverlay(){
@@ -347,10 +340,10 @@ $(function() {
 		
 		//the offset resulting from zooming in/out
 		var stageOffset = {
-				x: 0,
-				y: 0,
-//				x: (stage.x() / stage.scaleX()),
-//				y: (stage.y() / stage.scaleY()),
+//				x: 0,
+//				y: 0,
+				x: (stage.x() / stage.scaleX()),
+				y: (stage.y() / stage.scaleY()),
 		} 
 		
 		console.log('x: ' + stage.x());
