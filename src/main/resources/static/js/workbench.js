@@ -107,7 +107,7 @@ $(function() {
 		var vpLayer = new Konva.Layer({
 			id: viewPortLayerSelector.slice(1),
 			opacity: 0.8,
-			hitGraphEnabled: true, // disable all events on viewport layer (not needed rn but maybe later)			
+			hitGraphEnabled: false, // disable all events on viewport layer (not needed rn but maybe later)			
 		});	
 		
 		var viewPortOverlay = constructViewPortOverlay();
@@ -375,7 +375,7 @@ $(function() {
 			],
 			closed: true,
 			fill: vpColor,
-			stroke: 'red',
+//			stroke: 'red', //debug only
 			draggable: true,
 		});
 		
