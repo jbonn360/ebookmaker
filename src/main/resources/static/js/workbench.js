@@ -56,8 +56,9 @@ $(function() {
 	// windows resize
 	window.onresize = resizeStage;
 	
-	// book page transformations
-	pageImageContainer.on('dragmove rotationChange scaleXChange scaleYChange', updatePagePreview);
+	// book page transformations (keep the page image preview at the back in sync with the 
+	// actual, invisible placeholder on the front)
+	pageImageContainer.on('dragmove rotationChange scaleXChange scaleYChange', updatePagePreviewImage);
 	
 	// TEST - REMOVE ME
 	stage.on('click', function(e) {
@@ -243,7 +244,6 @@ $(function() {
 
 		$("#btnZoomOut").click(function() {
 			zoom(false);
-			//console.log(stage);
 		});
 		
 		stage.on('wheel', (e) => {
@@ -281,43 +281,37 @@ $(function() {
 
         anchorLayer.x(xPosAfterYResizeCompensation + xPosAfterXResizeCompensation);
         
-        updatePageLayer();
+        updatePageImageLayer();
         redoViewport();
         
         stage.batchDraw();       
     }
 	
-	function updatePagePreview(){
+	function updatePagePreviewImage(){
 		const pageLayer = stage.findOne(pageLayerSelector);
-		const pageClone = pageLayer.findOne('#page');	
+		const pagePreviewImage = pageLayer.findOne('#page');	
 		
-		pageClone.position(pageImageContainer.position());		
-		pageClone.rotation(pageImageContainer.rotation());
-		pageClone.skew(pageImageContainer.skew());
-		pageClone.scale(pageImageContainer.scale());
+		pagePreviewImage.position(pageImageContainer.position());		
+		pagePreviewImage.rotation(pageImageContainer.rotation());
+		pagePreviewImage.skew(pageImageContainer.skew());
+		pagePreviewImage.scale(pageImageContainer.scale());
 		
 		pageLayer.draw();
 	}
 	
-	function updatePageLayer(){
-		//var pageLayer = stage.findOne(anchorLayerSelector).clone({ hitGraphEnabled: false });
-		//pageLayer.id(pageLayerSelector.slice(1));
-		
-		//const pageClone = pageLayer.getChildren()[0];
-		
-		//pageClone.opacity(1);
-		
-		const pageLayer = stage.findOne(pageLayerSelector);
+	// updates the page image layer at the back to match the size, scale, and position of the anchor layer
+	// where the real data is held
+	function updatePageImageLayer(){
+		const pageImageLayer = stage.findOne(pageLayerSelector);
 		const anchorLayer = stage.findOne(anchorLayerSelector);
 		
-		pageLayer.size(anchorLayer.size());
-		pageLayer.scale(anchorLayer.scale());
-		pageLayer.position(anchorLayer.position());
+		pageImageLayer.size(anchorLayer.size());
+		pageImageLayer.scale(anchorLayer.scale());
+		pageImageLayer.position(anchorLayer.position());
 	}
 	
 	function redoViewport(){
-		var viewPortOverlay = constructViewPortOverlay();
-		
+		var viewPortOverlay = constructViewPortOverlay();		
 		var vpLayer = stage.findOne(viewPortLayerSelector);
 		
 		vpLayer.destroyChildren();
@@ -350,6 +344,11 @@ $(function() {
 		console.log('scaled x: ' + stage.x() / stage.scaleX());
 		console.log('width: ' + stage.width());
 		console.log('----------------------------------------');
+		
+//		var outNW = { x: 0 - stageOffset.x - padding, y: 0 - stageOffset.y - padding};
+//		var outNE = { x: stage.width() + stageOffset.x + padding, y: 0 - stageOffset.y - padding};
+//		var outSW = { x: 0 - stageOffset.x - padding, y: stage.height() + stageOffset.y + padding};
+//		var outSE = { x: stage.width() + stageOffset.x + padding, y: parentContainer.height() + stageOffset.y + padding};
 		
 		var outNW = { x: 0 - stageOffset.x - padding, y: 0 - stageOffset.y - padding};
 		var outNE = { x: stage.width() + stageOffset.x + padding, y: 0 - stageOffset.y - padding};
