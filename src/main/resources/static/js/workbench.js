@@ -66,15 +66,15 @@ $(function() {
 		//console.log(stage);
 		console.log(stage.getPointerPosition());
 		
-		stage.findOne(viewPortLayerSelector).add(new Konva.Rect({
-			x: stage.getPointerPosition().x,
-			y: stage.getPointerPosition().y, 
-			width: 5,
-			height: 5,
-			fill: 'pink',
-		}));
-		
-		stage.draw();
+//		stage.findOne(viewPortLayerSelector).add(new Konva.Rect({
+//			x: stage.getPointerPosition().x,
+//			y: stage.getPointerPosition().y, 
+//			width: 5,
+//			height: 5,
+//			fill: 'pink',
+//		}));
+//		
+//		stage.draw();
 	});
 	
 	// --------------------------------------------------- KONVA INIT --------------------------------------------------------------
@@ -105,7 +105,7 @@ $(function() {
 		var vpLayer = new Konva.Layer({
 			id: viewPortLayerSelector.slice(1),
 			opacity: 0.8,
-			hitGraphEnabled: false, // disable all events on viewport layer (not needed rn but maybe later)			
+			hitGraphEnabled: true, // disable all events on viewport layer (not needed rn but maybe later)			
 		});	
 		
 		var viewPortOverlay = constructViewPortOverlay();
@@ -256,23 +256,26 @@ $(function() {
 
 	// ----------------------------------------- UPDATE FUNCTIONS ------------------------------------------------------------------
 	
-    function resizeStage() {
-    	
+    function resizeStage() {    	
         // now we need to fit stage into parent
         var containerHeight = parentContainer.height();
         var containerWidth = parentContainer.width();
-  
+        
+        stage.width(containerWidth);
+        stage.height(containerHeight); 
+        
+        // keep the whole stage centered even when it is zoomed in/out
+        stage.x((containerWidth - (stage.width() * stage.scaleX())) / 2);
+        stage.y((containerHeight - (stage.height() * stage.scaleY())) / 2);
+        
         var scaleY = containerHeight / BASE_STAGE_HEIGHT;               
         var scaleX = containerWidth / BASE_STAGE_WIDTH;
         
-        stage.width(containerWidth);
-        stage.height(containerHeight);          
-        
+		// update the page preview to match new dimensions
         var anchorLayer = stage.findOne(anchorLayerSelector);        
         anchorLayer.scaleY(scaleY);
         anchorLayer.scaleX(scaleY);
         
-        // page position adjustment below
         const yScaledAnchorLayerWidth = BASE_STAGE_WIDTH * scaleY;
         const xScaledAnchorLayerWidth = BASE_STAGE_WIDTH * scaleX;
         
@@ -281,9 +284,9 @@ $(function() {
 
         anchorLayer.x(xPosAfterYResizeCompensation + xPosAfterXResizeCompensation);
         
+        // call refresh methods
         updatePageImageLayer();
-        redoViewport();
-        
+        redoViewport();        
         stage.batchDraw();       
     }
 	
@@ -340,25 +343,16 @@ $(function() {
 				y: (stage.y() / stage.scaleY()),
 		} 
 		
-		console.log('x: ' + stage.x());
-		console.log('scaled x: ' + stage.x() / stage.scaleX());
-		console.log('width: ' + stage.width());
-		console.log('----------------------------------------');
-		
-//		var outNW = { x: 0 - stageOffset.x - padding, y: 0 - stageOffset.y - padding};
-//		var outNE = { x: stage.width() + stageOffset.x + padding, y: 0 - stageOffset.y - padding};
-//		var outSW = { x: 0 - stageOffset.x - padding, y: stage.height() + stageOffset.y + padding};
-//		var outSE = { x: stage.width() + stageOffset.x + padding, y: parentContainer.height() + stageOffset.y + padding};
+//		console.log('stage.x(): ' + stage.x());
+//		console.log('stage.scaleX(): ' + stage.scaleX());
+//		console.log('stage.width(): ' + stage.width());
+//		console.log('parentContainer.width(): ' + parentContainer.width());
+//		console.log('----------------------------------------');
 		
 		var outNW = { x: 0 - stageOffset.x - padding, y: 0 - stageOffset.y - padding};
 		var outNE = { x: stage.width() + stageOffset.x + padding, y: 0 - stageOffset.y - padding};
 		var outSW = { x: 0 - stageOffset.x - padding, y: stage.height() + stageOffset.y + padding};
-		var outSE = { x: stage.width() + stageOffset.x + padding, y: parentContainer.height() + stageOffset.y + padding};
-		
-		console.log('outNW: ' + outNW.x);
-		console.log('outNE: ' + outNE.x);
-		console.log('----------------------------------------');
-		
+		var outSE = { x: stage.width() + stageOffset.x + padding, y: stage.height() + stageOffset.y + padding};	
 		
 		var inNW = { x: vpBorderWidth, y: vpBorderHeight};
 		var inSW = { x: vpBorderWidth, y: vpBorderHeight + vpHeight};
