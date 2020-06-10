@@ -54,7 +54,17 @@ $(function() {
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 	
 	// windows resize
-	window.onresize = resizeStage;
+	//window.onresize = resizeStageWrapper;
+	//window.addEventListener('resize', resizeStageWrapper);
+	//window.addEventListener('resize', resizeStage, true); 
+	
+	window.addEventListener('resize', function(){		
+		stage.batchDraw();  
+		const workspace = document.getElementById('workspace');
+	    console.log('this script: ' + workspace.offsetHeight);
+	    resizeStage();
+		
+	}, true ); 
 	
 	// book page transformations (keep the page image preview at the back in sync with the 
 	// actual, invisible placeholder on the front)
@@ -64,7 +74,9 @@ $(function() {
 	stage.on('click', function(e) {
 		//console.log(e.evt.clientX + ', ' + e.evt.clientY);
 		//console.log(stage);
-		console.log(stage.getPointerPosition());
+		//console.log(stage.getPointerPosition());
+		
+		console.log(parentContainer.height());
 		
 //		stage.findOne(viewPortLayerSelector).add(new Konva.Rect({
 //			x: stage.getPointerPosition().x,
@@ -256,13 +268,18 @@ $(function() {
 
 	// ----------------------------------------- UPDATE FUNCTIONS ------------------------------------------------------------------
 	
-    function resizeStage() {    	
+    function resizeStage() {     	
+    	console.log(stage);
+    	console.log($('#workspace').height());
+    	const workspace = document.getElementById('workspace');
+    	console.log(workspace.offsetHeight);
+    	
         // now we need to fit stage into parent
         var containerHeight = parentContainer.height();
         var containerWidth = parentContainer.width();
         
         stage.width(containerWidth);
-        stage.height(containerHeight); 
+        stage.height(containerHeight);
         
         // keep the whole stage centered even when it is zoomed in/out
         stage.x((containerWidth - (stage.width() * stage.scaleX())) / 2);
@@ -287,7 +304,8 @@ $(function() {
         // call refresh methods
         updatePageImageLayer();
         redoViewport();        
-        stage.batchDraw();       
+        stage.batchDraw();   
+        console.log($('#workspace').height());
     }
 	
 	function updatePagePreviewImage(){
@@ -337,17 +355,9 @@ $(function() {
 		
 		//the offset resulting from zooming in/out
 		var stageOffset = {
-//				x: 0,
-//				y: 0,
 				x: (stage.x() / stage.scaleX()),
 				y: (stage.y() / stage.scaleY()),
 		} 
-		
-//		console.log('stage.x(): ' + stage.x());
-//		console.log('stage.scaleX(): ' + stage.scaleX());
-//		console.log('stage.width(): ' + stage.width());
-//		console.log('parentContainer.width(): ' + parentContainer.width());
-//		console.log('----------------------------------------');
 		
 		var outNW = { x: 0 - stageOffset.x - padding, y: 0 - stageOffset.y - padding};
 		var outNE = { x: stage.width() + stageOffset.x + padding, y: 0 - stageOffset.y - padding};
@@ -437,8 +447,6 @@ $(function() {
     // load page data
 	function loadCurrentPage(){
 		var currentPageRaw = WORKSPACE_DATA[currentPageNumber];
-		
-		console.log(currentPageRaw.rotation);
 		
 		var result = {
 	          x: currentPageRaw.x,
