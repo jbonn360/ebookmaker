@@ -54,17 +54,7 @@ $(function() {
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 	
 	// windows resize
-	//window.onresize = resizeStageWrapper;
-	//window.addEventListener('resize', resizeStageWrapper);
-	//window.addEventListener('resize', resizeStage, true); 
-	
-	window.addEventListener('resize', function(){		
-		stage.batchDraw();  
-		const workspace = document.getElementById('workspace');
-	    console.log('this script: ' + workspace.offsetHeight);
-	    resizeStage();
-		
-	}, true ); 
+	window.onresize = resizeStage;
 	
 	// book page transformations (keep the page image preview at the back in sync with the 
 	// actual, invisible placeholder on the front)
@@ -269,12 +259,14 @@ $(function() {
 	// ----------------------------------------- UPDATE FUNCTIONS ------------------------------------------------------------------
 	
     function resizeStage() {     	
-    	console.log(stage);
-    	console.log($('#workspace').height());
-    	const workspace = document.getElementById('workspace');
-    	console.log(workspace.offsetHeight);
-    	
-        // now we need to fit stage into parent
+    	// these 2 lines refresh the parent container size thoroughly as a bug is present wherein
+    	// the parent container size (especially height) evaluates to a number 
+    	// slightly less than the actual amount when the browser page is resized to a certain amount. 
+    	// when stage.width(x)/.height(x) is called beforehand it seems to evaluate correctly.
+        stage.width(1);
+        stage.height(1);
+        
+        // fit stage into parent of the koonva container div
         var containerHeight = parentContainer.height();
         var containerWidth = parentContainer.width();
         
@@ -294,18 +286,15 @@ $(function() {
         anchorLayer.scaleX(scaleY);
         
         const yScaledAnchorLayerWidth = BASE_STAGE_WIDTH * scaleY;
-        const xScaledAnchorLayerWidth = BASE_STAGE_WIDTH * scaleX;
-        
+        const xScaledAnchorLayerWidth = BASE_STAGE_WIDTH * scaleX;        
         const xPosAfterYResizeCompensation = (BASE_STAGE_WIDTH - yScaledAnchorLayerWidth) / 2;    
         const xPosAfterXResizeCompensation = (xScaledAnchorLayerWidth - BASE_STAGE_WIDTH) / 2;
-
         anchorLayer.x(xPosAfterYResizeCompensation + xPosAfterXResizeCompensation);
         
         // call refresh methods
         updatePageImageLayer();
-        redoViewport();        
+        redoViewport();     
         stage.batchDraw();   
-        console.log($('#workspace').height());
     }
 	
 	function updatePagePreviewImage(){
