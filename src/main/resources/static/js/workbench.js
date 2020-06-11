@@ -66,7 +66,7 @@ $(function() {
 		//console.log(stage);
 		//console.log(stage.getPointerPosition());
 		
-		console.log(parentContainer.height());
+		//console.log(parentContainer.height());
 		
 //		stage.findOne(viewPortLayerSelector).add(new Konva.Rect({
 //			x: stage.getPointerPosition().x,
@@ -106,13 +106,14 @@ $(function() {
 	function initViewPortLayer(){
 		var vpLayer = new Konva.Layer({
 			id: viewPortLayerSelector.slice(1),
-			opacity: 0.8,
+			opacity: 1,
 			hitGraphEnabled: false, // disable all events on viewport layer (not needed rn but maybe later)			
 		});	
 		
 		var viewPortOverlay = constructViewPortOverlay();
 		
-		vpLayer.add(viewPortOverlay);
+		vpLayer.add(viewPortOverlay.overlayArea);
+		vpLayer.add(viewPortOverlay.cropRect);
 		
 		stage.add(vpLayer);	
 	}
@@ -141,11 +142,13 @@ $(function() {
 			id: transformerSelector.slice(1),
 			anchorFill: '#08f4fc',
 			anchorStroke: '#08f4fc',
-			borderStrokeWidth: 2,
+			borderStrokeWidth: 1,
 			borderStroke: '#08f4fc',
-			borderDash: [4],
+//			borderDash: [4],
 			padding: 1,
 			nodes: [pageImageContainer],
+			rotateAnchorOffset: (stage.height() / 10),
+			
 		});
 		
 		//stage.findOne(pageLayerSelector).add(transformer);	
@@ -291,6 +294,10 @@ $(function() {
         const xPosAfterXResizeCompensation = (xScaledAnchorLayerWidth - BASE_STAGE_WIDTH) / 2;
         anchorLayer.x(xPosAfterYResizeCompensation + xPosAfterXResizeCompensation);
         
+        // update the transformer rotate anchor offset
+        var transformer = stage.findOne(anchorLayerSelector).findOne(transformerSelector);		
+        transformer.rotateAnchorOffset(stage.height() / 10);
+        
         // call refresh methods
         updatePageImageLayer();
         redoViewport();     
@@ -321,11 +328,13 @@ $(function() {
 	}
 	
 	function redoViewport(){
-		var viewPortOverlay = constructViewPortOverlay();		
+		var viewPortOverlay = constructViewPortOverlay();	
+		
 		var vpLayer = stage.findOne(viewPortLayerSelector);
 		
 		vpLayer.destroyChildren();
-		vpLayer.add(viewPortOverlay);
+		vpLayer.add(viewPortOverlay.overlayArea);
+		vpLayer.add(viewPortOverlay.cropRect);
 	}
 	
 	function constructViewPortOverlay(){
@@ -358,7 +367,7 @@ $(function() {
 		var inSE = { x: vpBorderWidth + vpWidth, y: vpBorderHeight + vpHeight};
 		var inNE = { x: vpBorderWidth + vpWidth, y: vpBorderHeight};
 		
-		var result = new Konva.Line({
+		var overlay = new Konva.Line({
 			x: 0,
 			y: 0,
 			points: [
@@ -376,8 +385,25 @@ $(function() {
 			closed: true,
 			fill: vpColor,
 //			stroke: 'red', //debug only
-			draggable: true,
+//			draggable: true, // debug only
+			opacity: 0.8,
 		});
+		
+		var dottedCropRect = new Konva.Rect({
+			x: inNW.x,
+			y: inNW.y,
+			width: inNE.x - inNW.x,
+			height: inSW.y - inNE.y,
+			//fill: 'green',
+			stroke: 'black',
+			strokeWidth: 1,
+			dash: [6, 4],
+		});
+		
+		var result = {
+			overlayArea: overlay,
+			cropRect: dottedCropRect,
+		};
 		
 		return result;
 	}
