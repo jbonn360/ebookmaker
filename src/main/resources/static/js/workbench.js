@@ -31,16 +31,17 @@ $(function() {
 	// the currently selected page number
 	var currentPageNumber = 0;
 	
-	// current page data (position, size, image, etc...)
-	// (we may be able to get rid of this and store in pageImageContainer) <-------------
-	var currentPage = loadCurrentPage();
+	// konva image object that will hold all the page preview data. it'll be added to the 
+	// anchor layer with its opacity set to 0 as we want the anchors to show on top of the
+	// viewport layer but we want the page image to appear below the layer. we do this by cloning 
+	// the invisible object to a back layer, making it visible, and keeping its transformations in sync.
+	var currentPage = initPageObject();
 	
-	// konva image object that will be added to layer (adds image to layer)
-	var pageImageContainer = null;
-	
+	// these must come AFTER page init
 	initAnchorLayer();		// top most layer - anchors here
-	initPageLayer();			// back layer - page image here
+	initPageLayer();		// back layer - page image here
 	initViewPortLayer();	// middle layer - view port overlay here
+	
 	initTransformer();
 	
 	setLayersZIndex();
@@ -55,10 +56,6 @@ $(function() {
 	
 	// windows resize
 	window.onresize = resizeStage;
-	
-	// book page transformations (keep the page image preview at the back in sync with the 
-	// actual, invisible placeholder on the front)
-	pageImageContainer.on('dragmove rotationChange scaleXChange scaleYChange', updatePagePreviewImage);
 	
 	// TEST - REMOVE ME
 	stage.on('click', function(e) {
@@ -92,13 +89,11 @@ $(function() {
 		return result;
 	}
 	
-	function initAnchorLayer(){
-		pageImageContainer = initPageImageContainer();	
-		
+	function initAnchorLayer(){		
 		var layer = new Konva.Layer({
 			id: anchorLayerSelector.slice(1),
 		});					
-		layer.add(pageImageContainer);
+		layer.add(currentPage);
 		
 		stage.add(layer);
 	}
@@ -125,9 +120,44 @@ $(function() {
 		
 		const pageClone = pageLayer.getChildren()[0];
 		
-		pageClone.opacity(1);
+		pageClone.opacity(1);		
 		
 		stage.add(pageLayer);	
+		
+		// keep the page image preview at the back in sync with 
+		// the actual, invisible placeholder on the front
+		currentPage.on('dragmove rotationChange scaleXChange scaleYChange', syncPagePreview);
+	}
+	
+	function initPageObject(){
+		var pageObject = new Konva.Image({
+			id: "page",
+			draggable: true,
+			opacity: 0, // set opacity to 0 as we don't want this (front) page showing
+		});	
+		
+		pageObject.on('mouseenter', function(){
+			stage.container().style.cursor = 'move';
+		});
+		
+		pageObject.on('mouseleave', function(){
+			stage.container().style.cursor = 'default';
+		});
+		
+		pageObject.on('mouseup touchend', function(){
+			WORKSPACE_DATA[currentPageNumber].x = pageObject.x();
+			WORKSPACE_DATA[currentPageNumber].y = pageObject.y();
+		});
+		
+		pageObject.on('rotationChange', function(){
+			WORKSPACE_DATA[currentPageNumber].x = pageObject.x();
+			WORKSPACE_DATA[currentPageNumber].y = pageObject.y();
+			WORKSPACE_DATA[currentPageNumber].rotation = pageObject.rotation();
+		});
+		
+		pageObject = loadCurrentPageObject(pageObject);
+
+		return pageObject;
 	}
 	
 	// set the depth order of the layers
@@ -146,48 +176,12 @@ $(function() {
 			borderStroke: '#08f4fc',
 //			borderDash: [4],
 			padding: 1,
-			nodes: [pageImageContainer],
+			nodes: [currentPage],
 			rotateAnchorOffset: (stage.height() / 10),
 			
 		});
 		
-		//stage.findOne(pageLayerSelector).add(transformer);	
 		stage.findOne(anchorLayerSelector).add(transformer);	
-	}
-	
-	function initPageImageContainer(){
-		var konvaImage = new Konva.Image({
-			id: "page",
-			draggable: true,
-			opacity: 0, // set opacity to 0 as we don't want this (front) page showing
-			x: currentPage.x,
-			y: currentPage.y,
-			width: currentPage.width,
-			height: currentPage.height,
-			image: currentPage.image,
-			rotation: currentPage.rotation,
-		});	
-		
-		konvaImage.on('mouseenter', function(){
-			stage.container().style.cursor = 'move';
-		});
-		
-		konvaImage.on('mouseleave', function(){
-			stage.container().style.cursor = 'default';
-		});
-		
-		konvaImage.on('mouseup touchend', function(){
-			WORKSPACE_DATA[currentPageNumber].x = konvaImage.x();
-			WORKSPACE_DATA[currentPageNumber].y = konvaImage.y();
-		});
-		
-		konvaImage.on('rotationChange', function(){
-			WORKSPACE_DATA[currentPageNumber].x = konvaImage.x();
-			WORKSPACE_DATA[currentPageNumber].y = konvaImage.y();
-			WORKSPACE_DATA[currentPageNumber].rotation = konvaImage.rotation();
-		});
-		
-		return konvaImage;
 	}
 	
 	// --------------------------------------------------- JS INIT --------------------------------------------------------------
@@ -199,15 +193,13 @@ $(function() {
 
 		$("#scroll .scrollPageContainer").click(function() {
 			//highlighting the newly selected page in the scroll bar
-			$("#scroll .scrollPageContainer").css("background-color",
-					"transparent");
+			$("#scroll .scrollPageContainer").css("background-color", "transparent");
 			$(this).css("background-color", selectedPageBGColor);
 			
 			// switching to the new page
 			var id = $(this).find('img').attr('id');			
 			currentPageNumber = id.replace('page', '');			
-			currentPage = loadCurrentPage();
-			reloadCurrentPageImage();
+			refreshCurrentPage();
 		});
 	}
 	
@@ -259,7 +251,7 @@ $(function() {
 		});
 	}
 
-	// ----------------------------------------- UPDATE FUNCTIONS ------------------------------------------------------------------
+	// ----------------------------------------- RESIZE FUNCTIONS ------------------------------------------------------------------
 	
     function resizeStage() {     	
     	// these 2 lines refresh the parent container size thoroughly as a bug is present wherein
@@ -299,26 +291,14 @@ $(function() {
         transformer.rotateAnchorOffset(stage.height() / 10);
         
         // call refresh methods
-        updatePageImageLayer();
+        resizePageImageLayer();
         redoViewport();     
         stage.batchDraw();   
     }
 	
-	function updatePagePreviewImage(){
-		const pageLayer = stage.findOne(pageLayerSelector);
-		const pagePreviewImage = pageLayer.findOne('#page');	
-		
-		pagePreviewImage.position(pageImageContainer.position());		
-		pagePreviewImage.rotation(pageImageContainer.rotation());
-		pagePreviewImage.skew(pageImageContainer.skew());
-		pagePreviewImage.scale(pageImageContainer.scale());
-		
-		pageLayer.draw();
-	}
-	
 	// updates the page image layer at the back to match the size, scale, and position of the anchor layer
 	// where the real data is held
-	function updatePageImageLayer(){
+	function resizePageImageLayer(){
 		const pageImageLayer = stage.findOne(pageLayerSelector);
 		const anchorLayer = stage.findOne(anchorLayerSelector);
 		
@@ -338,8 +318,6 @@ $(function() {
 	}
 	
 	function constructViewPortOverlay(){
-		var vpLayer = stage.findOne(viewPortLayerSelector);
-		
 		const vpColor = '#122D42';
 		
 		const vpHeight = (70/100) * stage.height();
@@ -394,7 +372,6 @@ $(function() {
 			y: inNW.y,
 			width: inNE.x - inNW.x,
 			height: inSW.y - inNE.y,
-			//fill: 'green',
 			stroke: 'black',
 			strokeWidth: 1,
 			dash: [6, 4],
@@ -407,7 +384,7 @@ $(function() {
 		
 		return result;
 	}
-	
+		
 	// mode is boolean; true = zoom in, false = zoom out
 	function zoom(mode){	
 		var scaleBy = 1.15;		
@@ -459,41 +436,50 @@ $(function() {
 		return aspectRatio;
 	}
 	
-    // load page data
-	function loadCurrentPage(){
-		var currentPageRaw = WORKSPACE_DATA[currentPageNumber];
+	function syncPagePreview(){
+		const pageLayer = stage.findOne(pageLayerSelector);
+		const visiblePagePreview = pageLayer.findOne('#page');	
 		
-		var result = {
-	          x: currentPageRaw.x,
-	          y: currentPageRaw.y,
-	          image: currentPageRaw.image,
-	          width: currentPageRaw.width,
-	          height: currentPageRaw.height,
-	          rotation: currentPageRaw.rotation,
-		};
+		visiblePagePreview.position(currentPage.position());		
+		visiblePagePreview.rotation(currentPage.rotation());
+		visiblePagePreview.skew(currentPage.skew());
+		visiblePagePreview.scale(currentPage.scale());
 		
-		return result;		
+		pageLayer.draw();
 	}
 	
 	// add current page image to layer
-	function reloadCurrentPageImage(){		
+	function refreshCurrentPage(){		
 		// update the current (invisible) page preview
-		pageImageContainer.x(currentPage.x);
-		pageImageContainer.y(currentPage.y);
-		pageImageContainer.image(currentPage.image);
-		pageImageContainer.width(currentPage.width);
-		pageImageContainer.height(currentPage.height);
-		pageImageContainer.rotation(currentPage.rotation);
+		currentPage = loadCurrentPageObject(currentPage);
 		
-		// update the actual (visible) preview
+		// update the actual visible preview by re-cloning the invisible one
+		// and making it visible
 		const pageLayer = stage.findOne(pageLayerSelector);
 		pageLayer.destroyChildren();
-		pageLayer.add(pageImageContainer.clone({ opacity: 1 }));
+		pageLayer.add(currentPage.clone({ opacity: 1 }));
 		
-		// update the transformer
+		// reattach the transformer
 		var transformer = stage.findOne(anchorLayerSelector).findOne(transformerSelector);		
-		transformer.nodes([pageImageContainer]);
+		transformer.nodes([currentPage]);
 		
 		stage.batchDraw();
+	}
+	
+    // we need the old page object to preserve unchanging konva properties
+	// that will remain constant regardless of which page we're on
+	function loadCurrentPageObject(oldPage){
+		const pageData = WORKSPACE_DATA[currentPageNumber];		
+		
+		var result = oldPage;		
+		
+		result.x(pageData.x);
+		result.y(pageData.y);		
+		result.width(pageData.width);
+		result.height(pageData.height);
+		result.image(pageData.image);
+		result.rotation(pageData.rotation);
+		
+		return result;		
 	}
 });
