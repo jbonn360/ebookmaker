@@ -40,29 +40,26 @@
 				</div>
 			</aside>  
 			<main>
-				<div id='workspace'>				
+				<div id='workspace'>	
 					<div id="konvaContainer">
-					</div>
+					</div>	
 					<div id="controlsOverlay">
 						<div id="cropControls">
-<!-- 						<input id="btnPreviousCrop" type="button" value="< Previous Crop">
-						<input id="btnNextCrop" type="button" value="Next Crop >">
-						<input id="btnAddCrop" type="button" value="Add Crop >">
-						<br/> -->
-						<div style='float: left;'>
-							<a href="#">< Previous Crop</a>
+							<div style='float: left;'>
+								<a id='prevCrop' href="#" style='display: none;'>< Previous Crop</a>
+							</div>
+							
+							<div style='float: right;'>
+								<a id='addCrop' href="#">Add Crop ></a>
+								<a id='nextCrop' href="#" style='display: none;'>Next Crop ></a>
+							</div>
 						</div>
-						
-						<div style='float: right;'>
-							<a href="#">Next Crop ></a>
-							<a href="#">+ Add Crop ></a>
-						</div>
-					</div>
-					<div id="zoomControls">
-						<input id="btnZoomIn" type="button" value="+"> <input
+						<div id="zoomControls">
+							<input id="btnZoomIn" type="button" value="+"> <input
 							id="btnZoomOut" type="button" value="-">
+						</div>
 					</div>
-					</div>
+
 				</div>
 			</main>
  		</div>

@@ -30,6 +30,7 @@ $(function() {
 
 	// the currently selected page number
 	var currentPageNumber = 0;
+	var currentCropNumber = 0;
 	
 	// konva image object that will hold all the page preview data. it'll be added to the 
 	// anchor layer with its opacity set to 0 as we want the anchors to show on top of the
@@ -48,6 +49,7 @@ $(function() {
 	
 	initScrollBar();
 	initZoomControls();
+	initCropControls();
 	
 	stage.findOne(pageLayerSelector).draw();
 	stage.findOne(anchorLayerSelector).draw();
@@ -145,14 +147,14 @@ $(function() {
 		});
 		
 		pageObject.on('mouseup touchend', function(){
-			WORKSPACE_DATA[currentPageNumber].x = pageObject.x();
-			WORKSPACE_DATA[currentPageNumber].y = pageObject.y();
+			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
+			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 		});
 		
 		pageObject.on('rotationChange', function(){
-			WORKSPACE_DATA[currentPageNumber].x = pageObject.x();
-			WORKSPACE_DATA[currentPageNumber].y = pageObject.y();
-			WORKSPACE_DATA[currentPageNumber].rotation = pageObject.rotation();
+			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
+			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
+			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].rotation = pageObject.rotation();
 		});
 		
 		pageObject = loadCurrentPageObject(pageObject);
@@ -198,7 +200,8 @@ $(function() {
 			
 			// switching to the new page
 			var id = $(this).find('img').attr('id');			
-			currentPageNumber = id.replace('page', '');			
+			currentPageNumber = id.replace('page', '');		
+			currentCropNumber = 0;
 			refreshCurrentPage();
 		});
 	}
@@ -210,12 +213,14 @@ $(function() {
 
 		for (var i = 0; i < pageImageData.length; i++) {
 			result[i] = {
-				x : startX,
-				y : startY,
-				width : -1,
-				height : startHeight,
-				rotation : 0,
 				image : new Image(),
+				crops: [{
+						x : startX,
+						y : startY,
+						width : -1,
+						height : startHeight,
+						rotation : 0,
+				}]			
 			};
 
 			// assign page image source and dimensions using the natural aspect
@@ -226,7 +231,7 @@ $(function() {
 			naturalAspectRatio = result[i].image.naturalHeight
 					/ result[i].image.naturalWidth;
 			
-			result[i].width = result[i].image.width = result[i].height
+			result[i].crops[0].width = result[i].image.width = result[i].crops[0].height
 					/ naturalAspectRatio;
 		}
 		
@@ -248,6 +253,50 @@ $(function() {
 			
 			var zoomMode = e.evt.deltaY > 0 ? false : true;
 			zoom(zoomMode);
+		});
+	}
+	
+	function initCropControls() {
+		$("#prevCrop").click(function() {		
+			if(currentCropNumber > 0){
+				currentCropNumber--;
+				refreshCurrentPage();
+				
+				$("#nextCrop").show();				
+				$("#addCrop").hide();
+				
+				if(currentCropNumber == 0){
+					$("#prevCrop").hide();
+				}	
+			}		
+		});
+		
+		$("#nextCrop").click(function() {
+			var currentTotalCrops = WORKSPACE_DATA[currentPageNumber].crops.length;
+			if(currentCropNumber + 1 < currentTotalCrops){
+				currentCropNumber++;
+				refreshCurrentPage();
+				
+				$("#prevCrop").show();
+				
+				if(currentCropNumber + 1 == currentTotalCrops){
+					$("#nextCrop").hide();
+					$("#addCrop").show();
+				}			
+			}
+		});
+
+		$("#addCrop").click(function() {
+			WORKSPACE_DATA[currentPageNumber].crops.push({
+				x : startX,
+				y : startY,
+				width : 69,
+				height : startHeight,
+				rotation : 0,
+			});	
+			currentCropNumber++;
+			refreshCurrentPage();
+			$("#prevCrop").show();
 		});
 	}
 
@@ -473,12 +522,12 @@ $(function() {
 		
 		var result = oldPage;		
 		
-		result.x(pageData.x);
-		result.y(pageData.y);		
-		result.width(pageData.width);
-		result.height(pageData.height);
 		result.image(pageData.image);
-		result.rotation(pageData.rotation);
+		result.x(pageData.crops[currentCropNumber].x);
+		result.y(pageData.crops[currentCropNumber].y);		
+		result.width(pageData.crops[currentCropNumber].width);
+		result.height(pageData.crops[currentCropNumber].height);		
+		result.rotation(pageData.crops[currentCropNumber].rotation);
 		
 		return result;		
 	}
