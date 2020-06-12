@@ -176,7 +176,6 @@ aside, main{
 #workspace #zoomControls{
 	position: absolute;
 	z-index: 1;
-	margin-left: 8px;
 	bottom: 6px;
 }
 
@@ -186,4 +185,27 @@ aside, main{
 	border:none;
 	font-size: 18px;
 	width: 2em;
+}
+
+#workspace #cropControls{
+	position: absolute;
+	z-index: 1;
+	top: 6px;
+	width: 100%;
+}
+
+#workspace #cropControls a{
+	color: white; 
+	font-size: 15px; 
+	text-decoration: none;
+}
+
+#workspace #controlsOverlay{
+	width: 100%;
+	height: 100%;
+	padding-left: 8px;
+	padding-right: 8px;
+	position: absolute;
+	z-index: 1;
+	top: 0px;
 }
