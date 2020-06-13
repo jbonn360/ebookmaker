@@ -50,7 +50,8 @@ $(function() {
 	initScrollBar();
 	initZoomControls();
 	initCropControls();
-	initTrash();
+	initTrashButton();
+	initRefreshButton();
 	
 	stage.findOne(pageLayerSelector).draw();
 	stage.findOne(anchorLayerSelector).draw();
@@ -61,24 +62,9 @@ $(function() {
 	window.onresize = resizeStage;
 	
 	// TEST - REMOVE ME
-	stage.on('click', function(e) {
-		console.log(WORKSPACE_DATA[currentPageNumber].crops.length);
-		//console.log(e.evt.clientX + ', ' + e.evt.clientY);
-		//console.log(stage);
-		//console.log(stage.getPointerPosition());
-		
-		//console.log(parentContainer.height());
-		
-//		stage.findOne(viewPortLayerSelector).add(new Konva.Rect({
-//			x: stage.getPointerPosition().x,
-//			y: stage.getPointerPosition().y, 
-//			width: 5,
-//			height: 5,
-//			fill: 'pink',
-//		}));
-//		
-//		stage.draw();
-	});
+//	stage.on('click', function(e) {
+//		console.log(WORKSPACE_DATA[currentPageNumber].crops.length);
+//	});
 	
 	// --------------------------------------------------- KONVA INIT --------------------------------------------------------------
 	
@@ -225,15 +211,15 @@ $(function() {
 		for (var i = 0; i < pageImageData.length; i++) {
 			result[i] = {
 				image : new Image(),
+				width : -1,
+				height : startHeight,
 				crops: [{
-						x : startX,
-						y : startY,
-						width : -1,
-						height : startHeight,
-						rotation : 0,
-						scaleX: 1,
-						scaleY: 1,
-				}]			
+					x : startX,
+					y : startY,
+					rotation : 0,
+					scaleX: 1,
+					scaleY: 1,
+				}],
 			};
 
 			// set page image source & height
@@ -246,7 +232,7 @@ $(function() {
 			
 			//set width of the object and image according to startHeight and natural
 			// aspect ratio
-			result[i].crops[0].width = result[i].image.width = result[i].crops[0].height
+			result[i].width = result[i].image.width = result[i].height
 					/ naturalAspectRatio;
 		}
 		
@@ -305,9 +291,9 @@ $(function() {
 			WORKSPACE_DATA[currentPageNumber].crops.push({
 				x : startX,
 				y : startY,
-				width : WORKSPACE_DATA[currentPageNumber].image.width,
-				height : startHeight,
 				rotation : 0,
+				scaleX: 1,
+				scaleY: 1,
 			});	
 			goToCrop(currentCropNumber + 1);
 			refreshCurrentPage();
@@ -315,7 +301,7 @@ $(function() {
 		});
 	}
 	
-	function initTrash(){
+	function initTrashButton(){
 		$("#btnTrash").click(function() {
 			var totalCrops = WORKSPACE_DATA[currentPageNumber].crops.length;
 			
@@ -354,6 +340,19 @@ $(function() {
 				// refresh the book page on the workbench
 				refreshCurrentPage();
 			}
+		});	
+	}
+	
+	function initRefreshButton(){
+		$("#btnRefresh").click(function() {
+			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber] = {
+				x : startX,
+				y : startY,
+				rotation : 0,
+				scaleX: 1,
+				scaleY: 1,
+			};	
+			refreshCurrentPage();
 		});
 	}
 
@@ -583,9 +582,6 @@ $(function() {
 		
 		result.x(pageData.crops[currentCropNumber].x);
 		result.y(pageData.crops[currentCropNumber].y);		
-		
-		result.width(pageData.crops[currentCropNumber].width);
-		result.height(pageData.crops[currentCropNumber].height);	
 		
 		result.rotation(pageData.crops[currentCropNumber].rotation);
 		
