@@ -50,6 +50,7 @@ $(function() {
 	initScrollBar();
 	initZoomControls();
 	initCropControls();
+	initTrash();
 	
 	stage.findOne(pageLayerSelector).draw();
 	stage.findOne(anchorLayerSelector).draw();
@@ -61,6 +62,7 @@ $(function() {
 	
 	// TEST - REMOVE ME
 	stage.on('click', function(e) {
+		console.log(WORKSPACE_DATA[currentPageNumber].crops.length);
 		//console.log(e.evt.clientX + ', ' + e.evt.clientY);
 		//console.log(stage);
 		//console.log(stage.getPointerPosition());
@@ -157,6 +159,14 @@ $(function() {
 			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].rotation = pageObject.rotation();
 		});
 		
+		pageObject.on('scaleXChange', function(){
+			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].scaleX = pageObject.scaleX();
+		});
+		
+		pageObject.on('scaleYChange', function(){
+			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].scaleY = pageObject.scaleY();
+		});
+		
 		pageObject = loadCurrentPageObject(pageObject);
 
 		return pageObject;
@@ -201,7 +211,8 @@ $(function() {
 			// switching to the new page
 			var id = $(this).find('img').attr('id');			
 			currentPageNumber = id.replace('page', '');		
-			currentCropNumber = 0;
+			goToCrop(0);
+			updateCropControls();
 			refreshCurrentPage();
 		});
 	}
@@ -220,17 +231,21 @@ $(function() {
 						width : -1,
 						height : startHeight,
 						rotation : 0,
+						scaleX: 1,
+						scaleY: 1,
 				}]			
 			};
 
-			// assign page image source and dimensions using the natural aspect
-			// ratio of the image
+			// set page image source & height
 			result[i].image.src = pageImageData[i];
 			result[i].image.height = startHeight;
 			
+			// natural aspect ratio of the image
 			naturalAspectRatio = result[i].image.naturalHeight
 					/ result[i].image.naturalWidth;
 			
+			//set width of the object and image according to startHeight and natural
+			// aspect ratio
 			result[i].crops[0].width = result[i].image.width = result[i].crops[0].height
 					/ naturalAspectRatio;
 		}
@@ -259,7 +274,7 @@ $(function() {
 	function initCropControls() {
 		$("#prevCrop").click(function() {		
 			if(currentCropNumber > 0){
-				currentCropNumber--;
+				goToCrop(currentCropNumber - 1);
 				refreshCurrentPage();
 				
 				$("#nextCrop").show();				
@@ -274,7 +289,7 @@ $(function() {
 		$("#nextCrop").click(function() {
 			var currentTotalCrops = WORKSPACE_DATA[currentPageNumber].crops.length;
 			if(currentCropNumber + 1 < currentTotalCrops){
-				currentCropNumber++;
+				goToCrop(currentCropNumber + 1);
 				refreshCurrentPage();
 				
 				$("#prevCrop").show();
@@ -290,13 +305,55 @@ $(function() {
 			WORKSPACE_DATA[currentPageNumber].crops.push({
 				x : startX,
 				y : startY,
-				width : 69,
+				width : WORKSPACE_DATA[currentPageNumber].image.width,
 				height : startHeight,
 				rotation : 0,
 			});	
-			currentCropNumber++;
+			goToCrop(currentCropNumber + 1);
 			refreshCurrentPage();
 			$("#prevCrop").show();
+		});
+	}
+	
+	function initTrash(){
+		$("#btnTrash").click(function() {
+			var totalCrops = WORKSPACE_DATA[currentPageNumber].crops.length;
+			
+			// if there's more than 1 crop
+			if(totalCrops > 1){
+				// remove the current cropped page
+				WORKSPACE_DATA[currentPageNumber].crops.splice(currentCropNumber, 1);
+				
+				// refresh total crops
+				totalCrops = WORKSPACE_DATA[currentPageNumber].crops.length;
+				
+				// if we're not on the last crop, stay on the current crop index 
+				// (which is the next crop as the current one was just deleted)
+				if(currentCropNumber + 1 <= totalCrops)
+					goToCrop(currentCropNumber);
+				else
+					goToCrop(currentCropNumber - 1);	// if we're on the last crop, just go to the previous index						
+				
+				// update the UI controls
+				if(currentCropNumber > 0){
+					$("#prevCrop").show();
+
+					if(currentCropNumber + 1 >= totalCrops){
+						$("#nextCrop").hide();
+						$("#addCrop").show();						
+					}
+				}else{
+					$("#prevCrop").hide();	
+					
+					if(totalCrops <= 1){
+						$("#nextCrop").hide();
+						$("#addCrop").show();
+					}					
+				}
+				
+				// refresh the book page on the workbench
+				refreshCurrentPage();
+			}
 		});
 	}
 
@@ -523,12 +580,41 @@ $(function() {
 		var result = oldPage;		
 		
 		result.image(pageData.image);
+		
 		result.x(pageData.crops[currentCropNumber].x);
 		result.y(pageData.crops[currentCropNumber].y);		
+		
 		result.width(pageData.crops[currentCropNumber].width);
-		result.height(pageData.crops[currentCropNumber].height);		
+		result.height(pageData.crops[currentCropNumber].height);	
+		
 		result.rotation(pageData.crops[currentCropNumber].rotation);
 		
+		result.scaleX(pageData.crops[currentCropNumber].scaleX);
+		result.scaleY(pageData.crops[currentCropNumber].scaleY);	
+		
 		return result;		
+	}
+	
+	function updateCropControls(){
+		var currentCropsAmount = WORKSPACE_DATA[currentPageNumber].crops.length;
+		
+		$("#prevCrop").hide();
+		
+		if(currentCropsAmount == 1){
+			$("#nextCrop").hide();				
+			$("#addCrop").show();			
+		}else{
+			$("#nextCrop").show();				
+			$("#addCrop").hide();
+		}
+	}
+	
+	function goToCrop(cropNumber){
+		currentCropNumber = cropNumber;
+		
+		var currentCropsAmount = WORKSPACE_DATA[currentPageNumber].crops.length;
+		var cropsIndicatorText = (currentCropNumber + 1) + '/' + currentCropsAmount	
+		
+		$('#currCrop').text(cropsIndicatorText);		
 	}
 });

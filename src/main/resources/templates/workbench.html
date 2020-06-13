@@ -45,19 +45,34 @@
 					</div>	
 					<div id="controlsOverlay">
 						<div id="cropControls">
-							<div style='float: left;'>
-								<a id='prevCrop' href="#" style='display: none;'>< Previous Crop</a>
+							<div>
+								<a id='prevCrop' href="javascript: void(0)" style='display: none;'>< Previous Crop</a>
 							</div>
-							
-							<div style='float: right;'>
-								<a id='addCrop' href="#">Add Crop ></a>
-								<a id='nextCrop' href="#" style='display: none;'>Next Crop ></a>
+							<div style='text-align: center;'>
+							</div>						
+							<div>
+								<div style='float: right;'>
+									<a id='addCrop' href="javascript: void(0)">Add Crop ></a>
+									<a id='nextCrop' href="javascript: void(0)" style='display: none;'>Next Crop ></a>
+								</div>								
 							</div>
 						</div>
-						<div id="zoomControls">
-							<input id="btnZoomIn" type="button" value="+"> <input
-							id="btnZoomOut" type="button" value="-">
+						<div id="bottomControls">
+							<div id="zoomControls">
+								<input id="btnZoomIn" type="button" value="+"> 
+								<input id="btnZoomOut" type="button" value="-">
+							</div>
+							<div style='text-align: center;'>
+								<label id='currCrop'>1/1</label>
+							</div>	
+							<div>
+								<div style='float: right;'>
+									<input id="btnRefresh" type="button" value="Refresh">
+									<input id="btnTrash" type="button" value="Trash"> 									
+								</div>
+							</div>								
 						</div>
+						
 					</div>
 
 				</div>

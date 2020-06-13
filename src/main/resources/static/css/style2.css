@@ -172,31 +172,6 @@ aside, main{
 	border: 2px dashed black;
 }
 
-
-#workspace #zoomControls{
-	position: absolute;
-	z-index: 1;
-	bottom: 6px;
-}
-
-#workspace #zoomControls input{
-	margin-right: 3px;
-	border-radius: 3px;
-	border:none;
-	font-size: 18px;
-	width: 2em;
-}
-
-#workspace #cropControls {
-	margin-top: 8px;
-}
-
-#workspace #cropControls a{
-	color: white; 
-	font-size: 16px; 
-	text-decoration: none;
-}
-
 #workspace #controlsOverlay{	
 	margin-left: 8px;
 	margin-right: 8px;
@@ -213,4 +188,32 @@ aside, main{
 
 #workspace #controlsOverlay a,input{
 	pointer-events: auto;
+}
+
+#workspace #cropControls {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr;
+	margin-top: 8px;
+}
+
+#workspace #bottomControls {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr;
+	position: absolute;
+	bottom: 6px;
+	width: 100%;
+}
+
+#workspace #bottomControls #zoomControls input{
+	margin-right: 3px;
+	border-radius: 3px;
+	border:none;
+	font-size: 18px;
+	width: 2em;
+}
+
+#workspace #cropControls a,label{
+	color: white; 
+	font-size: 16px; 
+	text-decoration: none;
 }
