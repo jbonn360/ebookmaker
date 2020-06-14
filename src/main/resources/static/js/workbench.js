@@ -51,7 +51,7 @@ $(function() {
 	initZoomControls();
 	initCropControls();
 	initTrashButton();
-	initRefreshButton();
+	initResetButton();
 	
 	stage.findOne(pageLayerSelector).draw();
 	stage.findOne(anchorLayerSelector).draw();
@@ -101,6 +101,10 @@ $(function() {
 		vpLayer.add(viewPortOverlay.cropRect);
 		
 		stage.add(vpLayer);	
+		
+		var pageLayer = stage.findOne(pageLayerSelector);
+		pageLayer.add(viewPortOverlay.bgWhiteRect);
+		viewPortOverlay.bgWhiteRect.zIndex(0);
 	}
 	
 	function initPageLayer(){
@@ -343,8 +347,8 @@ $(function() {
 		});	
 	}
 	
-	function initRefreshButton(){
-		$("#btnRefresh").click(function() {
+	function initResetButton(){
+		$("#btnReset").click(function() {
 			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber] = {
 				x : startX,
 				y : startY,
@@ -366,7 +370,7 @@ $(function() {
         stage.width(1);
         stage.height(1);
         
-        // fit stage into parent of the koonva container div
+        // fit stage into parent of the konva container div
         var containerHeight = parentContainer.height();
         var containerWidth = parentContainer.width();
         
@@ -420,10 +424,16 @@ $(function() {
 		vpLayer.destroyChildren();
 		vpLayer.add(viewPortOverlay.overlayArea);
 		vpLayer.add(viewPortOverlay.cropRect);
+				
+		var pageLayer = stage.findOne(pageLayerSelector);
+		pageLayer.findOne('#bgWhiteRect').destroy();
+		pageLayer.add(viewPortOverlay.bgWhiteRect);
+		viewPortOverlay.bgWhiteRect.zIndex(0);
 	}
 	
 	function constructViewPortOverlay(){
 		const vpColor = '#122D42';
+		const vpOpacity = 0.8;
 		
 		const vpHeight = (70/100) * stage.height();
 		const vpWidth = vpHeight / ASPECT_RATIO;			
@@ -469,22 +479,30 @@ $(function() {
 			fill: vpColor,
 //			stroke: 'red', //debug only
 //			draggable: true, // debug only
-			opacity: 0.8,
+			opacity: vpOpacity,
 		});
 		
 		var dottedCropRect = new Konva.Rect({
-			x: inNW.x,
-			y: inNW.y,
-			width: inNE.x - inNW.x,
-			height: inSW.y - inNE.y,
+			x: inNW.x + 0.5,
+			y: inNW.y + 0.5,
+			width: inNE.x - inNW.x - 1,
+			height: inSW.y - inNE.y - 1,
 			stroke: 'black',
 			strokeWidth: 1,
 			dash: [6, 4],
 		});
 		
+		var bgWhiteRect = dottedCropRect.clone({
+			id: 'bgWhiteRect',
+			fill: 'white',
+			opacity: 0.25,
+			strokeWidth: 0,
+		})
+		
 		var result = {
 			overlayArea: overlay,
 			cropRect: dottedCropRect,
+			bgWhiteRect: bgWhiteRect,
 		};
 		
 		return result;
@@ -561,7 +579,7 @@ $(function() {
 		// update the actual visible preview by re-cloning the invisible one
 		// and making it visible
 		const pageLayer = stage.findOne(pageLayerSelector);
-		pageLayer.destroyChildren();
+		pageLayer.findOne('#page').destroy();
 		pageLayer.add(currentPage.clone({ opacity: 1 }));
 		
 		// reattach the transformer
