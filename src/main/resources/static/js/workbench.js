@@ -56,6 +56,8 @@ $(function() {
 	initTrashButton();
 	initResetButton();
 	
+	initSaveButton();
+	
 	stage.findOne(pageLayerSelector).draw();
 	stage.findOne(anchorLayerSelector).draw();
 	
@@ -370,6 +372,13 @@ $(function() {
 				scaleY: 1,
 			};	
 			refreshCurrentPage();
+		});
+	}
+	
+	function initSaveButton(){
+		$("#btnSave").click(function(event) {
+			event.preventDefault();
+			$.post("/processData", { wbData: WORKSPACE_DATA });
 		});
 	}
 

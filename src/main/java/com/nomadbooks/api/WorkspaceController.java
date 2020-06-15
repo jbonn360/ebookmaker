@@ -2,6 +2,7 @@ package com.nomadbooks.api;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -9,6 +10,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import com.nomadbooks.service.DocumentProcessingService;
 import com.nomadbooks.service.StorageService;
@@ -71,5 +74,10 @@ public class WorkspaceController {
 		 * return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
 		 * "attachment; filename=\"" + file.getFilename() + "\"").body(file);
 		 */
+	}
+	
+	@PostMapping("/processData")
+	public void processWorkbenchData(@RequestBody Map<String, Object> wbData) {
+		System.out.println(wbData);		
 	}
 }
