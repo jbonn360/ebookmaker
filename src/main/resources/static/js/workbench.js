@@ -8,9 +8,12 @@ $(function() {
 	const container = $('#konvaContainer');
 	const parentContainer = container.parent();
 	
+	const pageSelector = '#page';
+	
 	const anchorLayerSelector = '#anchorLayer';
 	const viewPortLayerSelector = '#viewPortLayer';
 	const pageLayerSelector = '#pageLayer';
+	const backGroundLayerSelector = '#bgLayer';
 	const transformerSelector = '#transformer';
 	
 	// konva stage
@@ -40,8 +43,8 @@ $(function() {
 	
 	// these must come AFTER page init
 	initAnchorLayer();		// top most layer - anchors here
-	initPageLayer();		// back layer - page image here
-	initViewPortLayer();	// middle layer - view port overlay here
+	initPageLayer();		// page layer - page image here
+	initViewPortLayer();	// middle layer - view port overlay here	  
 	
 	initTransformer();
 	
@@ -102,9 +105,8 @@ $(function() {
 		
 		stage.add(vpLayer);	
 		
-		var pageLayer = stage.findOne(pageLayerSelector);
-		pageLayer.add(viewPortOverlay.bgWhiteRect);
-		viewPortOverlay.bgWhiteRect.zIndex(0);
+		// init the background layer - white crop area rect goes here
+		initBackgroundLayer(viewPortOverlay.bgWhiteRect);
 	}
 	
 	function initPageLayer(){
@@ -123,9 +125,19 @@ $(function() {
 		currentPage.on('dragmove rotationChange scaleXChange scaleYChange', syncPagePreview);
 	}
 	
+	function initBackgroundLayer(bgRect){		
+		var layer = new Konva.Layer({
+			id: backGroundLayerSelector.slice(1),
+		});				
+
+		layer.add(bgRect);
+		
+		stage.add(layer);
+	}
+	
 	function initPageObject(){
 		var pageObject = new Konva.Image({
-			id: "page",
+			id: pageSelector.slice(1),
 			draggable: true,
 			opacity: 0, // set opacity to 0 as we don't want this (front) page showing
 		});	
@@ -164,9 +176,10 @@ $(function() {
 	
 	// set the depth order of the layers
 	function setLayersZIndex(){
-		stage.findOne(pageLayerSelector).zIndex(0);
-		stage.findOne(viewPortLayerSelector).zIndex(1);
-		stage.findOne(anchorLayerSelector).zIndex(2);
+		stage.findOne(backGroundLayerSelector).zIndex(0);
+		stage.findOne(pageLayerSelector).zIndex(1);
+		stage.findOne(viewPortLayerSelector).zIndex(2);
+		stage.findOne(anchorLayerSelector).zIndex(3);
 	}
 	
 	function initTransformer(){
@@ -401,6 +414,7 @@ $(function() {
         
         // call refresh methods
         resizePageImageLayer();
+        
         redoViewport();     
         stage.batchDraw();   
     }
@@ -425,10 +439,10 @@ $(function() {
 		vpLayer.add(viewPortOverlay.overlayArea);
 		vpLayer.add(viewPortOverlay.cropRect);
 				
-		var pageLayer = stage.findOne(pageLayerSelector);
-		pageLayer.findOne('#bgWhiteRect').destroy();
-		pageLayer.add(viewPortOverlay.bgWhiteRect);
-		viewPortOverlay.bgWhiteRect.zIndex(0);
+		var bgLayer = stage.findOne(backGroundLayerSelector);
+		
+		bgLayer.destroyChildren();
+		bgLayer.add(viewPortOverlay.bgWhiteRect);
 	}
 	
 	function constructViewPortOverlay(){
@@ -493,7 +507,6 @@ $(function() {
 		});
 		
 		var bgWhiteRect = dottedCropRect.clone({
-			id: 'bgWhiteRect',
 			fill: 'white',
 			opacity: 0.25,
 			strokeWidth: 0,
@@ -561,7 +574,7 @@ $(function() {
 	
 	function syncPagePreview(){
 		const pageLayer = stage.findOne(pageLayerSelector);
-		const visiblePagePreview = pageLayer.findOne('#page');	
+		const visiblePagePreview = pageLayer.findOne(pageSelector);	
 		
 		visiblePagePreview.position(currentPage.position());		
 		visiblePagePreview.rotation(currentPage.rotation());
@@ -579,7 +592,7 @@ $(function() {
 		// update the actual visible preview by re-cloning the invisible one
 		// and making it visible
 		const pageLayer = stage.findOne(pageLayerSelector);
-		pageLayer.findOne('#page').destroy();
+		pageLayer.destroyChildren();
 		pageLayer.add(currentPage.clone({ opacity: 1 }));
 		
 		// reattach the transformer
