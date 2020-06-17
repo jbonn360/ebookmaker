@@ -16,4 +16,20 @@ public class BookPage {
 	
 	@JsonProperty("crops")
 	private List<CroppedPage> crops;
+
+	public String getImageData() {
+		return imageData;
+	}
+
+	public double getWidth() {
+		return width;
+	}
+
+	public double getHeight() {
+		return height;
+	}
+
+	public List<CroppedPage> getCrops() {
+		return crops;
+	}
 }
