@@ -376,9 +376,25 @@ $(function() {
 	}
 	
 	function initSaveButton(){
+		var workbenchData = {
+			viewPort : {
+				north: 40,
+				south: 400,
+				west: 50,
+				east: 500,
+			},			
+			pages: WORKSPACE_DATA,
+		}
+		
 		$("#btnSave").click(function(event) {
 			event.preventDefault();
-			$.post("/processData", { wbData: WORKSPACE_DATA });
+			$.ajax({				
+				type : "POST",
+				url : "/processData",
+				contentType : "application/json",
+				data: JSON.stringify(workbenchData),
+			});
+			//$.post("/processData", { wbData: WORKSPACE_DATA });
 		});
 	}
 

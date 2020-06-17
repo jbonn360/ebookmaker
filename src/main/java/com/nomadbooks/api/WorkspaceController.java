@@ -13,6 +13,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nomadbooks.model.ViewPort;
+import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.service.DocumentProcessingService;
 import com.nomadbooks.service.StorageService;
 
@@ -77,7 +81,7 @@ public class WorkspaceController {
 	}
 	
 	@PostMapping("/processData")
-	public void processWorkbenchData(@RequestBody Map<String, Object> wbData) {
-		System.out.println(wbData);		
+	public void processWorkbenchData(@RequestBody WorkbenchData data) {
+		documentService.processWorkbenchData(data);
 	}
 }

@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
+import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.utils.Utils;
 
 @Service
@@ -44,6 +45,10 @@ public class DocumentProcessingService {
 		return result;
 	}
 	
+	public void processWorkbenchData(WorkbenchData workbench) {
+		
+		
+	}
 
 	public void setDocument(Resource document) {
 		this.document = document;
