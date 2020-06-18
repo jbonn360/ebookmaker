@@ -9,6 +9,9 @@ import java.util.List;
 import javax.imageio.ImageIO;
 
 import com.itextpdf.text.pdf.PdfArray;
+import com.itextpdf.text.pdf.PdfDocument;
+import com.itextpdf.text.pdf.PdfPage;
+import com.itextpdf.text.pdf.PdfReader;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
@@ -52,7 +55,12 @@ public class DocumentProcessingService {
 	public byte[] processWorkbenchData(WorkbenchData workbench) throws IOException {
 		final PDDocument pdDocument = PDDocument.load(this.document.getFile());	
 		final PDFRenderer renderer = new PDFRenderer(pdDocument);	
+		
+		
+		final PdfReader reader = new PdfReader(document.getInputStream());
 		final List<String> result = new ArrayList<String>();
+		
+		final PdfDocument pdfDoc = 
 		
 		try(ByteArrayOutputStream baos = new ByteArrayOutputStream()){
 			for (int i = 0; i < workbench.getPages().size(); i++) {
@@ -61,20 +69,21 @@ public class DocumentProcessingService {
 				for(int j = 0; j < curPage.getCrops().size(); j++) {
 					final CroppedPage curCrop = curPage.getCrops().get(j);
 					
-					float cropBoxTop = (float)(curCrop.getY() - workbench.getViewPort().getNorth());
-					float cropBoxLeft = (float)(curCrop.getX() - workbench.getViewPort().getWest());				
-					float cropBoxRight = 
-							(float)((curCrop.getX() + (curPage.getWidth() * curCrop.getScaleX())) - workbench.getViewPort().getEast());	
-					float cropBoxBottom = 
-							(float)((curCrop.getY() + (curPage.getHeight() * curCrop.getScaleY())) - workbench.getViewPort().getSouth());	
+					PdfPage page = reader.getPage(i);
 					
-					PdfArray cropBox = new PdfArray(new float[] { cropBoxLeft, cropBoxBottom, cropBoxRight, cropBoxTop });
+//					float cropBoxTop = (float)(curCrop.getY() - workbench.getViewPort().getNorth());
+//					float cropBoxLeft = (float)(curCrop.getX() - workbench.getViewPort().getWest());				
+//					float cropBoxRight = 
+//							(float)((curCrop.getX() + (curPage.getWidth() * curCrop.getScaleX())) - workbench.getViewPort().getEast());	
+//					float cropBoxBottom = 
+//							(float)((curCrop.getY() + (curPage.getHeight() * curCrop.getScaleY())) - workbench.getViewPort().getSouth());	
+//					
+//					PdfArray cropBox = new PdfArray(new float[] { cropBoxLeft, cropBoxBottom, cropBoxRight, cropBoxTop });
 					
-					}
 				}
-				
-			}
+			}			
 		}
+		
 		
 		return null;
 		
