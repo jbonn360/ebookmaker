@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.itextpdf.text.DocumentException;
 import com.nomadbooks.model.ViewPort;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.service.DocumentProcessingService;
@@ -81,7 +82,7 @@ public class WorkspaceController {
 	}
 	
 	@PostMapping("/processData")
-	public void processWorkbenchData(@RequestBody WorkbenchData data) {
+	public void processWorkbenchData(@RequestBody WorkbenchData data) throws IOException, DocumentException {
 		documentService.processWorkbenchData(data);
 	}
 }

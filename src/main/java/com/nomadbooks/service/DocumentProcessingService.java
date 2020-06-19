@@ -2,16 +2,14 @@ package com.nomadbooks.service;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.imageio.ImageIO;
-
-import com.itextpdf.text.pdf.PdfArray;
-import com.itextpdf.text.pdf.PdfDocument;
-import com.itextpdf.text.pdf.PdfPage;
-import com.itextpdf.text.pdf.PdfReader;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
@@ -19,8 +17,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
+import com.itextpdf.text.DocumentException;
+import com.itextpdf.text.Rectangle;
+import com.itextpdf.text.pdf.PdfArray;
+import com.itextpdf.text.pdf.PdfDictionary;
+import com.itextpdf.text.pdf.PdfName;
+import com.itextpdf.text.pdf.PdfReader;
+import com.itextpdf.text.pdf.PdfStamper;
 import com.nomadbooks.model.BookPage;
-import com.nomadbooks.model.CroppedPage;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.utils.Utils;
 
@@ -52,24 +56,81 @@ public class DocumentProcessingService {
 		return result;
 	}
 	
-	public byte[] processWorkbenchData(WorkbenchData workbench) throws IOException {
-		final PDDocument pdDocument = PDDocument.load(this.document.getFile());	
-		final PDFRenderer renderer = new PDFRenderer(pdDocument);	
+	public void processWorkbenchData(WorkbenchData workbench) throws IOException, DocumentException {
+		InputStream is = document.getInputStream();
 		
+		PdfReader.unethicalreading = true;
+        PdfReader reader = new PdfReader(is);        
+        
+        //int n = reader.getNumberOfPages();
+        PdfDictionary pageDict;
+        
+        for (int i = 0; i < workbench.getPages().size(); i++) { 
+        	BookPage pageCropData = workbench.getPages().get(i);
+        	
+            Rectangle pageRect = reader.getPageSize(i + 1);
+            //Rectangle crop = reader.getCropBox(i);
+            
+            Rectangle cropRect = new Rectangle(                 		            		
+            		0, 
+            		0,             		
+            		1700,
+            		600, 0
+            );
+            
+			/*
+			 * Rectangle cropRect = new Rectangle( pageRect.getBottom(), pageRect.getLeft(),
+			 * pageRect.getRight(), pageRect.getTop(), 0 );
+			 */
+            
+            pageDict = reader.getPageN(i + 1);    
+            
+            pageDict.put(PdfName.MEDIABOX, new PdfArray(new float[] {
+            		pageRect.getBottom(),
+            		pageRect.getLeft(),
+            		pageRect.getTop(),
+            		pageRect.getRight()})
+            );            
+            
+            pageDict.put(PdfName.CROPBOX, new PdfArray(new float[] {
+            		cropRect.getBottom(),
+            		cropRect.getLeft(),
+            		cropRect.getTop(),
+            		cropRect.getRight()})
+            );
+        }
+        
+        PdfStamper stamper = new PdfStamper(reader, new FileOutputStream(new File("C:\\Users\\bonnj094\\Desktop\\test.pdf")));
+        stamper.close();
+        reader.close();
+    }
 		
-		final PdfReader reader = new PdfReader(document.getInputStream());
-		final List<String> result = new ArrayList<String>();
+		/*
+		 * final PDDocument pdDocument = PDDocument.load(this.document.getFile()); final
+		 * PDFRenderer renderer = new PDFRenderer(pdDocument);
+		 * 
+		 * 
+		 * final PdfReader reader = new PdfReader(document.getInputStream()); final
+		 * List<String> result = new ArrayList<String>();
+		 */
 		
-		final PdfDocument pdfDoc = 
+		//final PdfDocument pdfDoc = 
 		
-		try(ByteArrayOutputStream baos = new ByteArrayOutputStream()){
-			for (int i = 0; i < workbench.getPages().size(); i++) {
-				final BookPage curPage = workbench.getPages().get(i);
-				
-				for(int j = 0; j < curPage.getCrops().size(); j++) {
-					final CroppedPage curCrop = curPage.getCrops().get(j);
+		/*
+		 * try(ByteArrayOutputStream baos = new ByteArrayOutputStream()){ for (int i =
+		 * 0; i < workbench.getPages().size(); i++) { final BookPage curPage =
+		 * workbench.getPages().get(i);
+		 * 
+		 * for(int j = 0; j < curPage.getCrops().size(); j++) { final CroppedPage
+		 * curCrop = curPage.getCrops().get(j);
+		 * 
+		 * PdfRectangle cropRect = new PdfRectangle(50, 50, 500, 500);
+		 * 
+		 * PdfDictionary pageDict = reader.getPageN(i); pageDict.put(PdfName.CROPBOX,
+		 * cropRect);
+		 */
 					
-					PdfPage page = reader.getPage(i);
+					
 					
 //					float cropBoxTop = (float)(curCrop.getY() - workbench.getViewPort().getNorth());
 //					float cropBoxLeft = (float)(curCrop.getX() - workbench.getViewPort().getWest());				
@@ -79,15 +140,15 @@ public class DocumentProcessingService {
 //							(float)((curCrop.getY() + (curPage.getHeight() * curCrop.getScaleY())) - workbench.getViewPort().getSouth());	
 //					
 //					PdfArray cropBox = new PdfArray(new float[] { cropBoxLeft, cropBoxBottom, cropBoxRight, cropBoxTop });
-					
-				}
-			}			
-		}
-		
-		
-		return null;
-		
-	}
+//					
+//				}
+//			}			
+//		}
+//		
+//		
+//		return null;
+//		
+//	}
 
 	public void setDocument(Resource document) {
 		this.document = document;
