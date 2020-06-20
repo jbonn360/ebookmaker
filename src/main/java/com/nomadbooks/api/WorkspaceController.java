@@ -82,7 +82,14 @@ public class WorkspaceController {
 	}
 	
 	@PostMapping("/processData")
-	public void processWorkbenchData(@RequestBody WorkbenchData data) throws IOException, DocumentException {
-		documentService.processWorkbenchData(data);
+	public void processWorkbenchData(/* @RequestBody WorkbenchData data */ @RequestBody Map<String, Object> data) throws IOException, DocumentException {
+		//documentService.processWorkbenchData(data);
+		List<Number> matrix = (List<Number>) data.get("m");
+		
+		float[] transform = new float[matrix.size()];
+		for(int i = 0; i < matrix.size(); i++)
+			transform[i] = matrix.get(i).floatValue();		
+		
+		documentService.processDocument2(transform);
 	}
 }

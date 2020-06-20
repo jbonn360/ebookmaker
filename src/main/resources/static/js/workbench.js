@@ -388,11 +388,13 @@ $(function() {
 		
 		$("#btnSave").click(function(event) {
 			event.preventDefault();
+			console.log(currentPage.getTransform());
 			$.ajax({				
 				type : "POST",
 				url : "/processData",
 				contentType : "application/json",
-				data: JSON.stringify(workbenchData),
+				data: JSON.stringify(currentPage.getTransform()),
+				//data: JSON.stringify(workbenchData),
 			});
 			//$.post("/processData", { wbData: WORKSPACE_DATA });
 		});
