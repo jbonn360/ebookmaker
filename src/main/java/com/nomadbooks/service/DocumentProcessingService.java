@@ -22,9 +22,12 @@ import com.itextpdf.text.Rectangle;
 import com.itextpdf.text.pdf.PdfArray;
 import com.itextpdf.text.pdf.PdfDictionary;
 import com.itextpdf.text.pdf.PdfName;
+import com.itextpdf.text.pdf.PdfNumber;
 import com.itextpdf.text.pdf.PdfReader;
+import com.itextpdf.text.pdf.PdfRectangle;
 import com.itextpdf.text.pdf.PdfStamper;
 import com.nomadbooks.model.BookPage;
+import com.nomadbooks.model.CroppedPage;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.utils.Utils;
 
@@ -62,45 +65,44 @@ public class DocumentProcessingService {
 		PdfReader.unethicalreading = true;
         PdfReader reader = new PdfReader(is);        
         
-        //int n = reader.getNumberOfPages();
         PdfDictionary pageDict;
         
         for (int i = 0; i < workbench.getPages().size(); i++) { 
-        	BookPage pageCropData = workbench.getPages().get(i);
+        	BookPage currBookPage = workbench.getPages().get(i);
         	
-            Rectangle pageRect = reader.getPageSize(i + 1);
-            //Rectangle crop = reader.getCropBox(i);
-            
-            Rectangle cropRect = new Rectangle(                 		            		
-            		0, 
-            		0,             		
-            		1700,
-            		600, 0
-            );
-            
-			/*
-			 * Rectangle cropRect = new Rectangle( pageRect.getBottom(), pageRect.getLeft(),
-			 * pageRect.getRight(), pageRect.getTop(), 0 );
-			 */
-            
-            pageDict = reader.getPageN(i + 1);    
-            
-            pageDict.put(PdfName.MEDIABOX, new PdfArray(new float[] {
-            		pageRect.getBottom(),
-            		pageRect.getLeft(),
-            		pageRect.getTop(),
-            		pageRect.getRight()})
-            );            
-            
-            pageDict.put(PdfName.CROPBOX, new PdfArray(new float[] {
-            		cropRect.getBottom(),
-            		cropRect.getLeft(),
-            		cropRect.getTop(),
-            		cropRect.getRight()})
-            );
+        	for(int j = 0; j < currBookPage.getCrops().size(); j++) { 
+        		CroppedPage currCrop = currBookPage.getCrops().get(j);
+        		
+                Rectangle pageRect = reader.getPageSize(i + 1);
+                
+                float scaleY = (float) (pageRect.getHeight() / currBookPage.getHeight());
+                float scaleX = (float) (pageRect.getWidth() / currBookPage.getWidth());
+                
+                float pageRightSide = (float) (currCrop.getX() + (currBookPage.getWidth() * currCrop.getScaleX()));
+                
+                float cropLeftUnscaled = (float) (currCrop.getX() - workbench.getViewPort().getWest());
+                float cropRightUnscaled = (float) (pageRightSide - workbench.getViewPort().getEast());
+                
+                float cropRight = cropRightUnscaled * scaleX;
+                float cropLeft = cropLeftUnscaled * scaleX;              
+                                
+                Rectangle cropRect = reader.getCropBox(i + 1);
+                
+                cropRect.setLeft(cropRect.getLeft() + cropLeft);
+                cropRect.setRight(cropRect.getRight() - cropRight);
+                
+                reader.getPageRotation(i + 1);
+
+                pageDict = reader.getPageN(i + 1);
+                
+                pageDict.put(PdfName.MEDIABOX, new PdfRectangle(pageRect));           
+                pageDict.put(PdfName.CROPBOX, new PdfRectangle(cropRect));
+        	}        	
         }
         
-        PdfStamper stamper = new PdfStamper(reader, new FileOutputStream(new File("C:\\Users\\bonnj094\\Desktop\\test.pdf")));
+        PdfStamper stamper = new PdfStamper(reader, new FileOutputStream(
+        		new File("/home/nitsuj/Desktop/test.pdf")
+        ));
         stamper.close();
         reader.close();
     }
