@@ -164,8 +164,17 @@ public class DocumentProcessingService {
 		source.getDocumentCatalog().getPages().forEach(pages::add);
 
 		PDDocument target = new PDDocument();
-		PDPage page = new PDPage();
-		PDRectangle cropBox = page.getCropBox();
+		
+		float screenWidth = 3.56f * 300;
+		float screenHeight = 4.8f * 300;
+		
+		float viewportWidth = 451.4165745845355f;
+		float viewportHeight = 610.0999999999999f;
+		
+		float viewportToScreenScaleFactor = viewportWidth / screenWidth;
+		
+		PDPage page = new PDPage(new PDRectangle(screenWidth, screenHeight));		
+		//PDRectangle cropBox = page.getCropBox();
 		page.setResources(new PDResources());
 		target.addPage(page);
 
@@ -181,13 +190,19 @@ public class DocumentProcessingService {
 		//matrix = new Matrix(0.5f, 0.5f, -0.5f, 0.5f, 0.5f * cropBox.getWidth(), 0.2f * cropBox.getHeight());
 		//Matrix matrix = new Matrix(transform);
 		
+		// x' = ax + cy + e
+		// y' = bx + dy + f		
+		// 1  = 0  +  0 + 1
 		Matrix matrix = new Matrix(
-				pageMatrix[0], 
-				pageMatrix[1], 
-				pageMatrix[2], 
-				pageMatrix[3], 
-				pageMatrix[4], 
-				pageMatrix[5]
+				pageMatrix[0], // a
+				pageMatrix[1], // b		
+				
+				pageMatrix[2], // c				
+				pageMatrix[3], // d
+				
+				pageMatrix[4], // e				
+				//pageMatrix[5] // f
+				screenHeight - xobject.getBBox().getHeight() - pageMatrix[5]
 		);
 		
 		//matrix.rotate(Math.toRadians(-20));

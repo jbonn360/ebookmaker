@@ -9,6 +9,7 @@ $(function() {
 	const parentContainer = container.parent();
 	
 	const pageSelector = '#page';
+	const dottedCropRectSelector = '#dottedCropRect';
 	
 	const anchorLayerSelector = '#anchorLayer';
 	const viewPortLayerSelector = '#viewPortLayer';
@@ -67,9 +68,10 @@ $(function() {
 	window.onresize = resizeStage;
 	
 	// TEST - REMOVE ME
-//	stage.on('click', function(e) {
-//		console.log(WORKSPACE_DATA[currentPageNumber].crops.length);
-//	});
+	stage.on('click', function(e) {
+		console.log(currentPage.getTransform().m);
+		//console.log(stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector));
+	});
 	
 	// --------------------------------------------------- KONVA INIT --------------------------------------------------------------
 	
@@ -388,16 +390,37 @@ $(function() {
 		
 		$("#btnSave").click(function(event) {
 			event.preventDefault();
+
 			console.log(currentPage.getTransform());
+			const matrix = getRelativeMatrix();
+			console.log(matrix);
+			//console.log(matrix.m);
+			
 			$.ajax({				
 				type : "POST",
 				url : "/processData",
 				contentType : "application/json",
-				data: JSON.stringify(currentPage.getTransform()),
+				data: JSON.stringify(matrix),
 				//data: JSON.stringify(workbenchData),
 			});
 			//$.post("/processData", { wbData: WORKSPACE_DATA });
 		});
+	}
+	
+	// gets the transform matrix for the current page relative to the viewport
+	function getRelativeMatrix() {	
+		var currentMatrix = currentPage.getTransform().m;
+		var cropRect = stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector);
+		
+		var result = [];
+		result[0] = currentMatrix[0];
+		result[1] = currentMatrix[1];
+		result[2] = currentMatrix[2];
+		result[3] = currentMatrix[3];
+		result[4] = currentMatrix[4] - cropRect.x();
+		result[5] = currentMatrix[5] - cropRect.y();
+		
+		return result;
 	}
 
 	// ----------------------------------------- RESIZE FUNCTIONS ------------------------------------------------------------------
@@ -524,6 +547,7 @@ $(function() {
 		});
 		
 		var dottedCropRect = new Konva.Rect({
+			id: dottedCropRectSelector.slice(1),
 			x: inNW.x + 0.5,
 			y: inNW.y + 0.5,
 			width: inNE.x - inNW.x - 1,
