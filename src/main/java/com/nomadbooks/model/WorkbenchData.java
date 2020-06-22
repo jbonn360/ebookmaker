@@ -10,10 +10,14 @@ public class WorkbenchData {
 	
 	@JsonProperty("pages")
 	private List<BookPage> pages;
+	
+	@JsonProperty("matrix")
+	private List<Number> matrix;
 
-	public WorkbenchData(ViewPort viewPort, List<BookPage> pages) {
+	public WorkbenchData(ViewPort viewPort, List<BookPage> pages, List<Number> matrix) {
 		this.viewPort = viewPort;
 		this.pages = pages;
+		this.matrix = matrix;
 	}
 
 	public ViewPort getViewPort() {
@@ -22,6 +26,10 @@ public class WorkbenchData {
 
 	public List<BookPage> getPages() {
 		return pages;
+	}
+	
+	public List<Number> getMatrix() {
+		return matrix;
 	}
 	
 	

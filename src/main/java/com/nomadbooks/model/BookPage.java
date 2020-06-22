@@ -9,10 +9,10 @@ public class BookPage {
 	private String imageData;
 	
 	@JsonProperty("width")
-	private double width;
+	private float width;
 	
 	@JsonProperty("height")
-	private double height;
+	private float height;
 	
 	@JsonProperty("crops")
 	private List<CroppedPage> crops;
@@ -21,11 +21,11 @@ public class BookPage {
 		return imageData;
 	}
 
-	public double getWidth() {
+	public float getWidth() {
 		return width;
 	}
 
-	public double getHeight() {
+	public float getHeight() {
 		return height;
 	}
 

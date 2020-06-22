@@ -31,29 +31,29 @@ public class WorkspaceController {
 		this.storageService = storageService;
 		this.documentService = documentService;
 	}
-	
+
 //	-------------------TODO: END MY MISERABLE EXISTENCE WHEN DONE PL0X ------------------------------------
 	@GetMapping("/ws")
 	public String testWs(ModelMap modelMap) throws IOException {
 		final Resource document = storageService.loadAsResource("test.pdf");
-		
+
 		documentService.setDocument(document);
-		
-		final List<String> images = documentService.getDocumentPagesImageData();	
+
+		final List<String> images = documentService.getDocumentPagesImageData();
 		// return images;
 
 		modelMap.addAttribute("pages", images);
 
 		return "workspace";
 	}
-	
+
 	@GetMapping("/workbench")
 	public String testTestWs(ModelMap modelMap) throws IOException {
 		final Resource document = storageService.loadAsResource("test.pdf");
-		
+
 		documentService.setDocument(document);
-		
-		final List<String> images = documentService.getDocumentPagesImageData();	
+
+		final List<String> images = documentService.getDocumentPagesImageData();
 		// return images;
 
 		modelMap.addAttribute("pages", images);
@@ -65,10 +65,10 @@ public class WorkspaceController {
 //	@ResponseBody
 	public String loadDocumentPreview(@PathVariable String filename, ModelMap modelMap) throws IOException {
 		final Resource document = storageService.loadAsResource(filename);
-		
+
 		documentService.setDocument(document);
-		
-		final List<String> images = documentService.getDocumentPagesImageData();	
+
+		final List<String> images = documentService.getDocumentPagesImageData();
 		// return images;
 
 		modelMap.addAttribute("pages", images);
@@ -80,15 +80,10 @@ public class WorkspaceController {
 		 * "attachment; filename=\"" + file.getFilename() + "\"").body(file);
 		 */
 	}
-	
+
 	@PostMapping("/processData")
-	//public void processWorkbenchData(/* @RequestBody WorkbenchData data */ @RequestBody Map<String, Object> data) throws IOException, DocumentException {
-	public void processWorkbenchData(@RequestBody List<Number> matrix) throws IOException, DocumentException {
-	//documentService.processWorkbenchData(data);
-	float[] transform = new float[matrix.size()];
-	for(int i = 0; i < matrix.size(); i++)
-		transform[i] = matrix.get(i).floatValue();		
-		
-		documentService.processDocument2(transform);
+	public void processWorkbenchData(@RequestBody WorkbenchData data) throws IOException, DocumentException {
+		documentService.produceDocument(data);
 	}
+
 }

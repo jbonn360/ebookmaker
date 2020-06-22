@@ -69,7 +69,8 @@ $(function() {
 	
 	// TEST - REMOVE ME
 	stage.on('click', function(e) {
-		console.log(currentPage.getTransform().m);
+		getRelativeMatrix();
+		//console.log(currentPage.getTransform().m);
 		//console.log(stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector));
 	});
 	
@@ -378,38 +379,36 @@ $(function() {
 	}
 	
 	function initSaveButton(){
-		var workbenchData = {
-			viewPort : {
-				north: 40,
-				south: 400,
-				west: 50,
-				east: 500,
-			},			
-			pages: WORKSPACE_DATA,
-		}
-		
 		$("#btnSave").click(function(event) {
 			event.preventDefault();
-
-			console.log(currentPage.getTransform());
-			const matrix = getRelativeMatrix();
-			console.log(matrix);
-			//console.log(matrix.m);
+			
+			var cropRect = stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector);
+			
+			var workbenchData = {
+				viewPort : {
+					x: cropRect.x(),
+					y: cropRect.y(),
+					width: cropRect.width(),
+					height: cropRect.height(),		
+				},			
+				pages: WORKSPACE_DATA,
+				matrix: getRelativeMatrix(),
+			}
 			
 			$.ajax({				
 				type : "POST",
 				url : "/processData",
 				contentType : "application/json",
-				data: JSON.stringify(matrix),
-				//data: JSON.stringify(workbenchData),
+				data: JSON.stringify(workbenchData),
 			});
-			//$.post("/processData", { wbData: WORKSPACE_DATA });
 		});
 	}
 	
 	// gets the transform matrix for the current page relative to the viewport
 	function getRelativeMatrix() {	
 		var currentMatrix = currentPage.getTransform().m;
+		//console.log(currentMatrix);
+		
 		var cropRect = stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector);
 		
 		var result = [];
@@ -419,6 +418,8 @@ $(function() {
 		result[3] = currentMatrix[3];
 		result[4] = currentMatrix[4] - cropRect.x();
 		result[5] = currentMatrix[5] - cropRect.y();
+		
+		console.log(result);
 		
 		return result;
 	}

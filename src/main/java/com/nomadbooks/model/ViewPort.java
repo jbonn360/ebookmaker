@@ -3,38 +3,38 @@ package com.nomadbooks.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class ViewPort {
-	@JsonProperty("north")
-	private double north;
+	@JsonProperty("x")
+	private float x;
 	
-	@JsonProperty("south")
-	private double south;
+	@JsonProperty("y")
+	private float y;
 	
-	@JsonProperty("east")
-	private double east;
+	@JsonProperty("width")
+	private float width;
 	
-	@JsonProperty("west")
-	private double west;	
+	@JsonProperty("height")
+	private float height;
 	
-	public ViewPort(double north, double south, double east, double west) {
-		this.north = north;
-		this.south = south;
-		this.east = east;
-		this.west = west;
+	public ViewPort(float x, float y, float height, float width) {
+		this.x = x;
+		this.y = y;
+		this.height = height;
+		this.width = width;		
 	}
 	
-	public double getNorth() {
-		return north;
-	}
-	public double getSouth() {
-		return south;
-	}
-	public double getEast() {
-		return east;
-	}
-	public double getWest() {
-		return west;
+	public float getX() {
+		return x;
+	}	
+	
+	public float getY() {
+		return y;
 	}
 	
+	public float getWidth() {
+		return width;
+	}
 	
-	
+	public float getHeight() {
+		return height;
+	}
 }
