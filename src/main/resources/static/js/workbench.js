@@ -388,7 +388,8 @@ $(function() {
 		$("#btnSave").click(function(event) {
 			event.preventDefault();
 			
-			var cropRect = stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector);
+			var customMatrix = getRelativeMatrix();
+			
 			
 			var workbenchData = {
 				viewPort : BASE_VIEW_PORT,			
