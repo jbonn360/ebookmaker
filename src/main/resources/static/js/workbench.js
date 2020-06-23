@@ -45,11 +45,14 @@ $(function() {
 	// these must come AFTER page init
 	initAnchorLayer();		// top most layer - anchors here
 	initPageLayer();		// page layer - page image here
-	initViewPortLayer();	// middle layer - view port overlay here	  
-	
-	initTransformer();
-	
+	initViewPortLayer();	// middle layer - view port overlay here	 	
+	initTransformer();	
 	setLayersZIndex();
+	
+	// used to store initial viewport location just in case a window resize occurrs
+	// and viewport values change. will be sent to the server when the save button is clicked
+	// must come after viewport layer initialisation, obviously
+	const BASE_VIEW_PORT = getViewPort(); 
 	
 	initScrollBar();
 	initZoomControls();
@@ -68,8 +71,11 @@ $(function() {
 	window.onresize = resizeStage;
 	
 	// TEST - REMOVE ME
-	stage.on('click', function(e) {
-		getRelativeMatrix();
+	stage.on('click', function(e) {		
+		//console.log(BASE_VIEW_PORT);		
+		//console.log(WORKSPACE_DATA[currentPageNumber]);
+		//console.log('---------------------------------------------');
+		//getRelativeMatrix();
 		//console.log(currentPage.getTransform().m);
 		//console.log(stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector));
 	});
@@ -385,12 +391,7 @@ $(function() {
 			var cropRect = stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector);
 			
 			var workbenchData = {
-				viewPort : {
-					x: cropRect.x(),
-					y: cropRect.y(),
-					width: cropRect.width(),
-					height: cropRect.height(),		
-				},			
+				viewPort : BASE_VIEW_PORT,			
 				pages: WORKSPACE_DATA,
 				matrix: getRelativeMatrix(),
 			}
@@ -696,4 +697,15 @@ $(function() {
 		
 		$('#currCrop').text(cropsIndicatorText);		
 	}
+	
+	function getViewPort(){
+		var dottedCropRect = stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector);
+
+		return {
+			x: dottedCropRect.x(),
+			y: dottedCropRect.y(),
+			width: dottedCropRect.width(),
+			height: dottedCropRect.height(),		
+		};	
+	}	
 });

@@ -130,19 +130,16 @@ public class DocumentProcessingService {
 		float screenHeight = 4.8f * 300;	
 		
 		// set the white 'background' page size equal to device screen size
-		PDPage page = new PDPage(new PDRectangle(screenWidth, screenHeight));	
-		
+		PDPage page = new PDPage(new PDRectangle(screenWidth, screenHeight));		
 		page.setResources(new PDResources());		
 
 		PDDocument target = new PDDocument();
 		target.addPage(page);
 
-		PDFormXObject contentPage = importAsXObject(target, pages.get(0));
-		
+		PDFormXObject contentPage = importAsXObject(target, pages.get(0));		
 		page.getResources().add(contentPage, "X");
 
-		PDPageContentStream content = new PDPageContentStream(target, page);
-		
+		PDPageContentStream content = new PDPageContentStream(target, page);		
 		content.saveGraphicsState();
 		
 		float scalingFactor = getWorkbenchToDeviceScalingFactor(
@@ -151,6 +148,9 @@ public class DocumentProcessingService {
 				screenWidth, 
 				data.getViewPort().getWidth()
 		);
+		
+		// convert Y position from being top left-based to bottom left-based
+		float translateY = screenHeight - (contentPage.getBBox().getHeight() * scalingFactor ) - workbenchMatrix[5];
 		
 		// x' = ax + cy + e
 		// y' = bx + dy + f		
@@ -163,8 +163,7 @@ public class DocumentProcessingService {
 				workbenchMatrix[3] * scalingFactor, // d - scale Y
 				
 				workbenchMatrix[4], // e - pos Y
-				//pageMatrix[5] // f - pos X
-				screenHeight - (contentPage.getBBox().getHeight() * scalingFactor ) - workbenchMatrix[5] // f -pos X
+				translateY // f -pos Y
 		);
 		
 		//matrix.rotate(Math.toRadians(-20));
@@ -177,8 +176,8 @@ public class DocumentProcessingService {
 		content.close();
 
 		//File out = new File("/home/nitsuj/Desktop/test.pdf");
-		target.save("C:\\Users\\bonnj094\\Desktop\\test - pdfbox.pdf");
-		//target.save("/home/nitsuj/Desktop/test - pdfbox.pdf");
+		//target.save("C:\\Users\\bonnj094\\Desktop\\test - pdfbox.pdf");
+		target.save("/home/nitsuj/Desktop/test - pdfbox.pdf");
 		target.close();
 		source.close();
 	}
