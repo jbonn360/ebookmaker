@@ -5,21 +5,21 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public class CroppedPage {
 	
 	@JsonProperty("x")
-	private double x;
+	private float x;
 	
 	@JsonProperty("y")
-	private double y;
+	private float y;
 	
 	@JsonProperty("rotation")
-	private double rotation;
+	private float rotation;
 	
 	@JsonProperty("scaleX")
-	private double scaleX;
+	private float scaleX;
 	
 	@JsonProperty("scaleY")
-	private double scaleY;
+	private float scaleY;
 	
-	public CroppedPage(double x, double y, double rotation, double scaleX, double scaleY) {
+	public CroppedPage(float x, float y, float rotation, float scaleX, float scaleY) {
 		this.x = x;
 		this.y = y;
 		this.rotation = rotation;
@@ -27,19 +27,19 @@ public class CroppedPage {
 		this.scaleY = scaleY;
 	}
 	
-	public double getX() {
+	public float getX() {
 		return x;
 	}
-	public double getY() {
+	public float getY() {
 		return y;
 	}
-	public double getRotation() {
+	public float getRotation() {
 		return rotation;
 	}
-	public double getScaleX() {
+	public float getScaleX() {
 		return scaleX;
 	}
-	public double getScaleY() {
+	public float getScaleY() {
 		return scaleY;
 	}
 }
