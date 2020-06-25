@@ -83,7 +83,7 @@ public class WorkspaceController {
 
 	@PostMapping("/processData")
 	public void processWorkbenchData(@RequestBody WorkbenchData data) throws IOException, DocumentException {
-		documentService.produceDocument(data);
+		documentService.processDocument(data);
 	}
 
 }

@@ -71,13 +71,15 @@ $(function() {
 	window.onresize = resizeStage;
 	
 	// TEST - REMOVE ME
-	stage.on('click', function(e) {		
+	stage.on('click', function(e) {				
 		//console.log(BASE_VIEW_PORT);		
 		//console.log(WORKSPACE_DATA[currentPageNumber]);
 		//console.log('---------------------------------------------');
 		//getRelativeMatrix();
 		//console.log(currentPage.getTransform().m);
 		//console.log(stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector));
+		//REMOVE ME PL0X		
+		console.log(currentPage.y());
 	});
 	
 	// --------------------------------------------------- KONVA INIT --------------------------------------------------------------
@@ -170,13 +172,22 @@ $(function() {
 			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
 			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].rotation = pageObject.rotation();
+			
+/*			console.log('x: ' + pageObject.x());
+			console.log('y: ' + pageObject.y());
+			console.log('rotation: ' + pageObject.rotation());
+			console.log('---------------------------');*/
 		});
 		
 		pageObject.on('scaleXChange', function(){
+			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
+			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].scaleX = pageObject.scaleX();
 		});
 		
 		pageObject.on('scaleYChange', function(){
+			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
+			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].scaleY = pageObject.scaleY();
 		});
 		
@@ -409,7 +420,6 @@ $(function() {
 	// gets the transform matrix for the current page relative to the viewport
 	function getRelativeMatrix() {	
 		var currentMatrix = currentPage.getTransform().m;
-		//console.log(currentMatrix);
 		
 		var cropRect = stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector);
 		
@@ -420,8 +430,6 @@ $(function() {
 		result[3] = currentMatrix[3];
 		result[4] = currentMatrix[4] - cropRect.x();
 		result[5] = currentMatrix[5] - cropRect.y();
-		
-		console.log(result);
 		
 		return result;
 	}
@@ -636,6 +644,17 @@ $(function() {
 		visiblePagePreview.scale(currentPage.scale());
 		
 		pageLayer.draw();
+		
+//		var testRect = new Konva.Rect({
+//			fill: 'yellow',
+//			x: currentPage.x(),
+//			y: currentPage.y(),
+//			width: 5,
+//			height: 5,
+//		});
+//		
+//		stage.findOne(anchorLayerSelector).add(testRect);
+//		stage.findOne(anchorLayerSelector).draw();
 	}
 	
 	// add current page image to layer
