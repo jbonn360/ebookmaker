@@ -114,8 +114,10 @@ public class DocumentProcessingService {
 
 				scaleY, // d - scale Y
 
-				translateX, // 1067, // e - pos X
-				translateY // f -pos Y
+				1,
+				1
+				//translateX, // 1067, // e - pos X
+				//translateY // f -pos Y
 		);
 		
 		//matrix.rotate(Math.toRadians(20));
@@ -134,19 +136,14 @@ public class DocumentProcessingService {
         float newHeight = (float)Math.floor(h * cos + w * sin);
 
         matrix.translate((newWidth - w) / 2, (newHeight - h) / 2);
+
+        float halfPageWidth = (pdfPageWidth * scaleX) / 2;        
+        float x = translateX + halfPageWidth;
         
-        //float x = currentCrop.getX() - data.getViewPort().getX()  + (data.getPages().get(0).getWidth() * currentCrop.getScaleX());
-        //float y = currentCrop.getY() - data.getViewPort().getY() + (data.getPages().get(0).getHeight() * currentCrop.getScaleY());
-        
-        float halfPageWidth = (data.getPages().get(0).getWidth() * currentCrop.getScaleX()) / 2;        
-        float x = getTranslateX(data.getViewPort().getX(), currentCrop.getX() + halfPageWidth, workbenchScalingFactor);
-        
-        float halfPageHeight = (data.getPages().get(0).getHeight() * currentCrop.getScaleY()) / 2;   
-		float y = getTranslateY(data.getViewPort().getY(), currentCrop.getY() + halfPageHeight, screenHeight, pdfPageHeight, scaleY, workbenchScalingFactor);
+        float halfPageHeight = (pdfPageHeight * scaleY) / 2;   
+		float y = translateY + halfPageHeight;
         
         matrix.concatenate(Matrix.getRotateInstance(rads, x, y));
-		
-		
 
 		content.transform(matrix);
 		content.drawForm(contentPage);
