@@ -58,8 +58,6 @@ public class DocumentProcessingService {
 	public void processDocument(WorkbenchData data) throws IOException {
 		PDDocument source = PDDocument.load(document.getInputStream());
 
-		float[] workbenchMatrix = extractMatrixValues(data.getMatrix());
-
 		List<PDPage> pages = new ArrayList<PDPage>();
 		source.getDocumentCatalog().getPages().forEach(pages::add);
 
@@ -68,21 +66,21 @@ public class DocumentProcessingService {
 		float screenHeight = 4.8f * 300;
 
 		// set the white 'background' page size equal to device screen size
-		PDPage page = new PDPage(new PDRectangle(screenWidth, screenHeight));
-		page.setResources(new PDResources());
+		PDPage backgroundPage = new PDPage(new PDRectangle(screenWidth, screenHeight));
+		backgroundPage.setResources(new PDResources());
 
 		PDDocument target = new PDDocument();
-		target.addPage(page);
+		target.addPage(backgroundPage);
 
 		PDFormXObject contentPage = importAsXObject(target, pages.get(0));
-		page.getResources().add(contentPage, "X");
+		backgroundPage.getResources().add(contentPage, "X");
 
-		PDPageContentStream content = new PDPageContentStream(target, page);
+		PDPageContentStream content = new PDPageContentStream(target, backgroundPage, PDPageContentStream.AppendMode.PREPEND, false, false);
 		content.saveGraphicsState();
 
 		// the width of the current page housing the page contents
-		float pdfPageWidth = contentPage.getBBox().getWidth();
-		float pdfPageHeight = contentPage.getBBox().getHeight();
+		float contentPageWidth = contentPage.getBBox().getWidth();
+		float contentPageHeight = contentPage.getBBox().getHeight();
 
 		// the current cropped version of the book page
 		CroppedPage currentCrop = data.getPages().get(0).getCrops().get(0);
@@ -92,63 +90,36 @@ public class DocumentProcessingService {
 			
 		//scale
 		float scaleX = getScale(data.getPages().get(0).getWidth(),  currentCrop.getScaleX(), workbenchScalingFactor,
-				pdfPageWidth);
+				contentPageWidth);
 		float scaleY = getScale(data.getPages().get(0).getHeight(), currentCrop.getScaleY(), workbenchScalingFactor ,
-				pdfPageHeight);
+				contentPageHeight);
 		
 		// position
 		float translateX = getTranslateX(data.getViewPort().getX(), currentCrop.getX(), workbenchScalingFactor);
-		float translateY = getTranslateY(data.getViewPort().getY(), currentCrop.getY(), screenHeight, pdfPageHeight, 
-				scaleY, workbenchScalingFactor);
+		float translateY = getTranslateY(data.getViewPort().getY(), currentCrop.getY(), screenHeight, contentPageHeight, 
+				scaleY, workbenchScalingFactor);				
 		
-		//rotation
+		// rotation 
+		// rotate page from the top left corner (like Konva does)
+		float rotateCenterX = translateX;
+		float rotateCenterY = getTranslateY(data.getViewPort().getY(), currentCrop.getY(), screenHeight, 0, 
+				scaleY, workbenchScalingFactor); // get top left of page as page height is set to 0		
 		
-		// x' = ax + cy + e
-		// y' = bx + dy + f
-		// 1 = 0 + 0 + 1
-		Matrix matrix = new Matrix(scaleX,
-				//workbenchMatrix[1], // b - shear Y
-				//workbenchMatrix[2], // c - shear X
-				0,
-				0,
-
-				scaleY, // d - scale Y
-
-				1,
-				1
-				//translateX, // 1067, // e - pos X
-				//translateY // f -pos Y
-		);
+		//position page
+		content.transform(Matrix.getTranslateInstance(translateX, translateY));
+		content.drawForm(contentPage);
 		
-		//matrix.rotate(Math.toRadians(20));
+		//rotate page
+		content.transform(Matrix.getTranslateInstance(rotateCenterX, rotateCenterY));
+		content.transform(Matrix.getRotateInstance(Math.toRadians(- currentCrop.getRotation()), 0, 0));
+		content.transform(Matrix.getTranslateInstance(-rotateCenterX, -rotateCenterY));
+		content.drawForm(contentPage);
 		
-//		Matrix rotated = Matrix.getRotateInstance(Math.toRadians(20), 100, 130);
-//		matrix.concatenate(rotated);
-		
-		
-        double rads = Math.toRadians(20);
-        
-        double sin = Math.abs(Math.sin(rads)), cos = Math.abs(Math.cos(rads));
-        
-        float w = pdfPageWidth;
-        float h = pdfPageHeight;
-        float newWidth = (float)Math.floor(w * cos + h * sin);
-        float newHeight = (float)Math.floor(h * cos + w * sin);
-
-        matrix.translate((newWidth - w) / 2, (newHeight - h) / 2);
-
-        float halfPageWidth = (pdfPageWidth * scaleX) / 2;        
-        float x = translateX + halfPageWidth;
-        
-        float halfPageHeight = (pdfPageHeight * scaleY) / 2;   
-		float y = translateY + halfPageHeight;
-        
-        matrix.concatenate(Matrix.getRotateInstance(rads, x, y));
-
-		content.transform(matrix);
+		//scale page
+		content.transform(Matrix.getScaleInstance(scaleX, scaleY));
 		content.drawForm(contentPage);
 
-		content.restoreGraphicsState();
+		//content.restoreGraphicsState();
 
 		content.close();
 

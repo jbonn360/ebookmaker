@@ -79,7 +79,7 @@ $(function() {
 		//console.log(currentPage.getTransform().m);
 		//console.log(stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector));
 		//REMOVE ME PL0X		
-		console.log(currentPage.y());
+		console.log(currentPage);
 	});
 	
 	// --------------------------------------------------- KONVA INIT --------------------------------------------------------------
