@@ -105,17 +105,18 @@ public class DocumentProcessingService {
 		float rotateCenterY = getTranslateY(data.getViewPort().getY(), currentCrop.getY(), screenHeight, 0, 
 				scaleY, workbenchScalingFactor); // get top left of page as page height is set to 0		
 		
-		//position page
+		//set matrix position and go back to source
 		content.transform(Matrix.getTranslateInstance(translateX, translateY));
-		content.drawForm(contentPage);
+		content.transform(Matrix.getTranslateInstance(-translateX, -translateY));	
 		
-		//rotate page
+		// go to top left position of page, rotate the whole page around that point,
+		// and go back to where we came from
 		content.transform(Matrix.getTranslateInstance(rotateCenterX, rotateCenterY));
 		content.transform(Matrix.getRotateInstance(Math.toRadians(- currentCrop.getRotation()), 0, 0));
 		content.transform(Matrix.getTranslateInstance(-rotateCenterX, -rotateCenterY));
-		content.drawForm(contentPage);
 		
 		//scale page
+		content.transform(Matrix.getTranslateInstance(translateX, translateY));		
 		content.transform(Matrix.getScaleInstance(scaleX, scaleY));
 		content.drawForm(contentPage);
 
