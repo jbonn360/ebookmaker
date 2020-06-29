@@ -75,59 +75,68 @@ public class DocumentProcessingService {
 		PDFormXObject contentPage = importAsXObject(target, pages.get(0));
 		backgroundPage.getResources().add(contentPage, "X");
 
-		PDPageContentStream content = new PDPageContentStream(target, backgroundPage, PDPageContentStream.AppendMode.PREPEND, false, false);
-		content.saveGraphicsState();
+		PDPageContentStream contentStream = new PDPageContentStream(target, backgroundPage,
+				PDPageContentStream.AppendMode.PREPEND, false, false);
+		contentStream.saveGraphicsState();
 
 		// the width of the current page housing the page contents
 		float contentPageWidth = contentPage.getBBox().getWidth();
 		float contentPageHeight = contentPage.getBBox().getHeight();
 
+		performTransformations(data, screenWidth, screenHeight, contentStream, contentPageWidth, contentPageHeight);
+
+		contentStream.drawForm(contentPage);
+
+		// content.restoreGraphicsState();
+
+		contentStream.close();
+
+		// target.save("C:\\Users\\bonnj094\\Desktop\\test - pdfbox.pdf");
+		target.save("/home/nitsuj/Desktop/test - pdfbox.pdf");
+		target.close();
+		source.close();
+	}
+
+	private void performTransformations(WorkbenchData data, float screenWidth, float screenHeight,
+			PDPageContentStream contentStream, float contentPageWidth, float contentPageHeight) throws IOException {
 		// the current cropped version of the book page
 		CroppedPage currentCrop = data.getPages().get(0).getCrops().get(0);
 
 		// the scaling factor to go from workbench viewport size to device screen size
 		float workbenchScalingFactor = getWorkbenchToDeviceScalingFactor(screenWidth, data.getViewPort().getWidth());
-			
-		//scale
-		float scaleX = getScale(data.getPages().get(0).getWidth(),  currentCrop.getScaleX(), workbenchScalingFactor,
+
+		// scale
+		float scaleX = getScale(data.getPages().get(0).getWidth(), currentCrop.getScaleX(), workbenchScalingFactor,
 				contentPageWidth);
-		float scaleY = getScale(data.getPages().get(0).getHeight(), currentCrop.getScaleY(), workbenchScalingFactor ,
+		float scaleY = getScale(data.getPages().get(0).getHeight(), currentCrop.getScaleY(), workbenchScalingFactor,
 				contentPageHeight);
-		
+
 		// position
 		float translateX = getTranslateX(data.getViewPort().getX(), currentCrop.getX(), workbenchScalingFactor);
-		float translateY = getTranslateY(data.getViewPort().getY(), currentCrop.getY(), screenHeight, contentPageHeight, 
-				scaleY, workbenchScalingFactor);				
-		
-		// rotation 
+		float translateY = getTranslateY(data.getViewPort().getY(), currentCrop.getY(), screenHeight, contentPageHeight,
+				scaleY, workbenchScalingFactor);
+
+		// rotation
 		// rotate page from the top left corner (like Konva does)
 		float rotateCenterX = translateX;
-		float rotateCenterY = getTranslateY(data.getViewPort().getY(), currentCrop.getY(), screenHeight, 0, 
-				scaleY, workbenchScalingFactor); // get top left of page as page height is set to 0		
-		
-		//set matrix position and go back to source
-		content.transform(Matrix.getTranslateInstance(translateX, translateY));
-		content.transform(Matrix.getTranslateInstance(-translateX, -translateY));	
-		
+		float rotateCenterY = getTranslateY(data.getViewPort().getY(), currentCrop.getY(), screenHeight, 0, scaleY,
+				workbenchScalingFactor); // get top left of page as page height is set to 0
+
+		// --------------------------------------------------------------------------------
+
+		// set matrix position and go back to source
+		contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
+		contentStream.transform(Matrix.getTranslateInstance(-translateX, -translateY));
+
 		// go to top left position of page, rotate the whole page around that point,
 		// and go back to where we came from
-		content.transform(Matrix.getTranslateInstance(rotateCenterX, rotateCenterY));
-		content.transform(Matrix.getRotateInstance(Math.toRadians(- currentCrop.getRotation()), 0, 0));
-		content.transform(Matrix.getTranslateInstance(-rotateCenterX, -rotateCenterY));
-		
-		//scale page
-		content.transform(Matrix.getTranslateInstance(translateX, translateY));		
-		content.transform(Matrix.getScaleInstance(scaleX, scaleY));
-		content.drawForm(contentPage);
+		contentStream.transform(Matrix.getTranslateInstance(rotateCenterX, rotateCenterY));
+		contentStream.transform(Matrix.getRotateInstance(Math.toRadians(-currentCrop.getRotation()), 0, 0));
+		contentStream.transform(Matrix.getTranslateInstance(-rotateCenterX, -rotateCenterY));
 
-		//content.restoreGraphicsState();
-
-		content.close();
-
-		//target.save("C:\\Users\\bonnj094\\Desktop\\test - pdfbox.pdf");
-		target.save("/home/nitsuj/Desktop/test - pdfbox.pdf");
-		target.close();
-		source.close();
+		// scale page
+		contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
+		contentStream.transform(Matrix.getScaleInstance(scaleX, scaleY));
 	}
 
 	private float getScale(float previewPageSize, float previewPageScale, float workbenchScalingFactor,
@@ -138,16 +147,16 @@ public class DocumentProcessingService {
 
 		return scaleX;
 	}
-	
+
 	// get the y position relative to the viewport
 	// also convert Y position from being top-left-based to bottom-left-based
-	private float getTranslateY(float viewportY, float pageY, float screenHeight, float pdfPageHeight, 
-			float scaleY, float workbenchScaleFactor) {
-		float viewportRelativePosY = pageY - viewportY;		
+	private float getTranslateY(float viewportY, float pageY, float screenHeight, float pdfPageHeight, float scaleY,
+			float workbenchScaleFactor) {
+		float viewportRelativePosY = pageY - viewportY;
 		float viewportRelativePosYScaled = viewportRelativePosY * workbenchScaleFactor;
-		
+
 		float pdfPageHeightScaled = pdfPageHeight * scaleY;
-		
+
 		float bottomLeftBasedPosY = screenHeight - (viewportRelativePosYScaled + pdfPageHeightScaled);
 
 		return bottomLeftBasedPosY;
@@ -159,27 +168,11 @@ public class DocumentProcessingService {
 		return viewportRelativePosX * workbenchScaleFactor;
 	}
 
-	private float[] extractMatrixValues(List<Number> toExtract) {
-		float[] result = new float[toExtract.size()];
-
-		for (int i = 0; i < toExtract.size(); i++)
-			result[i] = toExtract.get(i).floatValue();
-
-		return result;
-	}
-
 	private float getWorkbenchToDeviceScalingFactor(float screenSize, float viewPortPreviewSize) {
 		// get the scale ratio of the preview viewport size to device screen size
 		float viewportToScreenScaleFactor = screenSize / viewPortPreviewSize;
 
 		return viewportToScreenScaleFactor;
-	}
-
-	private float getPreviewPageToPdfPageScalingFactor(float pagePreviewSize, float pdfSize) {
-		// get the scale ratio of the actual document size to the page preview size
-		float previewPageToPdfPageScalingFactor = pdfSize / pagePreviewSize;
-
-		return previewPageToPdfPageScalingFactor;
 	}
 
 	private PDFormXObject importAsXObject(PDDocument target, PDPage page) throws IOException {
