@@ -49,8 +49,9 @@ public class WorkspaceController {
 
 	@GetMapping("/workbench")
 	public String testTestWs(ModelMap modelMap) throws IOException {
-		final Resource document = storageService.loadAsResource("test.pdf");
-
+		//final Resource document = storageService.loadAsResource("test.pdf");
+		final Resource document = storageService.loadAsResource("An Enquiry.pdf");
+		
 		documentService.setDocument(document);
 
 		final List<String> images = documentService.getDocumentPagesImageData();

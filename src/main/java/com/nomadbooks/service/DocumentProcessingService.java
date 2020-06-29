@@ -67,49 +67,54 @@ public class DocumentProcessingService {
 
 		// set the white 'background' page size equal to device screen size
 		PDPage backgroundPage = new PDPage(new PDRectangle(screenWidth, screenHeight));
-		backgroundPage.setResources(new PDResources());
-
 		PDDocument target = new PDDocument();
-		target.addPage(backgroundPage);
+		PDPageContentStream contentStream = null;
 
-		PDFormXObject contentPage = importAsXObject(target, pages.get(0));
-		backgroundPage.getResources().add(contentPage, "X");
+		for (int i = 0; i < data.getPages().size(); i++) {
+			for (int j = 0; j < data.getPages().get(i).getCrops().size(); j++) {
+				backgroundPage = new PDPage(new PDRectangle(screenWidth, screenHeight));
+				backgroundPage.setResources(new PDResources());
 
-		PDPageContentStream contentStream = new PDPageContentStream(target, backgroundPage,
-				PDPageContentStream.AppendMode.PREPEND, false, false);
-		contentStream.saveGraphicsState();
+				target.addPage(backgroundPage);
 
-		// the width of the current page housing the page contents
-		float contentPageWidth = contentPage.getBBox().getWidth();
-		float contentPageHeight = contentPage.getBBox().getHeight();
+				PDFormXObject contentPage = importAsXObject(target, pages.get(i));
+				backgroundPage.getResources().add(contentPage, "X");
 
-		performTransformations(data, screenWidth, screenHeight, contentStream, contentPageWidth, contentPageHeight);
+				contentStream = new PDPageContentStream(target, backgroundPage, PDPageContentStream.AppendMode.PREPEND,
+						false, false);
 
-		contentStream.drawForm(contentPage);
+				// the width of the current page housing the page contents
+				float contentPageWidth = contentPage.getBBox().getWidth();
+				float contentPageHeight = contentPage.getBBox().getHeight();
 
-		// content.restoreGraphicsState();
+				performTransformations(data, i, j, screenWidth, screenHeight, contentStream, contentPageWidth,
+						contentPageHeight);
 
-		contentStream.close();
+				contentStream.drawForm(contentPage);
+				contentStream.close();
+			}
+		}
 
 		// target.save("C:\\Users\\bonnj094\\Desktop\\test - pdfbox.pdf");
-		target.save("/home/nitsuj/Desktop/test - pdfbox.pdf");
+		target.save("/home/nitsuj/Desktop/An Enquiry - Fixed.pdf");
 		target.close();
 		source.close();
 	}
 
-	private void performTransformations(WorkbenchData data, float screenWidth, float screenHeight,
-			PDPageContentStream contentStream, float contentPageWidth, float contentPageHeight) throws IOException {
+	private void performTransformations(WorkbenchData data, int pageNumber, int cropNumber, float screenWidth,
+			float screenHeight, PDPageContentStream contentStream, float contentPageWidth, float contentPageHeight)
+			throws IOException {
 		// the current cropped version of the book page
-		CroppedPage currentCrop = data.getPages().get(0).getCrops().get(0);
+		CroppedPage currentCrop = data.getPages().get(pageNumber).getCrops().get(cropNumber);
 
 		// the scaling factor to go from workbench viewport size to device screen size
 		float workbenchScalingFactor = getWorkbenchToDeviceScalingFactor(screenWidth, data.getViewPort().getWidth());
 
 		// scale
-		float scaleX = getScale(data.getPages().get(0).getWidth(), currentCrop.getScaleX(), workbenchScalingFactor,
-				contentPageWidth);
-		float scaleY = getScale(data.getPages().get(0).getHeight(), currentCrop.getScaleY(), workbenchScalingFactor,
-				contentPageHeight);
+		float scaleX = getScale(data.getPages().get(pageNumber).getWidth(), currentCrop.getScaleX(),
+				workbenchScalingFactor, contentPageWidth);
+		float scaleY = getScale(data.getPages().get(pageNumber).getHeight(), currentCrop.getScaleY(),
+				workbenchScalingFactor, contentPageHeight);
 
 		// position
 		float translateX = getTranslateX(data.getViewPort().getX(), currentCrop.getX(), workbenchScalingFactor);
