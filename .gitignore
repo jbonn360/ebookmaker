@@ -54,5 +54,4 @@ nb-configuration.xml
 release.properties
 pom.xml.releaseBackup
 pom.xml.tag
-*.pdf
-/hs_err_pid12286.log
+*.log
