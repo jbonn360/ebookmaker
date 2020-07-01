@@ -23,6 +23,8 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.util.Matrix;
+import org.ghost4j.Ghostscript;
+import org.ghost4j.GhostscriptException;
 import org.ghost4j.document.DocumentException;
 import org.ghost4j.document.PDFDocument;
 import org.ghost4j.renderer.RendererException;
@@ -34,6 +36,10 @@ import org.springframework.stereotype.Service;
 import com.nomadbooks.model.CroppedPage;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.utils.Utils;
+
+import magick.ImageInfo;
+import magick.MagickException;
+import magick.MagickImage;
 
 @Service
 public class DocumentProcessingService {
@@ -62,6 +68,23 @@ public class DocumentProcessingService {
 
 		return result;
 	}
+	
+	public List<String> getDocumentPagesImageData2() throws IOException {
+		/** Typical scaling implementation using JMagick **/
+		ImageInfo origInfo;
+		try {
+			origInfo = new ImageInfo(this.document.getFile().getAbsolutePath());
+			MagickImage image = new MagickImage(origInfo); //load image
+			image.writeImage(origInfo); //save
+			
+		} catch (MagickException | IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} //load image info
+		
+
+		return new ArrayList<String>();
+	}
 
 	public List<String> getDocumentPagesImageDataGhost()
 			throws FileNotFoundException, IOException, RendererException, DocumentException {
@@ -70,10 +93,10 @@ public class DocumentProcessingService {
 		document.load(pdfFile);
 
 		SimpleRenderer renderer = new SimpleRenderer();
-		renderer.setResolution(300);
+		renderer.setResolution(150);
 
 		List<Image> images = renderer.render(document);
-		
+
 		return new ArrayList<String>();
 
 //		for (int i = 0; i < images.size(); i++) {
@@ -81,6 +104,29 @@ public class DocumentProcessingService {
 //			ImageIO.write((RenderedImage) img, "jpg", new File(i + ".jpg"));
 //		}
 
+	}
+
+	public List<String> getDocumentPagesImageDataGhost2(){
+		Ghostscript gs = Ghostscript.getInstance();
+
+		String[] gsArgs = new String[8];
+		gsArgs[0] = "-q";
+		gsArgs[1] = "-dNOPAUSE";
+		gsArgs[2] = "-dBATCH";
+		gsArgs[3] = "-sDEVICE=pnggray";
+		gsArgs[4] = "-g2550x3300";
+		gsArgs[5] = "-dPDFFitPage";
+		gsArgs[6] = "-sOutputFile=/home/nitsuj/Desktop/output.png";
+		gsArgs[7] = "/home/nitsuj/Code Repository/Java/nomad books/nomad-books/upload-dir/An Enquiry.pdf";
+
+		try {
+			gs.initialize(gsArgs);
+			gs.exit();
+		} catch (GhostscriptException e) {
+			System.out.println("ERROR: " + e.getMessage());
+		}
+		
+		return new ArrayList<String>();
 	}
 
 	public void processDocument(WorkbenchData data) throws IOException {

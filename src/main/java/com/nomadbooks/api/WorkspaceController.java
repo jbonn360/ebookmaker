@@ -59,12 +59,12 @@ public class WorkspaceController {
 		// return images;
 		
 		List<String> images = null;
-		try {
-			images = documentService.getDocumentPagesImageDataGhost();
-		} catch (RendererException | org.ghost4j.document.DocumentException e) {
+		//try {
+			images = documentService.getDocumentPagesImageData2();
+		//} catch (RendererException | org.ghost4j.document.DocumentException e) {
 			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+		//	e.printStackTrace();
+		//}
 
 		modelMap.addAttribute("pages", images);
 
