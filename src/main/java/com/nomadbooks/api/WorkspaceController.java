@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+import org.ghost4j.renderer.RendererException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Controller;
@@ -54,8 +55,16 @@ public class WorkspaceController {
 		
 		documentService.setDocument(document);
 
-		final List<String> images = documentService.getDocumentPagesImageData();
+		//final List<String> images = documentService.getDocumentPagesImageData();
 		// return images;
+		
+		List<String> images = null;
+		try {
+			images = documentService.getDocumentPagesImageDataGhost();
+		} catch (RendererException | org.ghost4j.document.DocumentException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 
 		modelMap.addAttribute("pages", images);
 
@@ -70,6 +79,7 @@ public class WorkspaceController {
 		documentService.setDocument(document);
 
 		final List<String> images = documentService.getDocumentPagesImageData();
+
 		// return images;
 
 		modelMap.addAttribute("pages", images);

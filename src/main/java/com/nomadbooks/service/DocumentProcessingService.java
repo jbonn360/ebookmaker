@@ -1,7 +1,11 @@
 package com.nomadbooks.service;
 
+import java.awt.Image;
 import java.awt.image.BufferedImage;
+import java.awt.image.RenderedImage;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -19,6 +23,10 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.util.Matrix;
+import org.ghost4j.document.DocumentException;
+import org.ghost4j.document.PDFDocument;
+import org.ghost4j.renderer.RendererException;
+import org.ghost4j.renderer.SimpleRenderer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -53,6 +61,26 @@ public class DocumentProcessingService {
 		}
 
 		return result;
+	}
+
+	public List<String> getDocumentPagesImageDataGhost()
+			throws FileNotFoundException, IOException, RendererException, DocumentException {
+		File pdfFile = this.document.getFile();
+		PDFDocument document = new PDFDocument();
+		document.load(pdfFile);
+
+		SimpleRenderer renderer = new SimpleRenderer();
+		renderer.setResolution(300);
+
+		List<Image> images = renderer.render(document);
+		
+		return new ArrayList<String>();
+
+//		for (int i = 0; i < images.size(); i++) {
+//			Image img = images.get(i);
+//			ImageIO.write((RenderedImage) img, "jpg", new File(i + ".jpg"));
+//		}
+
 	}
 
 	public void processDocument(WorkbenchData data) throws IOException {
@@ -96,7 +124,8 @@ public class DocumentProcessingService {
 		}
 
 		// target.save("C:\\Users\\bonnj094\\Desktop\\test - pdfbox.pdf");
-		target.save("/home/nitsuj/Desktop/An Enquiry - Fixed.pdf");
+		target.save("C:\\Users\\bonnj094\\Desktop\\An Enquiry - Fixed.pdf");
+		// target.save("/home/nitsuj/Desktop/An Enquiry - Fixed.pdf");
 		target.close();
 		source.close();
 	}
