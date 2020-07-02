@@ -50,8 +50,8 @@ public class WorkspaceController {
 
 	@GetMapping("/workbench")
 	public String testTestWs(ModelMap modelMap) throws IOException {
-		//final Resource document = storageService.loadAsResource("test.pdf");
-		final Resource document = storageService.loadAsResource("An Enquiry.pdf");
+		final Resource document = storageService.loadAsResource("test.pdf");
+		//final Resource document = storageService.loadAsResource("An Enquiry.pdf");
 		
 		documentService.setDocument(document);
 
@@ -60,7 +60,7 @@ public class WorkspaceController {
 		
 		List<String> images = null;
 		//try {
-			images = documentService.getDocumentPagesImageData2();
+			images = documentService.getDocumentPagesImageData();
 		//} catch (RendererException | org.ghost4j.document.DocumentException e) {
 			// TODO Auto-generated catch block
 		//	e.printStackTrace();

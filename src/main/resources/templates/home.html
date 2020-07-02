@@ -1,15 +1,27 @@
 <html xmlns:th="https://www.thymeleaf.org">
 <head>
-<link href="/css/style.css" rel="stylesheet" />
+<link href="/css/style2.css" rel="stylesheet" />
+<script
+	src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js"></script>
 </head>
 <body>
-	<h2>Nomad Books</h2>
-	<div th:if="${message}">
-		<h2 th:text="${message}" />
-	</div>
-
-	<div>
-		<form method="POST" enctype="multipart/form-data" action="/">
+	<div id='mainContainer' class='middle'>
+		<header>
+			<div class="logo">NomadBooks.io</div>
+		</header>
+		<main>
+			<div id="dropBoxWrapper">
+				<form action="/upload-target" class="dropzone dz-clickable">
+					<div class="dz-default dz-message">
+						<button class="dz-button" type="button">Drop files here to
+							upload</button>
+					</div>
+				</form>
+				<input type="file" multiple="multiple" class="dz-hidden-input"
+					style="visibility: hidden; position: absolute; top: 0px; left: 0px; height: 0px; width: 0px;">
+			</div>
+		</main>
+		<!-- 		<form method="POST" enctype="multipart/form-data" action="/">
 			<table>
 				<tr>
 					<td>File to upload:</td>
@@ -25,7 +37,7 @@
 				<option>iPad</option>
 				<option>Custom</option>
 			</select>
-		</form>
+		</form> -->
 	</div>
 	<!-- 
 	<div>

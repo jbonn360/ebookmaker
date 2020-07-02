@@ -80,7 +80,15 @@ header input{ /* SAVE button */
 }
 
 /* Home Page */
+#dropBoxWrapper{
+	width: 100%;
+	height: 100%;
+}
 
+#dropBoxWrapper form{
+	width: 100%;
+	height: 100%;
+}
 
 /* Workspace */
 #workspaceMain {
