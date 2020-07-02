@@ -1,8 +1,14 @@
 <html xmlns:th="https://www.thymeleaf.org">
 <head>
 <link href="/css/style2.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
 <script
 	src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js"></script>
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
+	<script type="text/javascript" src="/js/dropFile.js"></script>
+	
+	<title>Nomad Books</title>
 </head>
 <body>
 	<div id='mainContainer' class='middle'>
@@ -11,7 +17,7 @@
 		</header>
 		<main>
 			<div id="dropBoxWrapper">
-				<form action="/upload-target" class="dropzone dz-clickable">
+				<form id="dropzoneForm" action="/upload-target" enctype="multipart/form-data" method="POST">
 					<div class="dz-default dz-message">
 						<button class="dz-button" type="button">Drop files here to
 							upload</button>
