@@ -60,7 +60,7 @@ public class WorkspaceController {
 		
 		List<String> images = null;
 		//try {
-			images = documentService.getDocumentPagesImageData();
+		images = documentService.getDocumentPagesImageData();
 		//} catch (RendererException | org.ghost4j.document.DocumentException e) {
 			// TODO Auto-generated catch block
 		//	e.printStackTrace();

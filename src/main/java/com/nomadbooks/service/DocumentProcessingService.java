@@ -29,6 +29,10 @@ import org.ghost4j.document.DocumentException;
 import org.ghost4j.document.PDFDocument;
 import org.ghost4j.renderer.RendererException;
 import org.ghost4j.renderer.SimpleRenderer;
+import org.im4java.core.CompositeCmd;
+import org.im4java.core.ConvertCmd;
+import org.im4java.core.IMOperation;
+import org.im4java.core.Info;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -81,6 +85,22 @@ public class DocumentProcessingService {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		} //load image info
+		
+
+		return new ArrayList<String>();
+	}
+	
+	//https://stackoverflow.com/questions/550129/export-pdf-pages-to-a-series-of-images-in-java
+	public List<String> getDocumentPagesImageData3() throws IOException {
+		//Info imageInfo = new Info(brandingURL, true);
+		
+		 IMOperation op = new IMOperation();
+		 //op.addImage(brandingURL);
+		 //op.size(imageInfo.getImageWidth(), imageInfo.getImageHeight());
+		 op.addImage("xc:white", "c://write//test.jpeg");
+		 op.addImage("c://write//test.jpeg");
+		 CompositeCmd composite = new CompositeCmd();
+		 //composite.run(op);
 		
 
 		return new ArrayList<String>();
@@ -169,8 +189,8 @@ public class DocumentProcessingService {
 			}
 		}
 
-		target.save("C:\\Users\\bonnj094\\Desktop\\test - fixed.pdf");
-		//target.save("C:\\Users\\bonnj094\\Desktop\\An Enquiry - Fixed.pdf");
+		// target.save("C:\\Users\\bonnj094\\Desktop\\test - pdfbox.pdf");
+		target.save("C:\\Users\\bonnj094\\Desktop\\An Enquiry - Fixed.pdf");
 		// target.save("/home/nitsuj/Desktop/An Enquiry - Fixed.pdf");
 		target.close();
 		source.close();
