@@ -1,12 +1,14 @@
 <html xmlns:th="https://www.thymeleaf.org">
 <head>
-<link href="/css/style2.css" rel="stylesheet" />
-<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-<script
-	src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js"></script>
-<link rel="stylesheet"
-	href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
-	<script type="text/javascript" src="/js/dropFile.js"></script>
+	<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+	<script
+		src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">
+	</script>
+	<script type="text/javascript" src="/js/dropzoneOptions.js"></script> 
+		
+	<link rel="stylesheet"
+		href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
+	<link rel="stylesheet" href="/css/style2.css" />
 	
 	<title>Nomad Books</title>
 </head>
@@ -17,33 +19,16 @@
 		</header>
 		<main>
 			<div id="dropBoxWrapper">
-				<form id="dropzoneForm" action="/upload-target" enctype="multipart/form-data" method="POST">
-					<div class="dz-default dz-message">
-						<button class="dz-button" type="button">Drop files here to
-							upload</button>
-					</div>
+				<form action="/upload" enctype="multipart/form-data" method="POST">
+					 <div class="dropzone" id="myDropzone"></div>
+					  <button type="submit" id="submit-all"> upload </button>
 				</form>
 				<input type="file" multiple="multiple" class="dz-hidden-input"
-					style="visibility: hidden; position: absolute; top: 0px; left: 0px; height: 0px; width: 0px;">
+					style="visibility: hidden; position: absolute; top: 0px; 
+					left: 0px; height: 0px; width: 0px;"
+				>
 			</div>
 		</main>
-		<!-- 		<form method="POST" enctype="multipart/form-data" action="/">
-			<table>
-				<tr>
-					<td>File to upload:</td>
-					<td><input type="file" name="file" /></td>
-				</tr>
-				<tr>
-					<td></td>
-					<td><input type="submit" value="Upload" /></td>
-				</tr>
-			</table>
-			<select>
-				<option>Kindle</option>
-				<option>iPad</option>
-				<option>Custom</option>
-			</select>
-		</form> -->
 	</div>
 	<!-- 
 	<div>
