@@ -23,12 +23,12 @@ import com.nomadbooks.service.DocumentProcessingService;
 import com.nomadbooks.service.StorageService;
 
 @Controller
-public class WorkspaceController {
+public class WorkbenchController {
 	private final StorageService storageService;
 	private final DocumentProcessingService documentService;
 
 	@Autowired
-	public WorkspaceController(StorageService storageService, DocumentProcessingService documentService) {
+	public WorkbenchController(StorageService storageService, DocumentProcessingService documentService) {
 		this.storageService = storageService;
 		this.documentService = documentService;
 	}
@@ -48,24 +48,14 @@ public class WorkspaceController {
 		return "workspace";
 	}
 
-	@GetMapping("/workbench")
-	public String testTestWs(ModelMap modelMap) throws IOException {
-		final Resource document = storageService.loadAsResource("test.pdf");
+	@GetMapping("/workbench/{filename:.+}")
+	public String testTestWs(@PathVariable String filename, ModelMap modelMap) throws IOException {
+		final Resource document = storageService.loadAsResource(filename);
 		//final Resource document = storageService.loadAsResource("An Enquiry.pdf");
 		
 		documentService.setDocument(document);
-
-		//final List<String> images = documentService.getDocumentPagesImageData();
-		// return images;
 		
-		List<String> images = null;
-		//try {
-		images = documentService.getDocumentPagesImageData();
-		//} catch (RendererException | org.ghost4j.document.DocumentException e) {
-			// TODO Auto-generated catch block
-		//	e.printStackTrace();
-		//}
-
+		List<String> images = documentService.getDocumentPagesImageData();
 		modelMap.addAttribute("pages", images);
 
 		return "workbench";

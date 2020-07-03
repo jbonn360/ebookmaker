@@ -4,7 +4,7 @@
 	<script
 		src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">
 	</script>
-	<script type="text/javascript" src="/js/dropzoneOptions.js"></script> 
+	<script type="text/javascript" src="/js/dropzoneOptions.js"></script>
 		
 	<link rel="stylesheet"
 		href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
@@ -19,25 +19,20 @@
 		</header>
 		<main>
 			<div id="dropBoxWrapper">
-				<form action="/upload" enctype="multipart/form-data" method="POST">
+				<!-- <form action="/upload" enctype="multipart/form-data" method="POST">
 					 <div class="dropzone" id="myDropzone"></div>
-					  <button type="submit" id="submit-all"> upload </button>
-				</form>
-				<input type="file" multiple="multiple" class="dz-hidden-input"
+					 <button type="submit" id="submit-all">Upload</button>
+				</form> -->				
+				<!-- <input type="file" multiple="multiple" class="dz-hidden-input"
 					style="visibility: hidden; position: absolute; top: 0px; 
 					left: 0px; height: 0px; width: 0px;"
-				>
+				> -->
+				<form action="/upload" class="dropzone" id="myDropzone">
+					<button type="submit" id="submit-all">Upload</button>
+				</form>
+				<input type="file" name="file" />				
 			</div>
 		</main>
 	</div>
-	<!-- 
-	<div>
-		<ul>
-			<li th:each="file : ${files}">
-				<a th:href="${file}" th:text="${file}" />
-			</li>
-		</ul>
-	</div> -->
-
 </body>
 </html>

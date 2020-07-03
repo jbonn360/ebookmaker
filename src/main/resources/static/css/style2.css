@@ -90,6 +90,10 @@ header input{ /* SAVE button */
 	height: 100%;
 }
 
+.dropzone{
+	height: 100%;
+}
+
 /* Workspace */
 #workspaceMain {
 	display: grid;

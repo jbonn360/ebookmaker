@@ -63,7 +63,8 @@ public class FileUploadController {
 //				"You successfully uploaded " + file.getOriginalFilename() + "!");
 
 		//return "redirect:/";
-		return "redirect:/ws/" + file.getOriginalFilename();
+		//return "redirect:/ws/" + file.getOriginalFilename();
+		return "forward:/workbench/" + file.getOriginalFilename();
 	}
 
 	@ExceptionHandler(StorageFileNotFoundException.class)
