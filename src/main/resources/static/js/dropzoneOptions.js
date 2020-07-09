@@ -22,8 +22,14 @@ Dropzone.options.myDropzone= {
 
         //send all the form data along with the files:
         this.on("sendingmultiple", function(data, xhr, formData) {
-            formData.append("firstname", jQuery("#firstname").val());
-            formData.append("lastname", jQuery("#lastname").val());
+            //formData.append("firstname", jQuery("#firstname").val());
+            //formData.append("lastname", jQuery("#lastname").val());
+        });
+        
+        this.on("success", function(file, xhr, formData) {
+        	console.log(file);
+        	console.log(xhr);
+        	console.log(formData);        	
         });
     }
 }
