@@ -1,36 +1,43 @@
 <html xmlns:th="https://www.thymeleaf.org">
 <head>
-	<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-	<script
-		src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">
-	</script>
-	<script type="text/javascript" src="/js/dropzoneOptions.js"></script>
-		
-	<link rel="stylesheet"
-		href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
-	<link rel="stylesheet" href="/css/style2.css" />
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script
+	src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">
 	
-	<title>Nomad Books</title>
+</script>
+<script
+	src="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.js">
+	
+</script>
+
+<script type="text/javascript" src="/js/dropzoneOptions.js"></script>
+<script type="text/javascript" src="/js/home.js"></script>
+
+<link rel="stylesheet" href="/css/style2.css" />
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.css" />
+
+
+
+<title>Nomad Books</title>
 </head>
 <body>
+	<div id="ex1" class="modal">
+		<p>Thanks for clicking. That felt good.</p>
+		<a href="#" rel="modal:close">Close</a>
+	</div>
 	<div id='mainContainer' class='middle'>
 		<header>
 			<div class="logo">NomadBooks.io</div>
 		</header>
 		<main>
-			<div id="dropBoxWrapper">
-				<!-- <form action="/upload" enctype="multipart/form-data" method="POST">
-					 <div class="dropzone" id="myDropzone"></div>
-					 <button type="submit" id="submit-all">Upload</button>
-				</form> -->				
-				<!-- <input type="file" multiple="multiple" class="dz-hidden-input"
-					style="visibility: hidden; position: absolute; top: 0px; 
-					left: 0px; height: 0px; width: 0px;"
-				> -->
+			<p><a href="#ex1" rel="modal:open">Open Modal</a></p>
+			<div id="dropBoxWrapper">	
 				<form action="/upload" class="dropzone" id="myDropzone">
-					<button type="submit" id="submit-all">Upload</button>
 				</form>
-				<input type="file" name="file" />				
+				<input type="file" name="file" />
 			</div>
 		</main>
 	</div>
