@@ -94,7 +94,15 @@ header input{ /* SAVE button */
 	height: 100%;
 }
 
-/* Workspace */
+.dropzone .dz-preview .dz-image {
+	z-index: 1 !important;
+}
+
+.modal label{
+	color: black;
+}
+
+/* Workbench */
 #workspaceMain {
 	display: grid;
 	grid-template-columns: auto 86%;

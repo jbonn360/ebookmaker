@@ -1,5 +1,5 @@
-$("#ex1").modal({
-	escapeClose : false,
-	clickClose : false,
-	showClose : false
-});
+//$("#dialog").modal({
+//	escapeClose : false,
+//	clickClose : false,
+//	showClose : false
+//});

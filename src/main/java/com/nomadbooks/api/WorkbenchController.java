@@ -24,8 +24,8 @@ import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.service.DocumentProcessingService;
 import com.nomadbooks.service.StorageService;
 
-//@Controller
-@RestController
+@Controller
+//@RestController
 public class WorkbenchController {
 	private final StorageService storageService;
 	private final DocumentProcessingService documentService;
@@ -35,44 +35,19 @@ public class WorkbenchController {
 		this.storageService = storageService;
 		this.documentService = documentService;
 	}
-
-	@PostMapping("/workbench")
-	public String loadWorkbench(@RequestParam("file") MultipartFile file, ModelMap modelMap) throws IOException {
-		// storing the file for later usage
-		//storageService.store(file);
-		
-		final Resource document = storageService.loadAsResource(file.getResource().getFilename());
-		//final Resource document = storageService.loadAsResource("An Enquiry.pdf");
+	
+	@GetMapping("/workbench")	
+	public String test(String fileName, String device, ModelMap modelMap) throws IOException {		
+		final Resource document = storageService.loadAsResource(fileName);
 		
 		documentService.setDocument(document);
 		
 		List<String> images = documentService.getDocumentPagesImageData();
 		
 		modelMap.addAttribute("pages", images);
-
-		return "redirect:/workbench";
-	}
-	
-	@GetMapping("/workbench/{filename:.+}")	
-	public ModelAndView test(@PathVariable String filename/* , ModelMap modelMap */) throws IOException {		
-		final Resource document = storageService.loadAsResource(filename);
-		//final Resource document = storageService.loadAsResource("An Enquiry.pdf");
+		modelMap.addAttribute("device", device);
 		
-		documentService.setDocument(document);
-		
-		List<String> images = documentService.getDocumentPagesImageData();
-		
-		//modelMap.addAttribute("pages", images);
-
-		//return "redirect:/workbench";
-		
-		ModelAndView mav = new ModelAndView();
-		
-		mav.setViewName("workbench");
-		mav.addObject("pages", images);
-		return mav;
-		
-		//return "workbench";
+		return "workbench";
 	}
 
 	@GetMapping("/ws/{filename:.+}")

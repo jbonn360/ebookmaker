@@ -1,25 +1,44 @@
-Dropzone.options.myDropzone= {
-    url: '/upload',
+Dropzone.options.dropBox= {
+	url: '/upload',
     paramName: "file",
     autoProcessQueue: true,
     uploadMultiple: false,
     thumbnailWidth: 100,
-    maxFiles: 1,
-    //maxFilesize: 1,
-    //acceptedFiles: 'image/*',
+    maxFilesize: 2,
+    acceptedFiles: '.pdf',
     addRemoveLinks: true,
     init: function() {        
-        this.on("success", function(file, data) {
-        	//console.log(file);
-        	//console.log(xhr);
-        	//console.log(formData);  
-        	
-        	if(file.status == "success"){
+    	var dialog = $("#dialog");
+    	var dropzone = this;
+    	var fileName = null;
+    	
+        this.on("success", function(file, xhr, formData) {     	
+        	var responseData = formData.target;     
+
+        	// if file has been uploaded successfully
+        	if(responseData.status == 201){        		
+        		//this.blur();        		
         		// show workbench options
-        		//this.blur();
-        		console.log("success!");
-        		$("#ex1").appendTo('body').modal();
+        		dialog.appendTo('body').modal({
+        			escapeClose : true,
+        			clickClose : false,
+        			showClose : true,
+        			fadeDuration: 100,
+        		});
+        		
+        		// get the file name into the form to be submitted
+        		var responseBody = JSON.parse(responseData.response);     
+        		fileName = responseBody.fileName;
+        		dialog.find("#fileName").val(fileName);
         	}
         });
+
+        dialog.on($.modal.BEFORE_CLOSE, function(event, modal) {
+        	dropzone.removeAllFiles(true);
+        	
+        	if(fileName !== null){
+        		$.post("/remove", { 'fileName' : fileName });
+        	}        	
+	    });
     }
-}
+};        

@@ -2,12 +2,10 @@
 <head>
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
 <script
-	src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">
-	
+	src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">	
 </script>
 <script
-	src="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.js">
-	
+	src="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.js">	
 </script>
 
 <script type="text/javascript" src="/js/dropzoneOptions.js"></script>
@@ -24,19 +22,26 @@
 <title>Nomad Books</title>
 </head>
 <body>
-	<div id="ex1" class="modal">
-		<p>Thanks for clicking. That felt good.</p>
-		<a href="#" rel="modal:close">Close</a>
+	<div id="dialog" class="modal">
+		<form action="/workbench">
+			<label>Device: </label> 
+			<select name="device">
+				<option value="kindle">Kindle</option>
+				<option value="custom">Custom</option>
+			</select> 
+			<input id="fileName" name="fileName" type="text"
+				hidden="true">
+			<br /><br /> 
+			<input type="submit" value="GO!" />
+		</form>
 	</div>
 	<div id='mainContainer' class='middle'>
 		<header>
 			<div class="logo">NomadBooks.io</div>
 		</header>
 		<main>
-			<p><a href="#ex1" rel="modal:open">Open Modal</a></p>
-			<div id="dropBoxWrapper">	
-				<form action="/upload" class="dropzone" id="myDropzone">
-				</form>
+			<div id="dropBoxWrapper">
+				<form action="/upload" class="dropzone" id="dropBox"></form>
 				<input type="file" name="file" />
 			</div>
 		</main>

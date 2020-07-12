@@ -10,7 +10,9 @@ public interface StorageService {
 
 	void init();
 
-	void store(MultipartFile file);
+	String store(MultipartFile file);
+	
+	boolean delete(String fileName);
 
 	Stream<Path> loadAll();
 
