@@ -2,37 +2,33 @@
 <head>
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
 <script
-	src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">	
+	src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">
+	
 </script>
 <script
-	src="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.js">	
+	src="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.js">
+	
 </script>
 
 <script type="text/javascript" src="/js/dropzoneOptions.js"></script>
 <script type="text/javascript" src="/js/home.js"></script>
 
-<link rel="stylesheet" href="/css/style2.css" />
 <link rel="stylesheet"
 	href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
 <link rel="stylesheet"
 	href="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.css" />
-
-
+<link rel="stylesheet" href="/css/style2.css" />
 
 <title>Nomad Books</title>
 </head>
 <body>
 	<div id="dialog" class="modal">
 		<form action="/workbench">
-			<label>Device: </label> 
-			<select name="device">
+			<label>Device: </label> <select name="device">
 				<option value="kindle">Kindle</option>
 				<option value="custom">Custom</option>
-			</select> 
-			<input id="fileName" name="fileName" type="text"
-				hidden="true">
-			<br /><br /> 
-			<input type="submit" value="GO!" />
+			</select> <input id="fileName" name="fileName" type="text" hidden="true">
+			<br /> <br /> <input type="submit" value="GO!" />
 		</form>
 	</div>
 	<div id='mainContainer' class='middle'>
@@ -40,10 +36,23 @@
 			<div class="logo">NomadBooks.io</div>
 		</header>
 		<main>
-			<div id="dropBoxWrapper">
-				<form action="/upload" class="dropzone" id="dropBox"></form>
-				<input type="file" name="file" />
-			</div>
+		<div id="dropBoxWrapper">
+			<form action="/upload" class="dropzone dz-clickable" id="dropBox">
+				<div class="dz-message">
+					Drop files here or click to upload. <br> <span class="note">
+						(This is a <strong>note</strong>).
+					</span>
+				</div>
+				<div class="dz-details">
+					<div class="dz-filename">
+						<span data-dz-name></span>
+					</div>
+					<div class="dz-size" data-dz-size></div>
+					<img data-dz-thumbnail />
+				</div>
+			</form>
+			<input type="file" name="file" />
+		</div>
 		</main>
 	</div>
 </body>

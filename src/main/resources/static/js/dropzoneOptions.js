@@ -7,6 +7,7 @@ Dropzone.options.dropBox= {
     maxFilesize: 2,
     acceptedFiles: '.pdf',
     addRemoveLinks: true,
+    size: 200,
     init: function() {        
     	var dialog = $("#dialog");
     	var dropzone = this;
