@@ -1,27 +1,28 @@
 <html xmlns:th="https://www.thymeleaf.org">
 <head>
-	<link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+<link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+
+<!-- JS -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script
+	src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">
 	
-	<!-- JS -->
-	<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-	<script
-		src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">
-		
-	</script>
-	<script
-		src="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.js">		
-	</script>	
-	<script type="text/javascript" src="/js/dropzoneOptions.js"></script>
-	<script type="text/javascript" src="/js/home.js"></script>
+</script>
+<script
+	src="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.js">
 	
-	<!-- CSS -->
-	<link rel="stylesheet"
-		href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
-	<link rel="stylesheet"
-		href="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.css" />
-	<link rel="stylesheet" href="/css/style2.css" />
-	
-	<title>Nomad Books</title>
+</script>
+<script type="text/javascript" src="/js/dropzoneOptions.js"></script>
+<script type="text/javascript" src="/js/home.js"></script>
+
+<!-- CSS -->
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.css" />
+<link rel="stylesheet" href="/css/style2.css" />
+
+<title>Nomad Books</title>
 </head>
 <body>
 	<div id="dialog" class="modal">
@@ -41,10 +42,16 @@
 		<div id="dropBoxWrapper">
 			<form action="/upload" class="dropzone dz-clickable" id="dropBox">
 				<div class="dz-message">
-					Drop files here or click to upload. <br> <span class="note">
-						(This is a <strong>note</strong>).
-					</span>
+					<p>Nomad Books lets you crop, resize, and rotate the pages of
+						scanned books to make them comfortably fit your eReader device of
+						choice.</p>
+					<p>Simply drop your book into this area (or use the button
+						below) and select your device.</p>
 				</div>
+				<div class='button-wrapper'>
+					<input type="submit" value="Select Book"/>
+				</div>
+				
 				<div class="dz-details">
 					<div class="dz-filename">
 						<span data-dz-name></span>
