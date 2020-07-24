@@ -39,29 +39,54 @@
 			<div class="logo">NomadBooks.io</div>
 		</header>
 		<main>
-		<div id="dropBoxWrapper">
-			<form action="/upload" class="dropzone dz-clickable" id="dropBox">
-				<div class="dz-message">
-					<p>Nomad Books lets you crop, resize, and rotate the pages of
-						scanned books to make them comfortably fit your eReader device of
-						choice.</p>
-					<p>Simply drop your book into this area (or use the button
-						below) and select your device.</p>
+			<div id="homeContentContainer">
+				<div id="dropBoxWrapper">
+					<form action="/upload" class="dropzone dz-clickable" id="dropBox">
+						<div class="dz-message">
+							<p>Nomad Books lets you crop, resize, and rotate the pages of
+								scanned books to make them comfortably fit your eReader device of
+								choice.</p>
+							<p>Simply drop your book into this area (or use the button
+								below) and select your device.</p>
+						</div>
+						<div class='button-wrapper'>
+							<input type="submit" value="Select Book"/>
+						</div>
+						
+						<div class="dz-details">
+							<div class="dz-filename">
+								<span data-dz-name></span>
+							</div>
+							<div class="dz-size" data-dz-size></div>
+							<img data-dz-thumbnail />
+						</div>
+					</form>
+					<input type="file" name="file" style="display: none;" />
 				</div>
-				<div class='button-wrapper'>
-					<input type="submit" value="Select Book"/>
-				</div>
-				
-				<div class="dz-details">
-					<div class="dz-filename">
-						<span data-dz-name></span>
+	
+				<div id="illustrationsContainer">
+					<div class="illustration">
+						<div>
+							<img src="/img/Step1.svg"/>
+							<span>Upload Your Book</span>
+						</div>						
 					</div>
-					<div class="dz-size" data-dz-size></div>
-					<img data-dz-thumbnail />
+					<div class="arrow">
+						<img src="/img/Arrow.svg"/>
+					</div>
+					<div class="illustration">
+					</div>
+					<div class="arrow">
+						<img src="/img/Arrow.svg"/>
+					</div>
+					<div class="illustration">
+						<div>
+							<img src="/img/Step3.svg"/>
+							<span>Download & Enjoy!</span>
+						</div>						
+					</div>
 				</div>
-			</form>
-			<input type="file" name="file" />
-		</div>
+			</div>			
 		</main>
 	</div>
 </body>
