@@ -83,44 +83,55 @@ header input { /* SAVE button */
 }
 
 /* Home Page */
-
-#homeContentContainer{
- 	display: grid;
+#homeContentContainer {
+/* 	display: grid;
 	grid-template-rows: auto 40%;
-	grid-gap: 15px;
-/* 	display: flex;
+	grid-gap: 15px; */
+	/* 	display: flex;
 	flex-wrap: wrap; */
 	font-size: 20px;
-	
 	width: 100%;
-	height: 100%;	
+	height: 100%;
 	color: white;
+	position: relative;
 }
 
 #illustrationsContainer {
-	display: flex;	
-	justify-content: space-between;
-	text-align: center;
-	/* 	background-color: pink; */
+	display: grid;
+	grid-template-columns: 25% auto 25% auto 25%;
+	    position: absolute;
+    bottom: 0;
+	/* justify-content: space-between;
+	align-items: center; */
+}
+
+@media only screen and (max-width: 768px) {
+	#illustrationsContainer {
+		flex-wrap: wrap;
+		align-content: center;
+	}
 }
 
 #dropBoxWrapper {
-	 /* height: 40%;  */
-	 width: 100%;
+	/* height: 40%;  */
+	width: 100%;
+	
+		display: none;
 }
 
 #illustrationsContainer div {
-/* 	background-color: blue; */
+	text-align: center;
+	/* 	background-color: blue; */
 }
 
 #illustrationsContainer .illustration {
-	width: 24%;
-	display: flex;
+	/* width: 24%; */
+	/* display: flex; */
 }
 
-.illustration div{
-	margin-top: auto;
-	margin-bottom: auto;
+.illustration div {
+	margin-top: 40px;
+	/* margin-bottom: auto; */
 	/* margin-bottom: 6%; */
 }
 
@@ -130,7 +141,7 @@ header input { /* SAVE button */
 }
 
 #illustrationsContainer .arrow {
-	width: 3%;
+	width: 40%;
 	margin: auto;
 }
 
@@ -139,7 +150,7 @@ header input { /* SAVE button */
 }
 
 #dropBoxWrapper form {
- 	width: 100%;
+	width: 100%;
 }
 
 .dropzone {
@@ -152,8 +163,8 @@ header input { /* SAVE button */
 
 .dropzone .dz-message {
 	width: 80%;
-	 max-width: 800px;
-	 margin: auto;
+	max-width: 800px;
+	margin: auto;
 }
 
 .dropzone .dz-preview {
@@ -172,20 +183,20 @@ header input { /* SAVE button */
 
 .dropzone .button-wrapper {
 	height: auto;
-	  display: flex;
-  flex-direction: column;
-  justify-content: center;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
 }
 
 .dropzone input {
 	margin: auto;
 	background-color: #F78536;
 	border: none;
-	  display: block;
-  width: 50%;
-  margin: 0 auto;
-  flex-shrink: 1;
-  color: white;
+	display: block;
+	width: 50%;
+	margin: 0 auto;
+	flex-shrink: 1;
+	color: white;
 }
 
 .modal label {
