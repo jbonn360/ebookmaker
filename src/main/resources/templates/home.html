@@ -1,31 +1,28 @@
 <html xmlns:th="https://www.thymeleaf.org">
 <head>
-<link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
-
-<!-- JS -->
-<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-<script
-	src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">
+	<link rel="icon" type="image/x-icon" href="/img/favicon.ico" />		
+	<title>NomadBooks.io</title>
 	
-</script>
-<script
-	src="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.js">
+	<!-- JS -->
+	<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+	<script
+		src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">		
+	</script>
+	<script
+		src="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.js">		
+	</script>
+	<script type="text/javascript" src="/js/dropzoneOptions.js"></script>
+	<script type="text/javascript" src="/js/home.js"></script>
 	
-</script>
-<script type="text/javascript" src="/js/dropzoneOptions.js"></script>
-<script type="text/javascript" src="/js/home.js"></script>
-
-<!-- CSS -->
-<link rel="stylesheet"
-	href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
-<link rel="stylesheet"
-	href="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.css" />
-<link rel="stylesheet" href="/css/style2.css" />
-
-<title>Nomad Books</title>
+	<!-- CSS -->
+	<link rel="stylesheet"
+		href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
+	<link rel="stylesheet"
+		href="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.css" />
+	<link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
-	<div id="dialog" class="modal">
+ 	<div id="dialog" class="modal">
 		<form action="/workbench">
 			<label>Device: </label> <select name="device">
 				<option value="kindle">Kindle</option>
@@ -39,60 +36,48 @@
 			<div class="logo">NomadBooks.io</div>
 		</header>
 		<main>
-			<div id="homeContentContainer">
-				<div id="dropBoxWrapper">
-					<form action="/upload" class="dropzone dz-clickable" id="dropBox">
-						<div class="dz-message">
-							<p>Nomad Books lets you crop, resize, and rotate the pages of
-								scanned books to make them comfortably fit your eReader device of
-								choice.</p>
-							<p>Simply drop your book into this area (or use the button
-								below) and select your device.</p>
-							<div class="dropButton">
-								<img src="/img/Upload.svg"/>
-								<span>Select File</span>								
-							</div>
+		<div id="homeContentContainer">
+			<div id="dropBoxWrapper">
+				<form action="/upload" class="dropzone dz-clickable" id="dropBox">
+					<div class="dz-message">
+						<p>Nomad Books lets you crop, resize, and rotate the pages of
+							scanned books to make them comfortably fit your eReader device of
+							choice.</p>
+						<p>Simply drop your book into this area (or use the button
+							below) and select your device.</p>
+						<div class="dropButton">
+							<img src="/img/Upload.svg" /> <span>Select File</span>
 						</div>
-						
-						
-						<div class="dz-details">
-							<div class="dz-filename">
-								<span data-dz-name></span>
-							</div>
-							<div class="dz-size" data-dz-size></div>
-							<img data-dz-thumbnail />
-						</div>
-					</form>
-					<input type="file" name="file" style="display: none;" />
-				</div>
-	
-				<div id="illustrationsContainer">
-					<div class="illustration">
-						<div>
-							<img src="/img/Step1.svg"/>
-							<span>Upload Your Book</span>
-						</div>						
 					</div>
-					<div class="arrow">
-						<img src="/img/Arrow.svg"/>
-					</div>
-					<div class="illustration">
-						<div>
-							<img src="/img/Step2.svg"/>
-							<span>Tweak it at the Workbench</span>
-						</div>	
-					</div>
-					<div class="arrow">
-						<img src="/img/Arrow.svg"/>
-					</div>
-					<div class="illustration">
-						<div>
-							<img src="/img/Step3.svg"/>
-							<span>Download & Enjoy</span>
-						</div>						
+				</form>
+				<input type="file" name="file" style="display: none;" />
+			</div>
+
+			<div id="illustrationsContainer">
+				<div class="illustration">
+					<div>
+						<img src="/img/Step1.svg" /> <span>Upload Your Book</span>
 					</div>
 				</div>
-			</div>			
+				<div class="arrow">
+					<img src="/img/Arrow.svg" />
+				</div>
+				<div class="illustration">
+					<div>
+						<img src="/img/Step2.svg" /> <span>Tweak it at the
+							Workbench</span>
+					</div>
+				</div>
+				<div class="arrow">
+					<img src="/img/Arrow.svg" />
+				</div>
+				<div class="illustration">
+					<div>
+						<img src="/img/Step3.svg" /> <span>Download & Enjoy</span>
+					</div>
+				</div>
+			</div>
+		</div>
 		</main>
 	</div>
 </body>
