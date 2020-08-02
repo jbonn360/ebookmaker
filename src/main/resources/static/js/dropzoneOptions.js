@@ -1,4 +1,47 @@
-Dropzone.options.dropBox= {
+$(function(){
+	var previewNode = $("#template");
+	//previewNode.id = "";
+	
+	//console.log(previewNode.parent().html());
+	
+	var previewTemplate = previewNode.parent().html();
+	
+	var previewNode2 = $("#previews");
+	//previewNode.parentNode.removeChild(previewNode);
+	
+	//console.log(previewTemplate);
+	//console.log($("#previews").html());
+	
+	var dropBoxElement = document.querySelector("#dropBox");
+	
+	var dropBox = new Dropzone(dropBoxElement, { // Make the whole body a dropzone
+		  url: "/target-url", // Set the url
+		  paramName: "file",
+		  autoProcessQueue: true,
+		  uploadMultiple: false,
+		  thumbnailWidth: 100,
+		  maxFilesize: 2,
+		  acceptedFiles: '.pdf',
+		  addRemoveLinks: true,
+		  size: 200,
+		  previewTemplate: previewTemplate,
+		  autoQueue: false, // Make sure the files aren't queued until manually added
+		  previewsContainer: "#dropBox", // Define the container to display the previews
+		  clickable: true, // Define the element that should be used as click trigger to select files.
+	});
+	
+	dropBox.on("addedfile", function(file) {
+			$("#message").hide();
+			previewNode.show();
+		
+		  // Hookup the start button
+		  //file.previewElement.querySelector(".start").onclick = function() { myDropzone.enqueueFile(file); };
+	});
+})
+
+
+
+/*options.dropBox= {
 	url: '/upload',
     paramName: "file",
     autoProcessQueue: true,
@@ -8,6 +51,7 @@ Dropzone.options.dropBox= {
     acceptedFiles: '.pdf',
     addRemoveLinks: true,
     size: 200,
+    previewTemplate: document.querySelector("#test"),
     init: function() {        
     	var dialog = $("#dialog");
     	var dropzone = this;
@@ -20,7 +64,7 @@ Dropzone.options.dropBox= {
         	if(responseData.status == 201){        		
         		//this.blur();        		
         		// show workbench options
-        		dialog.appendTo('body').modal({
+        		/*dialog.appendTo('body').modal({
         			escapeClose : true,
         			clickClose : false,
         			showClose : true,
@@ -30,7 +74,7 @@ Dropzone.options.dropBox= {
         		// get the file name into the form to be submitted
         		var responseBody = JSON.parse(responseData.response);     
         		fileName = responseBody.fileName;
-        		dialog.find("#fileName").val(fileName);
+        		dialog.find("#fileName").val(fileName);*/ /*
         	}
         });
 
@@ -42,4 +86,4 @@ Dropzone.options.dropBox= {
         	}        	
 	    });
     }
-};        
+};    */  

@@ -4,15 +4,13 @@
 
 /* Main Containers */
 body, html {
-	/* background-color: #122D42; */
 	background-color: rgba(18, 45, 66, 1);
 	font-family: 'Baloo Thambi 2', cursive;
-	height: calc(100vh - 15px);
-	/* 15px to cater for extra inherited magin at the top */
-	margin: 0 !important;
+	height: calc(100vh - 15px); /* 15px to cater for */
+	margin: 0 !important; /* extra inherited magin at the top */
 	padding: 0 !important;
 	overflow-y: hidden;
-	font-size: 3vh;
+	font-size: calc(20px + 0.5vw)
 }
 
 #mainContainer {
@@ -20,7 +18,6 @@ body, html {
 	grid-template-rows: 35px auto;
 	grid-template-columns: 100%;
 	grid-gap: 20px;
-	
 	width: 93%;
 	max-width: 1500px;
 	margin-top: 15px;
@@ -83,12 +80,21 @@ header input { /* SAVE button */
 	margin: auto;
 }
 
+.noselect {
+  -webkit-touch-callout: none; /* iOS Safari */
+    -webkit-user-select: none; /* Safari */
+     -khtml-user-select: none; /* Konqueror HTML */
+       -moz-user-select: none; /* Old versions of Firefox */
+        -ms-user-select: none; /* Internet Explorer/Edge */
+            user-select: none; /* Non-prefixed version, currently
+                                  supported by Chrome, Edge, Opera and Firefox */
+}
+
 /* Home Page */
 #homeContentContainer {
- 	display: grid;
-	grid-template-rows: auto 30%;
+	display: grid;
+	grid-template-rows: auto 38.2%;
 	grid-gap: 25px;
-	
 	width: 100%;
 	height: 100%;
 	color: white;
@@ -98,18 +104,12 @@ header input { /* SAVE button */
 	display: grid;
 	grid-template-columns: 27% auto 27% auto 27%;
 	height: 100%;
-	font-size: 2vh;
-}
-
-@media only screen and (max-width: 768px) {
-	#illustrationsContainer {
-		flex-wrap: wrap;
-		align-content: center;
-	}
+	font-size: 0.9rem;
 }
 
 #dropBoxWrapper {
 	/* width: 100%; */
+	
 }
 
 #illustrationsContainer div {
@@ -127,37 +127,33 @@ header input { /* SAVE button */
 }
 
 #illustrationsContainer .arrow {
-	width: 40%;
 	margin: auto;
 }
 
 #illustrationsContainer .arrow img {
-	width: 100%;
+	width: 25%;
 }
 
-#dropBoxWrapper form {
-	width: 100%;
-}
-
-.dropzone {
+#dropBox {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	
 	height: 100%;
+	width: 100%;
+	
 	border: 2px dashed #F78536;
 	border-radius: 5px;
 	background: transparent;
-	
-	display: flex;
-	
-	justify-content: center;
-	align-items: center;
 }
 
-.dropzone .dz-message {
+#dropBox #message {
 	width: 80%;
 	max-width: 1200px;
-	margin-top: -1%;
+	text-align: center;
 }
 
-.dropzone .dz-preview {
+/* .dropzone .dz-preview {
 	display: block;
 }
 
@@ -165,34 +161,33 @@ header input { /* SAVE button */
 	z-index: 1 !important;
 	width: 100%;
 	height: 100%;
-}
+} */
 
-.dropzone .dropButton {
+#dropBox #dropButton {
 	display: inline-flex;
-	margin: auto;	
-	margin-top: 5%;
+	margin: auto;
+	margin-top: 2%;
 	padding: 0 2rem;
-	
-	background-color: #F78536;	
-	color: white;	
-	
+	background-color: #F78536;
+	color: white;
 	border: none;
 	border-radius: 7px;
-	
 	font-size: 1.2rem;
 	font-family: inherit;
+	cursor: pointer;
 }
 
-.dropzone .dropButton:hover {
+#dropBox #dropButton:hover {
 	background-color: #E67D34;
 }
 
-.dropzone .dropButton img {
+#dropBox #dropButton img {
 	margin: auto;
 	margin-right: 0.5rem;
 	height: 1.05rem;
 }
 
+/* remove me pl0X */
 .modal label {
 	color: black;
 }
@@ -239,7 +234,7 @@ aside, main {
 	border: 2px solid black;
 }
 
-/* Actual Workspace Area
+/* Actual Workbench Section
 
 -------- HTML WS Area Layers -------
 1 = #workspace div
@@ -247,10 +242,8 @@ aside, main {
 3 = #overlay grid div (all 8 divs have blue background except the viewport in the middle) 
 -------- WS Area Layers -------*/
 #workspace {
-	/* margin-left: 12px; */
 	width: 100%;
 	height: 100%;
-	/* background-color: rgba(245, 245, 245, 0.1); */
 	max-height: 100%;
 	position: relative;
 }
@@ -277,7 +270,6 @@ aside, main {
 
 /* The actual overlay - What we DONT want of the page */
 #workspace #overlay>* {
-	/* background-color: #122D42BA; */
 	background-color: rgba(18, 45, 66, 0.3);
 }
 
@@ -335,4 +327,57 @@ aside, main {
 	color: white;
 	font-size: 16px;
 	text-decoration: none;
+}
+
+/* ----------------------------------- Responsiveness ---------------------------------------- */
+
+/* Aspect ratio queries keep the illustrations comfortably at the bottom of the page */
+/* without needing a scroll bar when the screen is in portrait mode */
+@media ( max-aspect-ratio : 20/17) {
+	#homeContentContainer {
+		grid-template-rows: auto 28%;
+	}
+	#illustrationsContainer {
+		/* background-color: green; */		
+	}
+}
+
+@media ( max-aspect-ratio : 13/17) {
+	#homeContentContainer {
+		grid-template-rows: auto 20%;
+	}
+	#illustrationsContainer {
+		/* background-color: yellow; */		
+	}
+}
+
+/* Phone and smaller */
+@media ( max-width : 425px) {
+	body, html {
+		overflow-y: scroll;
+		font-size: calc(12px + 1.2vh)
+	}
+	#homeContentContainer {
+		grid-template-rows: 80vh auto;
+		grid-gap: 50px;
+	}
+
+	#illustrationsContainer {
+		grid-template-columns: 100%;
+		grid-template-rows: 27% auto 27% auto 27%;
+		font-size: 1.2rem;		
+	}
+	#illustrationsContainer div{
+		width: 84%;
+		margin: auto;
+	}
+	.illustration img {
+		height: auto;		
+	}
+	.arrow img {
+		transform: rotate(90deg);
+		width: 13% !important;
+		margin-top: 8%;
+		margin-bottom: 12%;
+	}
 }
