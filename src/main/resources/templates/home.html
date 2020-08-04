@@ -20,8 +20,8 @@
 <script type="text/javascript" src="/js/home.js"></script>
 
 <!-- CSS -->
-<!-- 	<link rel="stylesheet"
-		href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link> -->
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
 <link rel="stylesheet"
 	href="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.css" />
 <link rel="stylesheet" href="/css/style.css" />
@@ -54,39 +54,52 @@
 							<img src="/img/Upload.svg" /> <span>Select File</span>
 						</div>
 					</div>
-					<div id="previews">
-						<div id="template" style="display: none;">
-							<!-- This is used as the file preview template -->
-							<div>
-								<span class="preview"><img data-dz-thumbnail /></span>
-							</div>
-							<div>
-								<p class="name" data-dz-name></p>
-								<strong class="error text-danger" data-dz-errormessage>ERROR</strong>
-							</div>
-							<div>
-								<p class="size" data-dz-size></p>
-								<div class="progress progress-striped active" role="progressbar"
-									aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-									<div class="progress-bar progress-bar-success"
-										style="width: 0%;" data-dz-uploadprogress>PROGRESS</div>
+					<!-- 					<div class="dz-preview dz-file-preview well"
+						id="fileUploadedScreen">
+						<div id="workbenchOptions">
+							
+						</div>
+						<div id="filePreview">
+							<div class="dz-remove" data-dz-remove>x</div>
+							<div class="dz-details">
+								<div class="dz-filename">
+									<span data-dz-name></span>
 								</div>
+								<div class="dz-size" data-dz-size></div>
 							</div>
-							<div>
-								<button class="btn btn-primary start fileinput-button">
-									<i class="glyphicon glyphicon-upload"></i> <span>Start</span>
-								</button>
-								<button data-dz-remove class="btn btn-warning cancel">
-									<i class="glyphicon glyphicon-ban-circle"></i> <span>Cancel</span>
-								</button>
-								<button data-dz-remove class="btn btn-danger delete">
-									<i class="glyphicon glyphicon-trash"></i> <span>Delete</span>
-								</button>
+							<div class="dz-progress">
+								<span class="dz-upload" data-dz-uploadprogress></span>
 							</div>
 						</div>
+						<div class="dz-error-message">
+							<span data-dz-errormessage></span>
+						</div>
+					</div> -->
+				</div>
+				<div id="template-preview" style="display: none;">
+					<div class="dz-preview dz-file-preview well"
+						id="fileUploadedScreen">
+						<div id="workbenchOptions"></div>
+						<div id="filePreview">
+							<div>
+								<div style="text-align: right; margin-top: -5%">
+									<span id="removeFile" data-dz-remove>X</span> 
+								</div>
+								<img data-dz-thumbnail src="img/FilePreview.svg" />
+								<div class="dz-details">
+									<div class="dz-filename">
+										<span data-dz-name></span>
+									</div>
+								</div>
+								<div class="dz-progress">
+									<span class="dz-upload" data-dz-uploadprogress></span>
+								</div>
+							</div>
 
+						</div>
 					</div>
 				</div>
+
 
 
 			</div>

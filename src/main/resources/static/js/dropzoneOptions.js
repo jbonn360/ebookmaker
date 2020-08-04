@@ -1,3 +1,4 @@
+Dropzone.autoDiscover = false;
 $(function(){
 	var previewNode = $("#template");
 	//previewNode.id = "";
@@ -22,21 +23,29 @@ $(function(){
 		  thumbnailWidth: 100,
 		  maxFilesize: 2,
 		  acceptedFiles: '.pdf',
-		  addRemoveLinks: true,
+		  addRemoveLinks: false,
 		  size: 200,
-		  previewTemplate: previewTemplate,
+		  //previewTemplate: previewTemplate,
+		  previewTemplate: document.getElementById('template-preview').innerHTML,
 		  autoQueue: false, // Make sure the files aren't queued until manually added
 		  previewsContainer: "#dropBox", // Define the container to display the previews
 		  clickable: true, // Define the element that should be used as click trigger to select files.
+		 // clickable: "#dropButton",
 	});
 	
 	dropBox.on("addedfile", function(file) {
 			$("#message").hide();
-			previewNode.show();
+			//$("#template-preview").show();
+			//previewNode.show();
 		
 		  // Hookup the start button
 		  //file.previewElement.querySelector(".start").onclick = function() { myDropzone.enqueueFile(file); };
 	});
+	
+	dropBox.on("removedfile", function(file) {
+		$("#message").show();
+		//$("#template-preview").();
+});
 })
 
 

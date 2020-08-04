@@ -149,19 +149,48 @@ header input { /* SAVE button */
 
 #dropBox #message {
 	width: 80%;
-	max-width: 1200px;
+	/* max-width: 1200px; */
 	text-align: center;
+	pointer-events: none;
+	-ms-pointer-events: none;
 }
 
-/* .dropzone .dz-preview {
-	display: block;
-}
-
-.dropzone .dz-preview .dz-image {
-	z-index: 1 !important;
+#dropBox #fileUploadedScreen {
 	width: 100%;
 	height: 100%;
-} */
+	text-align: center;
+	
+	display: grid;
+	grid-template-columns: 66% auto;
+}
+
+#dropBox #workbenchOptions{
+	border-right: 2px dashed #F78536;
+}
+
+#dropBox #filePreview {
+	padding: 2% 10%;
+	font-size: 0.7rem;
+	display: flex;
+	align-items: center;
+}
+
+#dropBox #filePreview img {
+	width: 40%;
+	margin-bottom: 5%;
+}
+
+#dropBox #removeFile {
+	display: inline-block;
+	
+	background-color: red;	
+	border-radius: 5px;	
+	cursor: pointer;
+	margin-bottom: 12%;
+	
+	padding: 0 0.3rem ;
+	font-size: 0.5rem;
+}
 
 #dropBox #dropButton {
 	display: inline-flex;
