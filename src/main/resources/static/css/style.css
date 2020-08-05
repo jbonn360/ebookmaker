@@ -166,6 +166,35 @@ header input { /* SAVE button */
 
 #dropBox #workbenchOptions{
 	border-right: 2px dashed #F78536;
+	/* padding: 5% 10%; */
+}
+
+#dropBox #workbenchOptions #optionsWrapper {
+	width: 80%;
+	height: 90%;
+	margin: 5% 10%;
+	background-color: red;
+}
+
+#dropBox #workbenchOptions .optionsCard {
+ 	width: 45%;
+	height: 60%;
+	border: 2px solid white;
+}
+
+#dropBox #workbenchOptions #presetOptionsCard {
+	float: left;
+}
+
+#dropBox #workbenchOptions #customOptionsCard {
+	float: right;
+}
+
+#dropBox #workbenchOptions .dropBoxButton {
+	float: bottom;
+	height: 20%;
+	width: 100%;
+	text-align: center;
 }
 
 #dropBox #filePreview {
@@ -192,7 +221,7 @@ header input { /* SAVE button */
 	font-size: 0.5rem;
 }
 
-#dropBox #dropButton {
+#dropBox .dropBoxButton {
 	display: inline-flex;
 	margin: auto;
 	margin-top: 2%;
@@ -206,7 +235,7 @@ header input { /* SAVE button */
 	cursor: pointer;
 }
 
-#dropBox #dropButton:hover {
+#dropBox .dropBoxButton:hover {
 	background-color: #E67D34;
 }
 

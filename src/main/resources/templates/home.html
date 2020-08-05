@@ -50,40 +50,28 @@
 							device of choice.</span><br /> <br /> <span>Simply drop your
 							book into this area (or use the button below) and select your
 							device.</span><br /> <br />
-						<div id="dropButton">
+						<div class="dropBoxButton">
 							<img src="/img/Upload.svg" /> <span>Select File</span>
 						</div>
 					</div>
-					<!-- 					<div class="dz-preview dz-file-preview well"
-						id="fileUploadedScreen">
-						<div id="workbenchOptions">
-							
-						</div>
-						<div id="filePreview">
-							<div class="dz-remove" data-dz-remove>x</div>
-							<div class="dz-details">
-								<div class="dz-filename">
-									<span data-dz-name></span>
-								</div>
-								<div class="dz-size" data-dz-size></div>
-							</div>
-							<div class="dz-progress">
-								<span class="dz-upload" data-dz-uploadprogress></span>
-							</div>
-						</div>
-						<div class="dz-error-message">
-							<span data-dz-errormessage></span>
-						</div>
-					</div> -->
 				</div>
 				<div id="template-preview" style="display: none;">
 					<div class="dz-preview dz-file-preview well"
 						id="fileUploadedScreen">
-						<div id="workbenchOptions"></div>
+						<div id="workbenchOptions">
+							<div id="optionsWrapper">
+								<div id="presetOptionsCard" class="optionsCard"></div>
+								<div id="customOptionsCard" class="optionsCard"></div>
+								<div class="dropBoxButton">
+									<span>Go To Workbench</span>
+								</div>
+							</div>
+							
+						</div>
 						<div id="filePreview">
 							<div>
 								<div style="text-align: right; margin-top: -5%">
-									<span id="removeFile" data-dz-remove>X</span> 
+									<span id="removeFile" data-dz-remove>X</span>
 								</div>
 								<img data-dz-thumbnail src="img/FilePreview.svg" />
 								<div class="dz-details">
@@ -95,15 +83,10 @@
 									<span class="dz-upload" data-dz-uploadprogress></span>
 								</div>
 							</div>
-
 						</div>
 					</div>
 				</div>
-
-
-
 			</div>
-
 			<div id="illustrationsContainer">
 				<div class="illustration">
 					<div>
