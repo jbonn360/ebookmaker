@@ -214,6 +214,7 @@ header input { /* SAVE button */
  	width: 45%;
 	height: 100%;
 	border: 2px solid white;
+	padding: 10px;
 }
 
 #dropBox #workbenchOptions #presetOptionsCard{
@@ -221,6 +222,22 @@ header input { /* SAVE button */
 }
 #dropBox #workbenchOptions #customOptionsCard{
 	/* flex: 50%;  */
+}
+
+#workbenchOptions .optionsCard img {
+	height: 50%;
+	margin-bottom: 4%;
+}
+
+#workbenchOptions .optionsCard input[type=radio] {
+	height: 20px;
+	width: 20px;
+	position: relative;
+	top: 0;
+}
+
+#workbenchOptions .optionsCard .radioSection {
+	text-align: left;
 }
 
 #dropBox #workbenchOptions .dropBoxButton {
