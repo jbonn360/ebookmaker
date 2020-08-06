@@ -149,10 +149,32 @@ header input { /* SAVE button */
 
 #dropBox #message {
 	width: 80%;
-	/* max-width: 1200px; */
 	text-align: center;
-	pointer-events: none;
-	-ms-pointer-events: none;
+}
+
+#dropBox .dropBoxButton {
+	display: inline-flex;
+	margin: auto;
+	margin-top: 2%;
+	padding: 0 2rem;
+	background-color: #F78536;
+	color: white;
+	border: none;
+	border-radius: 7px;
+	font-size: 1.2rem;
+	font-family: inherit;
+	cursor: pointer;
+	/* pointer-events: auto; */
+}
+
+#dropBox .dropBoxButton:hover {
+	background-color: #E67D34;
+}
+
+#dropBox #dropButton img {
+	margin: auto;
+	margin-right: 0.5rem;
+	height: 1.05rem;
 }
 
 #dropBox #fileUploadedScreen {
@@ -167,21 +189,14 @@ header input { /* SAVE button */
 #dropBox #workbenchOptions{	
 	display: flex;
 	justify-content: center;
-	align-items: center;
-	
-	border-right: 2px dashed #F78536;
-	
+	align-items: center;	
+	border-right: 2px dashed #F78536;	
 }
 
 #dropBox #workbenchOptions #optionsWrapper {	
-	background-color: red; 
-	
 	display: flex;
-	/* justify-content: space-between; */
+	justify-content: space-between;
 	flex-direction: column;
- 	/* align-items: center; */
-	align-content: space-between;
-	flex-wrap: wrap;
 	
 	width: 80%;
 	height: 80%;
@@ -192,7 +207,7 @@ header input { /* SAVE button */
 	 justify-content: space-between;
 	 
 	 width: 100%;
-	 height: 60%;
+	 height: 65%;
 }
 
 #dropBox #workbenchOptions .optionsCard {
@@ -209,7 +224,7 @@ header input { /* SAVE button */
 }
 
 #dropBox #workbenchOptions .dropBoxButton {
-	height: 20%;
+	display: block;
 	width: 100%;
 	text-align: center;
 	padding: 0;
@@ -238,35 +253,6 @@ header input { /* SAVE button */
 	
 	padding: 0 0.3rem ;
 	font-size: 0.5rem;
-}
-
-#dropBox .dropBoxButton {
-	display: inline-flex;
-	margin: auto;
-	margin-top: 2%;
-	padding: 0 2rem;
-	background-color: #F78536;
-	color: white;
-	border: none;
-	border-radius: 7px;
-	font-size: 1.2rem;
-	font-family: inherit;
-	cursor: pointer;
-}
-
-#dropBox .dropBoxButton:hover {
-	background-color: #E67D34;
-}
-
-#dropBox #dropButton img {
-	margin: auto;
-	margin-right: 0.5rem;
-	height: 1.05rem;
-}
-
-/* remove me pl0X */
-.modal label {
-	color: black;
 }
 
 /* Workbench */
