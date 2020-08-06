@@ -164,37 +164,56 @@ header input { /* SAVE button */
 	grid-template-columns: 66% auto;
 }
 
-#dropBox #workbenchOptions{
+#dropBox #workbenchOptions{	
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	
 	border-right: 2px dashed #F78536;
-	/* padding: 5% 10%; */
+	
 }
 
-#dropBox #workbenchOptions #optionsWrapper {
+#dropBox #workbenchOptions #optionsWrapper {	
+	background-color: red; 
+	
+	display: flex;
+	/* justify-content: space-between; */
+	flex-direction: column;
+ 	/* align-items: center; */
+	align-content: space-between;
+	flex-wrap: wrap;
+	
 	width: 80%;
-	height: 90%;
-	margin: 5% 10%;
-	background-color: red;
+	height: 80%;
+}
+
+#dropBox #workbenchOptions #optionsWrapper #cardsWrapper {
+	 display: flex;
+	 justify-content: space-between;
+	 
+	 width: 100%;
+	 height: 60%;
 }
 
 #dropBox #workbenchOptions .optionsCard {
  	width: 45%;
-	height: 60%;
+	height: 100%;
 	border: 2px solid white;
 }
 
-#dropBox #workbenchOptions #presetOptionsCard {
-	float: left;
+#dropBox #workbenchOptions #presetOptionsCard{
+	/* flex: 50%;  */
 }
-
-#dropBox #workbenchOptions #customOptionsCard {
-	float: right;
+#dropBox #workbenchOptions #customOptionsCard{
+	/* flex: 50%;  */
 }
 
 #dropBox #workbenchOptions .dropBoxButton {
-	float: bottom;
 	height: 20%;
 	width: 100%;
 	text-align: center;
+	padding: 0;
+	margin: 0;
 }
 
 #dropBox #filePreview {
