@@ -62,8 +62,11 @@
 						<div id="workbenchOptions">
 							<div id="optionsWrapper">
 								<div id="cardsWrapper">
-									<div id="presetOptionsCard" class="optionsCard">	
-										<input type="radio"/>	
+									<div id="presetOptionsCard" onclick="selectCard()" class="optionsCard">	
+										<!-- <input type="radio"/>	 -->
+										<div class="customRadio">
+											<div class="radioSelected"></div>
+										</div>
 										<div class="cardBody">
 											<span>Target Device</span>																	
 											<img src="/img/DefaultDevice.svg"></img>
@@ -74,7 +77,9 @@
 										</div>									
 									</div>
 									<div id="customOptionsCard" class="optionsCard">
-										<input type="radio"/>	
+										<div class="customRadio">
+											<div class="radioSelected" style="display: none;"></div>
+										</div>
 									</div>
 								</div>
 								<div class="dropBoxButton">
