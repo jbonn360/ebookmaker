@@ -214,13 +214,13 @@ header input { /* SAVE button */
 	/* flex: 50%;  */
 }
 #dropBox #workbenchOptions #customOptionsCard{
-	/* flex: 50%;  */
+	/* text-align: left; */
 }
 
 #dropBox #workbenchOptions .optionsCard {
  	width: 47%;
 	border: 2px solid white;
-	padding: 2% 3%;
+	padding: 10% 3% 4%;
 	position: relative;
 	box-sizing: border-box;
 }
@@ -258,14 +258,21 @@ header input { /* SAVE button */
 	height: 100%;
 }
 
-.optionsCard .cardBody span{
+#customOptionsCard .cardBody {
+	justify-content: space-around;
+}
+
+.optionsCard .cardTitle{
 	text-align: left;
 	font-size: 0.85em;
 	margin-top: -2%; /* Cheap fix to compensate for the extra room in the span element */
-}					 /* which makes the text look like it's offset south too much */
+	position: absolute;/* which makes the text look like it's offset south too much */
+	left: 15px;
+	top: 10px;
+}					 
 
 #workbenchOptions .optionsCard img {
-	height: 40%;
+	height: 65%;
 }
 
 .optionsCard .cardBody select {
@@ -281,6 +288,17 @@ header input { /* SAVE button */
 	/* -webkit-appearance: none; */
   	-webkit-border-radius: 0px;
   	border-radius: 0px;
+  	height: 31px;
+}
+
+.optionsCard .cardBody input[type=text] {
+	background-color: transparent;
+	border: 2px solid white;
+	color: white;
+	width: 50%;
+	height: 25px;
+	margin-left: 5px;
+	font-family: 'Baloo Thambi 2', cursive;
 }
 
 .optionsCard .cardBody select option {
@@ -288,6 +306,11 @@ header input { /* SAVE button */
 	padding: 0;
 }
 
+.optionsCard .cardBody label {
+	display: inline-block;
+	width: 3em;	
+	font-size: 0.6em;
+}
 
 #dropBox #workbenchOptions .dropBoxButton {
 	display: block;

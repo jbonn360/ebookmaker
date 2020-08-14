@@ -14,18 +14,17 @@ $(function(){
 		console.log("haha element go click!");
 	});
 	
-	/*$("#dropBox").on("click", function(e){
-		$(".optionsCard").on("click", function(e){
-			$(".optionsCard #customRadio .radioSelected").hide();
-			console.log(e.target);
-		});
-	});*/
-	
 	$(".dropBoxButton").on("click", function(e){
 		console.log("haha button go click!");
 	});
 })
 
-function selectCard(){
-	console.log("haha selectCard() go haha!");
+function selectCard(id){
+	var cardSelector = "#" + id;
+	
+	$(".radioSelected").hide();
+	//$(".optionsCard").css("border-width", "2px");
+	
+	$(cardSelector + " .radioSelected").show();
+	//$(cardSelector).css("border-width", "3px");
 }
