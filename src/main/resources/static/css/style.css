@@ -220,7 +220,7 @@ header input { /* SAVE button */
 #dropBox #workbenchOptions .optionsCard {
  	width: 47%;
 	border: 2px solid white;
-	padding: 10% 3% 4%;
+	padding: 7% 3% 2%;
 	position: relative;
 	box-sizing: border-box;
 }
@@ -256,6 +256,8 @@ header input { /* SAVE button */
 	justify-content: space-between;
 	flex-direction: column;
 	height: 100%;
+	
+/* 	background-color:red; */
 }
 
 #customOptionsCard .cardBody {
@@ -289,6 +291,11 @@ header input { /* SAVE button */
   	-webkit-border-radius: 0px;
   	border-radius: 0px;
   	height: 31px;
+}
+
+.optionsCard .cardBody input {
+	text-align: center;
+	font-size: 0.6em;
 }
 
 .optionsCard .cardBody input[type=text] {
@@ -326,11 +333,26 @@ header input { /* SAVE button */
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	width: 100%;
+    box-sizing: border-box;
+}
+
+#dropBox #filePreview > div {
+	width: 100%;
 }
 
 #dropBox #filePreview img {
 	width: 40%;
 	margin-bottom: 5%;
+}
+
+#dropBox #filePreview #fileName {
+ 	  display: block;
+  width: 345px;
+  /* width: 99%; */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 #dropBox #removeFile {

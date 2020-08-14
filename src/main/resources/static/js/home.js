@@ -4,19 +4,6 @@ $(function(){
 	$("#message").on("click", function(e){
 		$("#dropBox").trigger("click");
 	});
-	
-	$(".optionsCard").on("click", function(e){
-		$(".optionsCard #customRadio .radioSelected").hide();
-		console.log(e.target);
-	});
-	
-	$("#workbenchOptions").on("click", function(e){
-		console.log("haha element go click!");
-	});
-	
-	$(".dropBoxButton").on("click", function(e){
-		console.log("haha button go click!");
-	});
 })
 
 function selectCard(id){
