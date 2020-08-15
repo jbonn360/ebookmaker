@@ -167,6 +167,10 @@ header input { /* SAVE button */
 	/* pointer-events: auto; */
 }
 
+#dropBox .dropBoxButton img{
+	margin-right: 10px;
+}
+
 #dropBox .dropBoxButton:hover {
 	background-color: #E67D34;
 }
@@ -175,6 +179,13 @@ header input { /* SAVE button */
 	margin: auto;
 	margin-right: 0.5rem;
 	height: 1.05rem;
+}
+
+#dropBox #errorMessage {
+	color: red;
+	font-size: 0.7em;
+	height: 1em;
+	margin-top: 0.5em;
 }
 
 #dropBox #fileUploadedScreen {
@@ -333,35 +344,38 @@ header input { /* SAVE button */
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	flex-direction: column;
 	width: 100%;
     box-sizing: border-box;
-}
-
-#dropBox #filePreview > div {
-	width: 100%;
+    overflow: hidden; /* Required for truncating the file name in case its too long */
 }
 
 #dropBox #filePreview img {
-	width: 40%;
-	margin-bottom: 5%;
+	width: 50%;
+	margin-bottom: 7%;
 }
 
-#dropBox #filePreview #fileName {
- 	  display: block;
-  width: 345px;
-  /* width: 99%; */
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+#dropBox #filePreview > span {
+	display:inline-block;
+	text-overflow: ellipsis;
+	width: 100%;
+	white-space: nowrap;
+	overflow: hidden;
 }
 
-#dropBox #removeFile {
+#dropBox #filePreview #removeFileWrapper{
+	text-align: right; 
+	width: 100%;
+	margin-bottom: 6%;
+	margin-top: -5%;
+}
+
+#removeFileWrapper #removeFile {
 	display: inline-block;
 	
 	background-color: red;	
 	border-radius: 5px;	
-	cursor: pointer;
-	margin-bottom: 12%;
+	cursor: pointer;	
 	
 	padding: 0 0.3rem ;
 	font-size: 0.5rem;

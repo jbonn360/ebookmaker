@@ -49,10 +49,11 @@
 							pages of scanned books to make them comfortably fit your eReader
 							device of choice.</span><br /> <br /> <span>Simply drop your
 							book into this area (or use the button below) and select your
-							device.</span><br /> <br />
+							device.</span><br /><br />		
 						<div class="dropBoxButton">
-							<img src="/img/Upload.svg" /> <span>Select File</span>
-						</div>
+							<img src="/img/Upload.svg" /><span>Select File</span>
+						</div><br/>
+						<div id="errorMessage"></div>							
 					</div>
 
 				</div>
@@ -104,22 +105,13 @@
 							</div>
 
 						</div>
-						<div id="filePreview">
-							<div>
-								<div style="text-align: right; margin-top: -5%">
-									<span id="removeFile" data-dz-remove>X</span>
-								</div>
-								<img data-dz-thumbnail src="img/FilePreview.svg" />
-								<div class="dz-details">
-									<div class="dz-filename">
-										<span id="fileName" data-dz-name></span>
+ 							<div id="filePreview">
+ 									<div id="removeFileWrapper">
+										<span id="removeFile" data-dz-remove>X</span>
 									</div>
-								</div>
-								<div class="dz-progress">
-									<span class="dz-upload" data-dz-uploadprogress></span>
-								</div>
-							</div>
-						</div>
+ 									<img data-dz-thumbnail src="img/FilePreview.svg" />
+									<span data-dz-name></span>
+ 							</div> 							
 					</div>
 				</div>
 			</div>

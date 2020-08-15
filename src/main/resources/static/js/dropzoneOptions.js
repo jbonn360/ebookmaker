@@ -22,77 +22,35 @@ $(function(){
 		  uploadMultiple: false,
 		  thumbnailWidth: 100,
 		  maxFilesize: 2,
-		  acceptedFiles: '.pdf',
+		  acceptedFiles: 'application/pdf',
 		  addRemoveLinks: false,
-		  size: 200,
-		  //previewTemplate: previewTemplate,
 		  previewTemplate: document.getElementById('template-preview').innerHTML,
 		  autoQueue: false, // Make sure the files aren't queued until manually added
 		  previewsContainer: "#dropBox", // Define the container to display the previews
 		  clickable: true, // Define the element that should be used as click trigger to select files.
-		 // clickable: "#dropButton",
 	});
 	
 	dropBox.on("addedfile", function(file) {
-			$("#message").hide();
-			//$("#template-preview").show();
-			//previewNode.show();
+		var fileExtensions = ['application/pdf'];
 		
-		  // Hookup the start button
-		  //file.previewElement.querySelector(".start").onclick = function() { myDropzone.enqueueFile(file); };
+		console.log(dropBox.files.length);
+		
+		if(dropBox.files.length <= 1){
+			if ($.inArray(file.type, fileExtensions) == -1) {
+				dropBox.removeFile(file);
+				$("#errorMessage").text("Sorry, only books in .pdf format are currently supported.");
+	        }else{
+	        	$("#errorMessage").text("");
+	        	$("#message").hide();
+	        }
+		}else{
+			dropBox.removeFile(file);
+		}
 	});
 	
 	dropBox.on("removedfile", function(file) {
-		$("#message").show();
-		//$("#template-preview").();
+		if(dropBox.files.length < 1){
+			$("#message").show();
+		}
+	});
 });
-})
-
-
-
-/*options.dropBox= {
-	url: '/upload',
-    paramName: "file",
-    autoProcessQueue: true,
-    uploadMultiple: false,
-    thumbnailWidth: 100,
-    maxFilesize: 2,
-    acceptedFiles: '.pdf',
-    addRemoveLinks: true,
-    size: 200,
-    previewTemplate: document.querySelector("#test"),
-    init: function() {        
-    	var dialog = $("#dialog");
-    	var dropzone = this;
-    	var fileName = null;
-    	
-        this.on("success", function(file, xhr, formData) {     	
-        	var responseData = formData.target;     
-
-        	// if file has been uploaded successfully
-        	if(responseData.status == 201){        		
-        		//this.blur();        		
-        		// show workbench options
-        		/*dialog.appendTo('body').modal({
-        			escapeClose : true,
-        			clickClose : false,
-        			showClose : true,
-        			fadeDuration: 100,
-        		});
-        		
-        		// get the file name into the form to be submitted
-        		var responseBody = JSON.parse(responseData.response);     
-        		fileName = responseBody.fileName;
-        		dialog.find("#fileName").val(fileName);*/ /*
-        	}
-        });
-
-        dialog.on($.modal.BEFORE_CLOSE, function(event, modal) {
-        	dropzone.removeAllFiles(true);
-        	
-        	if(fileName !== null){
-        		$.post("/remove", { 'fileName' : fileName });
-        	}        	
-	    });
-    }
-};    */  
