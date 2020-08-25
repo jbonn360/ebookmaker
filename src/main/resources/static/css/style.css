@@ -547,7 +547,7 @@ aside, main {
 		font-size: calc(12px + 1.2vh)
 	}
 	#homeContentContainer {
-		grid-template-rows: 80vh auto;
+		grid-template-rows: 85vh auto;
 		grid-gap: 50px;
 	}
 
@@ -556,17 +556,61 @@ aside, main {
 		grid-template-rows: 27% auto 27% auto 27%;
 		font-size: 1.2rem;		
 	}
+	
 	#illustrationsContainer div{
 		width: 84%;
 		margin: auto;
 	}
+	
 	.illustration img {
 		height: auto;		
 	}
-	.arrow img {
+	
+	#dropBox .arrow img {
 		transform: rotate(90deg);
-		width: 13% !important;
+		width: 13%;
 		margin-top: 8%;
 		margin-bottom: 12%;
 	}
+		
+	#dropBox #fileUploadedScreen{
+		grid-template-columns: 100%;
+		grid-template-rows: 5.5rem auto;
+	}
+	
+	#fileUploadedScreen #workbenchOptions{
+		grid-row: 2;
+		border: none;
+		border-top: 2px dashed #F78536;
+	}
+	
+	#fileUploadedScreen #filePreview{
+		grid-row: 1;
+		padding-left: 4%;
+		padding-right: 4%;
+	}
+	
+	#dropBox #workbenchOptions #optionsWrapper{
+		width: 92%;
+		height: 95%;
+	}
+	
+	#dropBox #workbenchOptions #optionsWrapper #cardsWrapper{
+		flex-direction: column;
+		height: 85%;
+	}
+	
+	#dropBox #workbenchOptions .optionsCard{
+		width: 100%;
+		height: 48%;
+	}
+	
+	#dropBox #filePreview img{
+		display: none;
+	}
+	
+	#dropBox #filePreview {
+		font-size: 1.1rem;
+	}
+	
 }
