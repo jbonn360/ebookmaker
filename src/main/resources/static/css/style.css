@@ -234,6 +234,7 @@ header input { /* SAVE button */
 	padding: 7% 3% 2%;
 	position: relative;
 	box-sizing: border-box;
+	border-radius: 5px;
 }
 
 .optionsCard .customRadio {
@@ -317,6 +318,10 @@ header input { /* SAVE button */
 	height: 25px;
 	margin-left: 5px;
 	font-family: 'Baloo Thambi 2', cursive;
+}
+
+.optionsCard .cardBody input[type=text], .optionsCard .cardBody select {
+	border-radius: 3px;
 }
 
 .optionsCard .cardBody select option {
