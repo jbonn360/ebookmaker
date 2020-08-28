@@ -59,8 +59,8 @@ $(function(){
 		}else{
 			// custom selected			
 			device = "custom";
-			width = $("#dimensions #width").val();
-			height = $("#dimensions #height").val();			
+			width = $(".dimensions #width").val();
+			height = $(".dimensions #height").val();			
 		}
 		
 		formData.append("device", device);
