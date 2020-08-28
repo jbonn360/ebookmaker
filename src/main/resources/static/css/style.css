@@ -231,7 +231,7 @@ header input { /* SAVE button */
 #dropBox #workbenchOptions .optionsCard {
  	width: 47%;
 	border: 2px solid white;
-	padding: 7% 3% 2%;
+	padding: 13% 3% 2%;
 	position: relative;
 	box-sizing: border-box;
 	border-radius: 5px;
@@ -286,7 +286,7 @@ header input { /* SAVE button */
 }					 
 
 #workbenchOptions .optionsCard img {
-	height: 65%;
+	height: 55%;
 }
 
 .optionsCard .cardBody select {
@@ -333,6 +333,10 @@ header input { /* SAVE button */
 	display: inline-block;
 	width: 3em;	
 	font-size: 0.6em;
+}
+
+.optionsCard .cardBody .dimensions {
+	margin-top: -16%;
 }
 
 #dropBox #workbenchOptions .dropBoxButton {
@@ -591,23 +595,25 @@ aside, main {
 	
 	#fileUploadedScreen #filePreview{
 		grid-row: 1;
-		padding-left: 4%;
-		padding-right: 4%;
+		padding-left: 6%;
+		padding-right: 6%;
 	}
 	
 	#dropBox #workbenchOptions #optionsWrapper{
-		width: 92%;
-		height: 95%;
+		width: 88%;
+		height: 93%;
 	}
 	
 	#dropBox #workbenchOptions #optionsWrapper #cardsWrapper{
 		flex-direction: column;
-		height: 85%;
+		height: 88%;
 	}
 	
 	#dropBox #workbenchOptions .optionsCard{
 		width: 100%;
 		height: 48%;
+		padding-top: 18%;
+		padding-bottom: 4%;
 	}
 	
 	#dropBox #filePreview img{
@@ -619,7 +625,33 @@ aside, main {
 	}
 	
 	#dropBoxWrapper .dz-started{
-		height: 700px;
+		/* height: 700px; */
+	}
+	
+	.optionsCard .cardTitle {
+		font-size: 1.2em;
+	}
+	
+	.optionsCard .cardBody select{
+		height: 38px;
+	}
+	
+	.optionsCard .cardBody input[type=text] {
+		height: 30px;
+	}
+	
+	.optionsCard .cardBody label, 
+	.optionsCard .cardBody select, 
+	.optionsCard .cardBody input[type=text]{
+		font-size: 0.9em;
+	}
+	
+	.optionsCard .cardBody .dimensions {
+		margin-top: -11%;
+	}
+	
+	.optionsCard .cardBody .dimensions div:first-child{
+		padding-bottom: 10px;
 	}
 	
 }
