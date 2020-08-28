@@ -16,27 +16,7 @@ function selectCard(id){
 	//$(cardSelector).css("border-width", "3px");
 }
 
-function goToWorkbench(){
-	var presetOptionsCardRadioSelected = $("#presetOptionsCard .customRadio .radioSelected");
-	var fileName = $("#fileName").val();		
-	var url = "/workbench?fileName=" + fileName;
-	
-	console.log($("#fileName"));
-	
-	console.log("2");
-	
-	if(presetOptionsCardRadioSelected.is(":visible")){
-		// preset selected
-		var deviceId = $("#device").val();
-		url += "&device=" + deviceId;
-	}else{
-		// custom selected					
-		var width = $("#dimensions #width").val();
-		var height = $("#dimensions #height").val();			
-		url += "&device=custom&width=" + width + "&height=" + height;
-	}
-	
-	console.log("1");
-	
-    window.location.href = url; 
+function uploadFile(){	
+	var dropZoneObj = Dropzone.forElement("#dropBox");	
+	dropZoneObj.processQueue();
 }

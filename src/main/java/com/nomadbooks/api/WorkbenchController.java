@@ -37,15 +37,15 @@ public class WorkbenchController {
 	}
 	
 	@GetMapping("/workbench")	
-	public String test(String fileName, String device, ModelMap modelMap) throws IOException {		
-		final Resource document = storageService.loadAsResource(fileName);
+	public String test(String file, int width, int height, ModelMap modelMap) throws IOException {		
+		final Resource document = storageService.loadAsResource(file);
 		
 		documentService.setDocument(document);
 		
 		List<String> images = documentService.getDocumentPagesImageData();
 		
 		modelMap.addAttribute("pages", images);
-		modelMap.addAttribute("device", device);
+		//modelMap.addAttribute("device", device);
 		
 		return "workbench";
 	}

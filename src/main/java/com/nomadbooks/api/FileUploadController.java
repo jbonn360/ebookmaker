@@ -38,15 +38,23 @@ public class FileUploadController {
 
 	@ResponseBody
 	@PostMapping("/upload")
-	public ResponseEntity<Object> handleFileUpload(@RequestParam("file") MultipartFile file) {	
+	public ResponseEntity<Object> handleFileUpload(@RequestParam("file") MultipartFile file, String device, int width, int height) {
 		String generatedFileName = storageService.store(file);
-		
+
+		if (!device.equals("custom")) {
+			width = 400;
+			height = 600;
+		}
+
+		String workbenchUrl = String.format("/workbench?file=%s&width=%d&height=%d", generatedFileName, width, height);
+
 		JSONObject json = new JSONObject();
-		json.put("fileName", generatedFileName);
-		
+		json.put("callback", workbenchUrl);
+
 		return new ResponseEntity<Object>(json.toString(), HttpStatus.CREATED);
+
 	}
-	
+
 	@PostMapping("/remove")
 	public void removeUploadedFile(@RequestParam("fileName") String fileName) {
 		storageService.delete(fileName);
@@ -56,11 +64,12 @@ public class FileUploadController {
 	@ResponseBody
 	public ResponseEntity<Resource> serveFile(@PathVariable String filename) {
 		Resource file = storageService.loadAsResource(filename);
-		
-		return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
-				"attachment; filename=\"" + file.getFilename() + "\"").body(file);
+
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.getFilename() + "\"")
+				.body(file);
 	}
-	
+
 	@ExceptionHandler(StorageFileNotFoundException.class)
 	public ResponseEntity<?> handleStorageFileNotFound(StorageFileNotFoundException exc) {
 		return ResponseEntity.notFound().build();

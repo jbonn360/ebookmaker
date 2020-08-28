@@ -52,7 +52,7 @@ header select { /* Preview DDL */
 	background-color: #3E6B89;
 	color: white;
 	border: none;
-	border-radius: 6px;
+	border-radius: 3px;
 	text-align: center;
 	text-align-last: center;
 	font-size: 15px;
@@ -622,10 +622,6 @@ aside, main {
 	
 	#dropBox #filePreview {
 		font-size: 1.1rem;
-	}
-	
-	#dropBoxWrapper .dz-started{
-		/* height: 700px; */
 	}
 	
 	.optionsCard .cardTitle {

@@ -1,31 +1,24 @@
 Dropzone.autoDiscover = false;
 $(function(){
 	var previewNode = $("#template");
-	//previewNode.id = "";
-	
-	//console.log(previewNode.parent().html());
 	
 	var previewTemplate = previewNode.parent().html();
 	
 	var previewNode2 = $("#previews");
-	//previewNode.parentNode.removeChild(previewNode);
-	
-	//console.log(previewTemplate);
-	//console.log($("#previews").html());
 	
 	var dropBoxElement = document.querySelector("#dropBox");
 	
 	var dropBox = new Dropzone(dropBoxElement, { // Make the whole body a dropzone
-		  url: "/target-url", // Set the url
+		  url: "/upload", // Set the url
 		  paramName: "file",
-		  autoProcessQueue: true,
+		  autoProcessQueue: false,
 		  uploadMultiple: false,
 		  thumbnailWidth: 100,
 		  maxFilesize: 2,
 		  acceptedFiles: 'application/pdf',
 		  addRemoveLinks: false,
 		  previewTemplate: document.getElementById('template-preview').innerHTML,
-		  autoQueue: false, // Make sure the files aren't queued until manually added
+		  autoQueue: true, // Make sure the files aren't queued until manually added
 		  previewsContainer: "#dropBox", // Define the container to display the previews
 		  clickable: true, // Define the element that should be used as click trigger to select files.
 	});
@@ -52,5 +45,30 @@ $(function(){
 		if(dropBox.files.length < 1){
 			$("#message").show();
 		}
+	});
+	
+	dropBox.on('sending', function(file, xhr, formData) {
+		var presetOptionsCardRadioSelected = $("#presetOptionsCard .customRadio .radioSelected");	
+		var device = "";
+		var width = -1;
+		var height = -1;
+		
+		if(presetOptionsCardRadioSelected.is(":visible")){
+			// preset selected
+			device = $("#device").val();
+		}else{
+			// custom selected			
+			device = "custom";
+			width = $("#dimensions #width").val();
+			height = $("#dimensions #height").val();			
+		}
+		
+		formData.append("device", device);
+		formData.append("width", width);
+		formData.append("height", height);
+	});
+	
+	dropBox.on("success", function(file, response) {
+		window.location.replace(response.callback);
 	});
 });
