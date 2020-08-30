@@ -20,6 +20,7 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.PDResources;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.common.PDStream;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.util.Matrix;
@@ -38,6 +39,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import com.nomadbooks.model.CroppedPage;
+import com.nomadbooks.model.ScreenSize;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.utils.Utils;
 
@@ -149,24 +151,25 @@ public class DocumentProcessingService {
 		return new ArrayList<String>();
 	}
 
-	public void processDocument(WorkbenchData data) throws IOException {
+	public byte[] processDocument(WorkbenchData data) throws IOException {
 		PDDocument source = PDDocument.load(document.getInputStream());
 
 		List<PDPage> pages = new ArrayList<PDPage>();
 		source.getDocumentCatalog().getPages().forEach(pages::add);
 
 		// kindle only - TODO: turn into enum
-		float screenWidth = 3.56f * 300;
-		float screenHeight = 4.8f * 300;
+		//float screenWidth = 3.56f * 300;
+		//float screenHeight = 4.8f * 300;		
+		final ScreenSize screenSize = data.getScreenSize();
 
 		// set the white 'background' page size equal to device screen size
-		PDPage backgroundPage = new PDPage(new PDRectangle(screenWidth, screenHeight));
+		PDPage backgroundPage = new PDPage(new PDRectangle(screenSize.getWidth(), screenSize.getHeight()));
 		PDDocument target = new PDDocument();
 		PDPageContentStream contentStream = null;
 
 		for (int i = 0; i < data.getPages().size(); i++) {
 			for (int j = 0; j < data.getPages().get(i).getCrops().size(); j++) {
-				backgroundPage = new PDPage(new PDRectangle(screenWidth, screenHeight));
+				backgroundPage = new PDPage(new PDRectangle(screenSize.getWidth(), screenSize.getHeight()));
 				backgroundPage.setResources(new PDResources());
 
 				target.addPage(backgroundPage);
@@ -181,19 +184,24 @@ public class DocumentProcessingService {
 				float contentPageWidth = contentPage.getBBox().getWidth();
 				float contentPageHeight = contentPage.getBBox().getHeight();
 
-				performTransformations(data, i, j, screenWidth, screenHeight, contentStream, contentPageWidth,
+				performTransformations(data, i, j, screenSize.getWidth(), screenSize.getHeight(), contentStream, contentPageWidth,
 						contentPageHeight);
 
 				contentStream.drawForm(contentPage);
 				contentStream.close();
 			}
 		}
-
-		target.save("C:\\Users\\bonnj094\\Desktop\\test - pdfbox.pdf");
+		
+		//target.save("C:\\Users\\bonnj094\\Desktop\\test - pdfbox.pdf");
 		//target.save("C:\\Users\\bonnj094\\Desktop\\An Enquiry - Fixed.pdf");
 		// target.save("/home/nitsuj/Desktop/An Enquiry - Fixed.pdf");
+		final PDStream pdStream = new PDStream(target);
+		final byte[] result = pdStream.toByteArray();
+		
 		target.close();
 		source.close();
+		
+		return result;
 	}
 
 	private void performTransformations(WorkbenchData data, int pageNumber, int cropNumber, float screenWidth,

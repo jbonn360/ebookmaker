@@ -1,8 +1,10 @@
 $(function() {
 	// // ------------------------------------------------ INIT VARIABLES -----------------------------------------------------------------
-	const DEBUG = true;
-	const DEVICE = "kindle";
-	const ASPECT_RATIO = getAspectRatio(DEVICE);
+	//const DEBUG = true;
+	//const DEVICE = "kindle";
+	const DEVICE_WIDTH = getUrlVars()["width"];
+	const DEVICE_HEIGHT = getUrlVars()["height"];
+	const ASPECT_RATIO = getAspectRatio(DEVICE_WIDTH, DEVICE_HEIGHT);
 	
 	// containers of the stage(canvas)
 	const container = $('#konvaContainer');
@@ -79,7 +81,7 @@ $(function() {
 		//console.log(currentPage.getTransform().m);
 		//console.log(stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector));
 		//REMOVE ME PL0X		
-		console.log(currentPage);
+		//console.log(currentPage);
 	});
 	
 	// --------------------------------------------------- KONVA INIT --------------------------------------------------------------
@@ -406,13 +408,17 @@ $(function() {
 				viewPort : BASE_VIEW_PORT,			
 				pages: WORKSPACE_DATA,
 				matrix: getRelativeMatrix(),
+				screenSize: {
+					width: DEVICE_WIDTH,
+					height: DEVICE_HEIGHT,
+				}
 			}
 			
 			$.ajax({				
 				type : "POST",
-				url : "/processData",
+				url : "/download",
 				contentType : "application/json",
-				data: JSON.stringify(workbenchData),
+				data: { workbenchData: JSON.stringify(workbenchData), targetDir: "C:\Users\jbonn\Desktop\success.pdf"} ,
 			});
 		});
 	}
@@ -624,12 +630,14 @@ $(function() {
 	}
 	
 	// viewport & device related methods
-	function getAspectRatio(device){
-		var aspectRatio = 1;
+	function getAspectRatio(width, height){
+		//var aspectRatio = 1;
 		
-		if (device == "kindle") {
-			aspectRatio = 1.35074626866;
-		}
+		//if (device == "kindle") {
+		//	aspectRatio = 1.35074626866;
+		//}
+		
+		var aspectRatio = height / width;
 		
 		return aspectRatio;
 	}
@@ -727,5 +735,20 @@ $(function() {
 			width: dottedCropRect.width(),
 			height: dottedCropRect.height(),		
 		};	
-	}	
+	}
+	
+	// ----------------------------------------- UTILS ------------------------------------------------------------------
+	
+	function getUrlVars()
+	{
+	    var vars = [], hash;
+	    var hashes = window.location.href.slice(window.location.href.indexOf('?') + 1).split('&');
+	    for(var i = 0; i < hashes.length; i++)
+	    {
+	        hash = hashes[i].split('=');
+	        vars.push(hash[0]);
+	        vars[hash[0]] = hash[1];
+	    }
+	    return vars;
+	}
 });

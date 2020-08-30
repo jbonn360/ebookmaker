@@ -13,11 +13,15 @@ public class WorkbenchData {
 	
 	@JsonProperty("matrix")
 	private List<Number> matrix;
+	
+	@JsonProperty("screenSize")
+	private ScreenSize screenSize;
 
-	public WorkbenchData(ViewPort viewPort, List<BookPage> pages, List<Number> matrix) {
+	public WorkbenchData(ViewPort viewPort, List<BookPage> pages, List<Number> matrix, ScreenSize screenSize) {
 		this.viewPort = viewPort;
 		this.pages = pages;
 		this.matrix = matrix;
+		this.screenSize = screenSize;
 	}
 
 	public ViewPort getViewPort() {
@@ -31,6 +35,8 @@ public class WorkbenchData {
 	public List<Number> getMatrix() {
 		return matrix;
 	}
-	
-	
+
+	public ScreenSize getScreenSize() {
+		return screenSize;
+	}
 }

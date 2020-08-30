@@ -1,6 +1,7 @@
 package com.nomadbooks.api;
 
 import java.io.IOException;
+import java.util.Map;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.nomadbooks.exception.StorageFileNotFoundException;
+import com.nomadbooks.model.ScreenSize;
 import com.nomadbooks.service.StorageService;
+import com.nomadbooks.utils.Utils;
 
 @Controller
 //@RestController
@@ -38,15 +41,17 @@ public class FileUploadController {
 
 	@ResponseBody
 	@PostMapping("/upload")
-	public ResponseEntity<Object> handleFileUpload(@RequestParam("file") MultipartFile file, String device, int width, int height) {
+	public ResponseEntity<Object> handleFileUpload(@RequestParam("file") MultipartFile file, String device, float width, float height) {
 		String generatedFileName = storageService.store(file);
 
 		if (!device.equals("custom")) {
-			width = 400;
-			height = 600;
+			Map<String, ScreenSize> supprtedDevices = new Utils().getDeviceScreenSizeList();
+			ScreenSize deviceSize = supprtedDevices.get(device);
+			width = deviceSize.getWidth();
+			height = deviceSize.getHeight();
 		}
 
-		String workbenchUrl = String.format("/workbench?file=%s&width=%d&height=%d", generatedFileName, width, height);
+		String workbenchUrl = String.format("/workbench?file=%s&width=%.2f&height=%.2f", generatedFileName, width, height);
 
 		JSONObject json = new JSONObject();
 		json.put("callback", workbenchUrl);
