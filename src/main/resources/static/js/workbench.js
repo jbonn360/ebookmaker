@@ -418,7 +418,7 @@ $(function() {
 				type : "POST",
 				url : "/download",
 				contentType : "application/json",
-				data: { workbenchData: JSON.stringify(workbenchData), targetDir: "C:\Users\jbonn\Desktop\success.pdf"} ,
+				data: JSON.stringify(workbenchData) /*{ workbenchData: JSON.stringify(workbenchData), targetDir: "C:\Users\jbonn\Desktop\success.pdf"} ,*/
 			});
 		});
 	}

@@ -195,13 +195,16 @@ public class DocumentProcessingService {
 		//target.save("C:\\Users\\bonnj094\\Desktop\\test - pdfbox.pdf");
 		//target.save("C:\\Users\\bonnj094\\Desktop\\An Enquiry - Fixed.pdf");
 		// target.save("/home/nitsuj/Desktop/An Enquiry - Fixed.pdf");
-		final PDStream pdStream = new PDStream(target);
-		final byte[] result = pdStream.toByteArray();
+		//final PDStream pdStream = new PDStream(target);
+		//final byte[] result = pdStream.toByteArray();
+		
+		ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();		
+		target.save(byteArrayOutputStream);
 		
 		target.close();
 		source.close();
 		
-		return result;
+		return byteArrayOutputStream.toByteArray();
 	}
 
 	private void performTransformations(WorkbenchData data, int pageNumber, int cropNumber, float screenWidth,

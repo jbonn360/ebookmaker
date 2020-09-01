@@ -17,6 +17,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.itextpdf.text.DocumentException;
@@ -48,29 +49,25 @@ public class WorkbenchController {
 	}
 
 	@PostMapping("/download")
-	public ResponseEntity<Resource> downloadBook(@RequestParam("workbenchData") WorkbenchData data,
-			@RequestParam("targetDir") String targetDirectory) throws IOException, DocumentException {		
-		final byte[] processedBookData = documentService.processDocument(data);	
-		
+//	public ResponseEntity<Resource> downloadBook(@RequestParam("workbenchData") WorkbenchData data,
+//			@RequestParam("targetDir") String targetDirectory) throws IOException, DocumentException {	
+	public ResponseEntity<Resource> downloadBook(@RequestBody WorkbenchData data)
+			throws IOException, DocumentException {
+		final byte[] processedBookData = documentService.processDocument(data);
+
 		// https://stackoverflow.com/questions/35680932/download-a-file-from-spring-boot-rest-service
-		File file = new File("blabla.pdf");
-		
-		File bookFile = new F
-		
 		HttpHeaders header = new HttpHeaders();
-        header.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=img.jpg");
-        header.add("Cache-Control", "no-cache, no-store, must-revalidate");
-        header.add("Pragma", "no-cache");
-        header.add("Expires", "0");
-        
-        Path path = Paths.get(file.getAbsolutePath());
-        ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
-		
-		return ResponseEntity.ok()
-	            .headers(header)
-	            .contentLength(file.length())
-	            .contentType(MediaType.APPLICATION_OCTET_STREAM)
-	            .body(resource);
+		header.add(HttpHeaders.CONTENT_TYPE, "application/download");
+		header.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=test.pdf");
+		header.add("Cache-Control", "no-cache, no-store, must-revalidate");
+		header.add("Pragma", "no-cache");
+		header.add("Expires", "0");
+
+		// Path path = Paths.get(file.getAbsolutePath());
+		ByteArrayResource resource = new ByteArrayResource(processedBookData);
+
+		return ResponseEntity.ok().headers(header).contentLength(processedBookData.length)
+				.contentType(MediaType.APPLICATION_OCTET_STREAM).body(resource);
 	}
 
 }
