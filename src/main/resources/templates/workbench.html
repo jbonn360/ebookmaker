@@ -16,6 +16,7 @@
 	<script th:inline="javascript">
 		var pageImageData = [[${pages}]];
 	</script>	
+	<script src="http://danml.com/js/download2.js"></script>	
 	<script type="text/javascript" src="/js/workbench.js"></script>
 </head>
 
@@ -27,8 +28,11 @@
 				<option>Preview Mode</option>
 				<option>Overlay</option>
 				<option>Scroll</option>
-			</select>			
-			<input id="btnSave" type="submit" value="SAVE" />
+			</select>	
+			<form action="/downloadTest" method="post">
+				<input id="btnTest" type="submit" value="TEST" />
+			</form>		
+			<!-- <input id="btnSave" type="submit" value="SAVE" /> -->
 		</header>
   		<div id='workspaceMain'>
  			<aside>

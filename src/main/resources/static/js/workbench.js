@@ -397,6 +397,23 @@ $(function() {
 		});
 	}
 	
+	//initTestButton();
+	function initTestButton(){
+		$("#btnTest").click(function(event) {
+			event.preventDefault();
+			$.ajax({				
+				type : "GET",
+				url : "/downloadTest",
+				//contentType : "application/json",
+				//data: JSON.stringify(workbenchData),
+				/*success: function(result, textStatus, request){
+					download(result, "testest.pdf", "application/pdf");
+				}*/
+			});
+		});
+	}
+	
+// check this out: https://stackoverflow.com/questions/993834/adding-post-parameters-before-submit/993897	
 	function initSaveButton(){
 		$("#btnSave").click(function(event) {
 			event.preventDefault();
@@ -418,7 +435,40 @@ $(function() {
 				type : "POST",
 				url : "/download",
 				contentType : "application/json",
-				data: JSON.stringify(workbenchData) /*{ workbenchData: JSON.stringify(workbenchData), targetDir: "C:\Users\jbonn\Desktop\success.pdf"} ,*/
+				data: JSON.stringify(workbenchData),
+				success: function(result, textStatus, request){
+					//console.log(result);
+					
+					//black boxes
+					//var blob=new Blob([result]);
+				    //var link=document.createElement('a');
+				    //link.href=window.URL.createObjectURL(blob);
+				    //link.download="aqaq.pdf";
+				    //link.click();
+					
+					// black boxes
+					download(result, "bad.pdf", "application/pdf");
+					
+					//var type = request.getResponseHeader('Content-Type');
+					//console.log(type);
+					
+					//var blob = new Blob([result], { type: type });
+					//var downloadUrl = URL.createObjectURL(blob);
+					//console.log(downloadUrl);
+					
+					// use HTML5 a[download] attribute to specify filename
+	                //var a = document.createElement("a");
+	                // safari doesn't support this yet
+	                //if (typeof a.download === 'undefined') {
+	                //    window.location = downloadUrl;
+	               // } else {
+	                //    a.href = downloadUrl;
+	               //     a.download = filename;
+	                //    document.body.appendChild(a);
+	                //    a.click();
+	                //}
+				}
+				//success: download.bind(result, "blee.pdf", "application/pdf")
 			});
 		});
 	}
