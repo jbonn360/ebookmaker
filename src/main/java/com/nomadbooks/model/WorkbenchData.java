@@ -17,6 +17,8 @@ public class WorkbenchData {
 	@JsonProperty("screenSize")
 	private ScreenSize screenSize;
 
+	public WorkbenchData() { }
+	
 	public WorkbenchData(ViewPort viewPort, List<BookPage> pages, List<Number> matrix, ScreenSize screenSize) {
 		this.viewPort = viewPort;
 		this.pages = pages;

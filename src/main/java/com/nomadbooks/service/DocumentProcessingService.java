@@ -306,6 +306,10 @@ public class DocumentProcessingService {
 		}
 		return null;
 	}
+	
+	public Resource getDocument() {
+		return document;
+	}
 
 	public void setDocument(Resource document) {
 		this.document = document;

@@ -15,6 +15,10 @@ public class ViewPort {
 	@JsonProperty("height")
 	private float height;
 	
+	public ViewPort() {
+		
+	}
+	
 	public ViewPort(float x, float y, float height, float width) {
 		this.x = x;
 		this.y = y;

@@ -5,8 +5,8 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class BookPage {
-	@JsonProperty("imageData")
-	private String imageData;
+	@JsonProperty("image")
+	private Object image;
 	
 	@JsonProperty("width")
 	private float width;
@@ -17,8 +17,8 @@ public class BookPage {
 	@JsonProperty("crops")
 	private List<CroppedPage> crops;
 
-	public String getImageData() {
-		return imageData;
+	public Object getImageData() {
+		return image;
 	}
 
 	public float getWidth() {

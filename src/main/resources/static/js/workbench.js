@@ -398,7 +398,7 @@ $(function() {
 	}
 	
 	//initTestButton();
-	function initTestButton(){
+/*	function initTestButton(){
 		$("#btnTest").click(function(event) {
 			event.preventDefault();
 			$.ajax({				
@@ -406,20 +406,19 @@ $(function() {
 				url : "/downloadTest",
 				//contentType : "application/json",
 				//data: JSON.stringify(workbenchData),
-				/*success: function(result, textStatus, request){
+				success: function(result, textStatus, request){
 					download(result, "testest.pdf", "application/pdf");
-				}*/
+				}
 			});
 		});
-	}
+	}*/
 	
 // check this out: https://stackoverflow.com/questions/993834/adding-post-parameters-before-submit/993897	
 	function initSaveButton(){
 		$("#btnSave").click(function(event) {
 			event.preventDefault();
 			
-			var customMatrix = getRelativeMatrix();
-			
+			var customMatrix = getRelativeMatrix();			
 			
 			var workbenchData = {
 				viewPort : BASE_VIEW_PORT,			
@@ -429,47 +428,45 @@ $(function() {
 					width: DEVICE_WIDTH,
 					height: DEVICE_HEIGHT,
 				}
-			}
+			};
 			
-			$.ajax({				
-				type : "POST",
-				url : "/download",
-				contentType : "application/json",
-				data: JSON.stringify(workbenchData),
-				success: function(result, textStatus, request){
-					//console.log(result);
-					
-					//black boxes
-					//var blob=new Blob([result]);
-				    //var link=document.createElement('a');
-				    //link.href=window.URL.createObjectURL(blob);
-				    //link.download="aqaq.pdf";
-				    //link.click();
-					
-					// black boxes
-					download(result, "bad.pdf", "application/pdf");
-					
-					//var type = request.getResponseHeader('Content-Type');
-					//console.log(type);
-					
-					//var blob = new Blob([result], { type: type });
-					//var downloadUrl = URL.createObjectURL(blob);
-					//console.log(downloadUrl);
-					
-					// use HTML5 a[download] attribute to specify filename
-	                //var a = document.createElement("a");
-	                // safari doesn't support this yet
-	                //if (typeof a.download === 'undefined') {
-	                //    window.location = downloadUrl;
-	               // } else {
-	                //    a.href = downloadUrl;
-	               //     a.download = filename;
-	                //    document.body.appendChild(a);
-	                //    a.click();
-	                //}
-				}
-				//success: download.bind(result, "blee.pdf", "application/pdf")
-			});
+			var form;
+		    form = $('<form/>', {
+		        action: "/download",
+		        //enctype:'text/plain',
+		        //enctype:'application/json',
+		        method: "POST",
+		        style: 'display: none;',
+		    });
+		    	        
+		    console.log(form);
+		    
+            $('<input />', { 
+            	type: 'hidden', 
+            	name: "workbenchData",             	
+            	value: JSON.stringify(workbenchData)
+            	//value: workbenchData
+            }).appendTo(form);
+		    
+            form.appendTo('body').submit();
+			
+//			$.ajax({				
+//				type : "POST",
+//				url : "/download1",
+//				contentType : "application/json",
+//				data: JSON.stringify(workbenchData),
+//				/*success: function(result, textStatus, request){					
+//					var blob=new Blob([result]);
+//				    var link=document.createElement('a');
+//				    link.href=window.URL.createObjectURL(blob);
+//				    link.download="aqaq.pdf";
+//				    link.click();
+//				}*/
+//				success: function(result){
+//					console.log(result);
+//					//window.location.href=
+//				}
+//			});
 		});
 	}
 	

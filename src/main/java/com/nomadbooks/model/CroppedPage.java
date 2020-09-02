@@ -19,6 +19,10 @@ public class CroppedPage {
 	@JsonProperty("scaleY")
 	private float scaleY;
 	
+	public CroppedPage() {
+		
+	}
+	
 	public CroppedPage(float x, float y, float rotation, float scaleX, float scaleY) {
 		this.x = x;
 		this.y = y;

@@ -16,6 +16,10 @@ public class ScreenSize {
 	public float getHeight() {
 		return height;
 	}
+	
+	public ScreenSize() {
+		
+	}
 
 	public ScreenSize(float width, float height) {
 		this.width = width;
