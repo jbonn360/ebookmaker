@@ -1,29 +1,19 @@
 package com.nomadbooks.api;
 
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 
-import org.apache.commons.io.FileUtils;
+import javax.servlet.http.HttpServletRequest;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -58,20 +48,24 @@ public class WorkbenchController {
 	@PostMapping("/download")
 //	public ResponseEntity<Resource> downloadBook(@RequestBody WorkbenchData data)
 //	public ResponseEntity<Resource> downloadBook(@RequestParam("workbenchData") WorkbenchData data)
-	public ResponseEntity<Resource> downloadBook(@RequestParam("workbenchData") String dataString)
-			throws IOException, DocumentException {
+	public ResponseEntity<Resource> downloadBook(@RequestParam("workbenchData") String dataString,
+			HttpServletRequest request) throws IOException, DocumentException {
 		// parsing the json string
 		final WorkbenchData workbenchData = new ObjectMapper().readValue(dataString, WorkbenchData.class);
 
 		// processing the workbench data
 		final byte[] processedBookData = documentService.processDocument(workbenchData);
+
+		final String deviceId = request.getSession().getAttribute("device").toString();
+		final String originalFileName = request.getSession().getAttribute("fileName").toString();
 		
-		final String documentName = documentService.getDocument().getFilename();
+		final String documentName = documentService
+				.getDocumentNameForDownload(originalFileName, deviceId);
 
 		// https://stackoverflow.com/questions/35680932/download-a-file-from-spring-boot-rest-service
 		HttpHeaders header = new HttpHeaders();
 		header.add(HttpHeaders.CONTENT_TYPE, "application/download"); // can also set to pdf
-		header.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=test.pdf");
+		header.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + documentName);
 		header.add("Cache-Control", "no-cache, no-store, must-revalidate");
 		header.add("Pragma", "no-cache");
 		header.add("Expires", "0");
@@ -80,45 +74,4 @@ public class WorkbenchController {
 
 		return ResponseEntity.ok().headers(header).contentLength(processedBookData.length).body(resource);
 	}
-
-	@RequestMapping(value = "/download1", method = RequestMethod.POST)
-	public ResponseEntity<byte[]> getPDF(@RequestBody WorkbenchData data) throws IOException {
-		byte[] contents = documentService.processDocument(data);
-
-		FileUtils.writeByteArrayToFile(new File("C:\\Users\\jbonn\\Desktop\\good.pdf"), contents);
-
-		HttpHeaders headers = new HttpHeaders();
-		// headers.setContentType(MediaType.APPLICATION_PDF);
-		headers.add(HttpHeaders.CONTENT_TYPE, "application/pdf; charset=windows-1252");
-		// Here you have to set the actual filename of your pdf
-		String filename = "output.pdf";
-		// headers.setContentDispositionFormData(filename, filename);
-		headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=test.pdf");
-		headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
-		ResponseEntity<byte[]> response = new ResponseEntity<>(contents, headers, HttpStatus.OK);
-		return response;
-	}
-
-	@RequestMapping(value = "/downloadTest", method = RequestMethod.POST)
-	public ResponseEntity<byte[]> getPDFTest() throws IOException {
-		// byte[] contents = documentService.processDocument(data);
-
-		// FileUtils.writeByteArrayToFile(new
-		// File("C:\\Users\\jbonn\\Desktop\\good.pdf"), contents);
-
-		File file = new File("C:\\Users\\bonnj094\\Desktop\\Test.pdf");
-		byte[] contents = FileUtils.readFileToByteArray(file);
-
-		HttpHeaders headers = new HttpHeaders();
-		// headers.setContentType(MediaType.APPLICATION_PDF);
-		headers.add(HttpHeaders.CONTENT_TYPE, "application/pdf; charset=windows-1252");
-		// Here you have to set the actual filename of your pdf
-		String filename = "output.pdf";
-		// headers.setContentDispositionFormData(filename, filename);
-		headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=test.pdf");
-		headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
-		ResponseEntity<byte[]> response = new ResponseEntity<>(contents, headers, HttpStatus.OK);
-		return response;
-	}
-
 }

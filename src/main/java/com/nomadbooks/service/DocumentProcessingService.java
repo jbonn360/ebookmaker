@@ -50,7 +50,7 @@ import magick.MagickImage;
 @Service
 public class DocumentProcessingService {
 	private Resource document;
-	private final Utils utils;
+	private final Utils utils;	
 
 	@Autowired
 	public DocumentProcessingService(Utils utils) {
@@ -156,10 +156,7 @@ public class DocumentProcessingService {
 
 		List<PDPage> pages = new ArrayList<PDPage>();
 		source.getDocumentCatalog().getPages().forEach(pages::add);
-
-		// kindle only - TODO: turn into enum
-		//float screenWidth = 3.56f * 300;
-		//float screenHeight = 4.8f * 300;		
+	
 		final ScreenSize screenSize = data.getScreenSize();
 
 		// set the white 'background' page size equal to device screen size
@@ -191,13 +188,7 @@ public class DocumentProcessingService {
 				contentStream.close();
 			}
 		}
-		
-		//target.save("C:\\Users\\bonnj094\\Desktop\\test - pdfbox.pdf");
-		//target.save("C:\\Users\\bonnj094\\Desktop\\An Enquiry - Fixed.pdf");
-		// target.save("/home/nitsuj/Desktop/An Enquiry - Fixed.pdf");
-		//final PDStream pdStream = new PDStream(target);
-		//final byte[] result = pdStream.toByteArray();
-		
+
 		ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();		
 		target.save(byteArrayOutputStream);
 		
@@ -307,12 +298,27 @@ public class DocumentProcessingService {
 		return null;
 	}
 	
-	public Resource getDocument() {
-		return document;
-	}
 
 	public void setDocument(Resource document) {
 		this.document = document;
+	}
+
+	public String getDocumentNameForDownload(String originalFileName, String deviceId) {
+		String deviceName = null;
+		
+		if(deviceId != null) {
+			final String deviceFullName = utils.getDeviceFullName(deviceId);
+			
+			if(deviceFullName == null) {
+				// either a custom size or invalid, injected name
+				// but we already checked for the latter and stopped it so its custom
+				deviceName = deviceId;
+			}
+			else
+				deviceName = deviceFullName;
+		}
+		
+		return utils.getFilenameForDownload(originalFileName, deviceName);
 	}
 
 }

@@ -8,7 +8,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.util.UUID;
 import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,12 +15,12 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.nomadbooks.config.StorageProperties;
 import com.nomadbooks.exception.StorageException;
 import com.nomadbooks.exception.StorageFileNotFoundException;
+import com.nomadbooks.utils.Utils;
 
 @Service
 public class FileSystemStorageService implements StorageService {
@@ -44,31 +43,29 @@ public class FileSystemStorageService implements StorageService {
 	}
 
 	@Override
-	public String store(MultipartFile file) {		
-		
-		//String filename = StringUtils.cleanPath(file.getOriginalFilename());
-		String filename = UUID.randomUUID().toString() + ".pdf";
+	public String store(MultipartFile file) {	
+		final String newFileName = new Utils().generateUuidFileName(file.getResource().getFilename());
 		
 		try {
 			if (file.isEmpty()) {
-				throw new StorageException("Failed to store empty file " + filename);
+				throw new StorageException("Failed to store empty file " + newFileName);
 			}
-			if (filename.contains("..")) {
+			if (newFileName.contains("..")) {
 				// This is a security check
 				throw new StorageException(
 						"Cannot store file with relative path outside current directory "
-								+ filename);
+								+ newFileName);
 			}
 			try (InputStream inputStream = file.getInputStream()) {
-				Files.copy(inputStream, this.rootLocation.resolve(filename),
+				Files.copy(inputStream, this.rootLocation.resolve(newFileName),
 					StandardCopyOption.REPLACE_EXISTING);
 			}
 		}
 		catch (IOException e) {
-			throw new StorageException("Failed to store file " + filename, e);
+			throw new StorageException("Failed to store file " + newFileName, e);
 		}
 		
-		return filename;
+		return newFileName;
 	}
 
 	@Override
