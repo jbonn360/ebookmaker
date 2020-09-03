@@ -1,12 +1,15 @@
 package com.nomadbooks.utils;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Base64;
-import java.util.Dictionary;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+
+import javax.imageio.ImageIO;
 
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.lang.NonNull;
@@ -17,9 +20,45 @@ public class Utils {
 
 	public String generateImageData(@NonNull final ByteArrayOutputStream baos) throws IOException {
 		final String formatPart = "data:image/jpg;base64,";
-
 		return formatPart + Base64.getEncoder().encodeToString(baos.toByteArray());
+	}
+	
+	public BufferedImage getImageFromBase64(@NonNull final String imageDataBase64) throws IOException {
+		final String imageDataSplit = imageDataBase64.split(",")[1];
+		
+		BufferedImage result = null;
+		byte[] imageBytes;
+		
+		imageBytes = Base64.getDecoder().decode(imageDataSplit);
+		
+		try(ByteArrayInputStream bis = new ByteArrayInputStream(imageBytes)){
+			result = ImageIO.read(bis);
+		}
+		
+		return result;
+	}
+	
+	public BufferedImage makeWhiteTransparent(BufferedImage imageIn) {
+		int[] pixels = imageIn.getRGB(0, 0, imageIn.getWidth(), imageIn.getHeight(), null, 0, imageIn.getWidth());
 
+	    for(int i=0;i<pixels.length;i++){
+	        int color = pixels[i];
+	        int a = (color>>24)&255;
+	        int r = (color>>16)&255;
+	        int g = (color>>8)&255;
+	        int b = (color)&255;
+
+	        if(r == 255 && g == 255 && b == 255){
+	            a = 0;
+	        }
+
+	        pixels[i] = (a<<24) | (r<<16) | (g<<8) | (b);
+	    }
+
+	    BufferedImage imageOut = new BufferedImage(imageIn.getWidth(), imageIn.getHeight(), BufferedImage.TYPE_INT_ARGB);
+	    imageOut.setRGB(0, 0, imageIn.getWidth(), imageIn.getHeight(), pixels, 0, imageIn.getWidth());
+	    
+	    return imageOut;
 	}
 
 	public Map<String, ScreenSize> getDeviceScreenSizeList() {
@@ -33,12 +72,12 @@ public class Utils {
 
 	public String getDeviceFullName(String deviceId) {
 		switch (deviceId) {
-		case "kindlepw2018": {
-			return "Kindle PW 2018";
-		}
-		case "kindle2019": {
-			return "Kindle 2019";
-		}
+			case "kindlepw2018": {
+				return "Kindle PW 2018";
+			}
+			case "kindle2019": {
+				return "Kindle 2019";
+			}
 		}
 
 		return null;

@@ -1,8 +1,10 @@
 package com.nomadbooks.service;
 
+import java.awt.AlphaComposite;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
-import java.awt.image.RenderedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -20,7 +22,6 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.PDResources;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.common.PDStream;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.util.Matrix;
@@ -31,9 +32,7 @@ import org.ghost4j.document.PDFDocument;
 import org.ghost4j.renderer.RendererException;
 import org.ghost4j.renderer.SimpleRenderer;
 import org.im4java.core.CompositeCmd;
-import org.im4java.core.ConvertCmd;
 import org.im4java.core.IMOperation;
-import org.im4java.core.Info;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -75,6 +74,56 @@ public class DocumentProcessingService {
 		}
 
 		return result;
+	}
+
+	public String overlayImages(final List<String> pageImages) throws IOException {
+		BufferedImage image = null;
+		BufferedImage overlay = null;
+
+		// load source images
+		try {
+			image = utils.getImageFromBase64(pageImages.get(0));
+			overlay = utils.getImageFromBase64(pageImages.get(1));
+		} catch (IOException e) {
+			// log exception
+			throw e;
+		}
+
+		// create the new image, canvas size is the max. of both image sizes
+		int w = Math.max(image.getWidth(), overlay.getWidth());
+		int h = Math.max(image.getHeight(), overlay.getHeight());
+		BufferedImage overlaid = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+
+		// paint both images, preserving the alpha channels
+		// Graphics g = overlaid.getGraphics();
+		// g.drawImage(image, 0, 0, null);
+		// g.drawImage(overlay, 0, 0, null);
+
+		// g.dispose();
+		
+		BufferedImage imageTrans = utils.makeWhiteTransparent(image);
+		BufferedImage overlayTrans = utils.makeWhiteTransparent(overlay);
+
+		Graphics2D g = overlaid.createGraphics();
+		AlphaComposite ac = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.8f);
+		g.drawImage(imageTrans, 0, 0, null);
+		g.setComposite(ac);
+		g.drawImage(overlayTrans, 0, 0, null);
+		g.setComposite(ac);
+
+		//ImageIO.write(imageTrans, "png", new File("C:\\Users\\jbonn\\Desktop\\image1.png"));
+		//ImageIO.write(overlayTrans, "png", new File("C:\\Users\\jbonn\\Desktop\\image2.png"));
+		ImageIO.write(overlaid, "png", new File("C:\\Users\\jbonn\\Desktop\\combined.png"));
+		
+		g.dispose();
+
+		// File outputfile = new File("C:\\Users\\jbonn\\Desktop\\image1.jpg");
+		// File outputfile2 = new File("C:\\Users\\jbonn\\Desktop\\image2.jpg");
+
+		// ImageIO.write(image, "jpg", outputfile);
+		// ImageIO.write(overlay, "jpg", outputfile2);
+
+		return "haha trololol";
 	}
 
 	public List<String> getDocumentPagesImageData2() throws IOException {
@@ -320,5 +369,4 @@ public class DocumentProcessingService {
 
 		return utils.getFilenameForDownload(originalFileName, deviceName);
 	}
-
 }

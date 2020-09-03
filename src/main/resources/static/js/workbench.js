@@ -397,23 +397,6 @@ $(function() {
 		});
 	}
 	
-	//initTestButton();
-/*	function initTestButton(){
-		$("#btnTest").click(function(event) {
-			event.preventDefault();
-			$.ajax({				
-				type : "GET",
-				url : "/downloadTest",
-				//contentType : "application/json",
-				//data: JSON.stringify(workbenchData),
-				success: function(result, textStatus, request){
-					download(result, "testest.pdf", "application/pdf");
-				}
-			});
-		});
-	}*/
-	
-// check this out: https://stackoverflow.com/questions/993834/adding-post-parameters-before-submit/993897	
 	function initSaveButton(){
 		$("#btnSave").click(function(event) {
 			event.preventDefault();
@@ -433,8 +416,6 @@ $(function() {
 			var form;
 		    form = $('<form/>', {
 		        action: "/download",
-		        //enctype:'text/plain',
-		        //enctype:'application/json',
 		        method: "POST",
 		        style: 'display: none;',
 		    });
@@ -445,28 +426,9 @@ $(function() {
             	type: 'hidden', 
             	name: "workbenchData",             	
             	value: JSON.stringify(workbenchData)
-            	//value: workbenchData
             }).appendTo(form);
 		    
             form.appendTo('body').submit();
-			
-//			$.ajax({				
-//				type : "POST",
-//				url : "/download1",
-//				contentType : "application/json",
-//				data: JSON.stringify(workbenchData),
-//				/*success: function(result, textStatus, request){					
-//					var blob=new Blob([result]);
-//				    var link=document.createElement('a');
-//				    link.href=window.URL.createObjectURL(blob);
-//				    link.download="aqaq.pdf";
-//				    link.click();
-//				}*/
-//				success: function(result){
-//					console.log(result);
-//					//window.location.href=
-//				}
-//			});
 		});
 	}
 	
