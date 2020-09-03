@@ -50,7 +50,7 @@ import magick.MagickImage;
 @Service
 public class DocumentProcessingService {
 	private Resource document;
-	private final Utils utils;	
+	private final Utils utils;
 
 	@Autowired
 	public DocumentProcessingService(Utils utils) {
@@ -70,40 +70,40 @@ public class DocumentProcessingService {
 				result.add(utils.generateImageData(baos));
 				baos.reset();
 			}
+		} finally {
+			pdDocument.close();
 		}
 
 		return result;
 	}
-	
+
 	public List<String> getDocumentPagesImageData2() throws IOException {
 		/** Typical scaling implementation using JMagick **/
 		ImageInfo origInfo;
 		try {
 			origInfo = new ImageInfo(this.document.getFile().getAbsolutePath());
-			MagickImage image = new MagickImage(origInfo); //load image
-			image.writeImage(origInfo); //save
-			
+			MagickImage image = new MagickImage(origInfo); // load image
+			image.writeImage(origInfo); // save
+
 		} catch (MagickException | IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
-		} //load image info
-		
+		} // load image info
 
 		return new ArrayList<String>();
 	}
-	
-	//https://stackoverflow.com/questions/550129/export-pdf-pages-to-a-series-of-images-in-java
+
+	// https://stackoverflow.com/questions/550129/export-pdf-pages-to-a-series-of-images-in-java
 	public List<String> getDocumentPagesImageData3() throws IOException {
-		//Info imageInfo = new Info(brandingURL, true);
-		
-		 IMOperation op = new IMOperation();
-		 //op.addImage(brandingURL);
-		 //op.size(imageInfo.getImageWidth(), imageInfo.getImageHeight());
-		 op.addImage("xc:white", "c://write//test.jpeg");
-		 op.addImage("c://write//test.jpeg");
-		 CompositeCmd composite = new CompositeCmd();
-		 //composite.run(op);
-		
+		// Info imageInfo = new Info(brandingURL, true);
+
+		IMOperation op = new IMOperation();
+		// op.addImage(brandingURL);
+		// op.size(imageInfo.getImageWidth(), imageInfo.getImageHeight());
+		op.addImage("xc:white", "c://write//test.jpeg");
+		op.addImage("c://write//test.jpeg");
+		CompositeCmd composite = new CompositeCmd();
+		// composite.run(op);
 
 		return new ArrayList<String>();
 	}
@@ -128,7 +128,7 @@ public class DocumentProcessingService {
 
 	}
 
-	public List<String> getDocumentPagesImageDataGhost2(){
+	public List<String> getDocumentPagesImageDataGhost2() {
 		Ghostscript gs = Ghostscript.getInstance();
 
 		String[] gsArgs = new String[8];
@@ -147,54 +147,56 @@ public class DocumentProcessingService {
 		} catch (GhostscriptException e) {
 			System.out.println("ERROR: " + e.getMessage());
 		}
-		
+
 		return new ArrayList<String>();
 	}
 
 	public byte[] processDocument(WorkbenchData data) throws IOException {
-		PDDocument source = PDDocument.load(document.getInputStream());
+		final PDDocument source = PDDocument.load(document.getInputStream());
 
-		List<PDPage> pages = new ArrayList<PDPage>();
+		final List<PDPage> pages = new ArrayList<PDPage>();
 		source.getDocumentCatalog().getPages().forEach(pages::add);
-	
+
 		final ScreenSize screenSize = data.getScreenSize();
 
 		// set the white 'background' page size equal to device screen size
 		PDPage backgroundPage = new PDPage(new PDRectangle(screenSize.getWidth(), screenSize.getHeight()));
 		PDDocument target = new PDDocument();
 		PDPageContentStream contentStream = null;
+		ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
 
-		for (int i = 0; i < data.getPages().size(); i++) {
-			for (int j = 0; j < data.getPages().get(i).getCrops().size(); j++) {
-				backgroundPage = new PDPage(new PDRectangle(screenSize.getWidth(), screenSize.getHeight()));
-				backgroundPage.setResources(new PDResources());
+		try {
+			for (int i = 0; i < data.getPages().size(); i++) {
+				for (int j = 0; j < data.getPages().get(i).getCrops().size(); j++) {
+					backgroundPage = new PDPage(new PDRectangle(screenSize.getWidth(), screenSize.getHeight()));
+					backgroundPage.setResources(new PDResources());
 
-				target.addPage(backgroundPage);
+					target.addPage(backgroundPage);
 
-				PDFormXObject contentPage = importAsXObject(target, pages.get(i));
-				backgroundPage.getResources().add(contentPage, "X");
+					PDFormXObject contentPage = importAsXObject(target, pages.get(i));
+					backgroundPage.getResources().add(contentPage, "X");
 
-				contentStream = new PDPageContentStream(target, backgroundPage, PDPageContentStream.AppendMode.PREPEND,
-						false, false);
+					contentStream = new PDPageContentStream(target, backgroundPage,
+							PDPageContentStream.AppendMode.PREPEND, false, false);
 
-				// the width of the current page housing the page contents
-				float contentPageWidth = contentPage.getBBox().getWidth();
-				float contentPageHeight = contentPage.getBBox().getHeight();
+					// the width of the current page housing the page contents
+					float contentPageWidth = contentPage.getBBox().getWidth();
+					float contentPageHeight = contentPage.getBBox().getHeight();
 
-				performTransformations(data, i, j, screenSize.getWidth(), screenSize.getHeight(), contentStream, contentPageWidth,
-						contentPageHeight);
+					performTransformations(data, i, j, screenSize.getWidth(), screenSize.getHeight(), contentStream,
+							contentPageWidth, contentPageHeight);
 
-				contentStream.drawForm(contentPage);
-				contentStream.close();
+					contentStream.drawForm(contentPage);
+					contentStream.close();
+				}
 			}
+
+			target.save(byteArrayOutputStream);
+		} finally {
+			source.close();
+			target.close();
 		}
 
-		ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();		
-		target.save(byteArrayOutputStream);
-		
-		target.close();
-		source.close();
-		
 		return byteArrayOutputStream.toByteArray();
 	}
 
@@ -297,7 +299,6 @@ public class DocumentProcessingService {
 		}
 		return null;
 	}
-	
 
 	public void setDocument(Resource document) {
 		this.document = document;
@@ -305,19 +306,18 @@ public class DocumentProcessingService {
 
 	public String getDocumentNameForDownload(String originalFileName, String deviceId) {
 		String deviceName = null;
-		
-		if(deviceId != null) {
+
+		if (deviceId != null) {
 			final String deviceFullName = utils.getDeviceFullName(deviceId);
-			
-			if(deviceFullName == null) {
+
+			if (deviceFullName == null) {
 				// either a custom size or invalid, injected name
 				// but we already checked for the latter and stopped it so its custom
 				deviceName = deviceId;
-			}
-			else
+			} else
 				deviceName = deviceFullName;
 		}
-		
+
 		return utils.getFilenameForDownload(originalFileName, deviceName);
 	}
 
