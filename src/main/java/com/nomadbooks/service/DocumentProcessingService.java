@@ -1,7 +1,7 @@
 package com.nomadbooks.service;
 
 import java.awt.AlphaComposite;
-import java.awt.Graphics;
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
@@ -76,52 +76,67 @@ public class DocumentProcessingService {
 		return result;
 	}
 
-	public String overlayImages(final List<String> pageImages) throws IOException {
-		BufferedImage image = null;
-		BufferedImage overlay = null;
+	public BufferedImage resizeCanvas(BufferedImage image, int newWidth, int newHeight, Graphics2D g) {
+		final BufferedImage newCanvas = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_ARGB);
 
-		// load source images
-		try {
-			image = utils.getImageFromBase64(pageImages.get(0));
-			overlay = utils.getImageFromBase64(pageImages.get(1));
-		} catch (IOException e) {
-			// log exception
-			throw e;
+		g = newCanvas.createGraphics();
+		g.drawImage(image, 0, 0, null);
+		// g.dispose();
+
+		return newCanvas;
+	}
+
+	public String overlayImages(final List<String> pageImages) throws IOException {
+		BufferedImage overlaid = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = overlaid.createGraphics();
+		AlphaComposite ac = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f);
+
+		for (int i = 0; i < pageImages.size(); i++) {
+			BufferedImage currentPage = null;
+			try {
+				currentPage = utils.getImageFromBase64(pageImages.get(i));
+			} catch (IOException e) {
+				// log exception
+				throw e;
+			}
+
+			// resize canvas if current width/height are bigger than current max
+			if ((currentPage.getWidth() > overlaid.getWidth()) || (currentPage.getHeight() > overlaid.getHeight())) {
+				final int newWidth = Math.max(currentPage.getWidth(), overlaid.getWidth());
+				final int newHeight = Math.max(currentPage.getHeight(), overlaid.getHeight());
+
+				// take a copy of the progress so far
+				final BufferedImage oldCanvas = overlaid;
+
+				// set the image to a new image with new width/height
+				overlaid = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_ARGB);
+
+				// recreate the graphics object with new params
+				g = overlaid.createGraphics();
+
+				// draw all the progress we had made on the new canvas
+				g.drawImage(oldCanvas, 0, 0, null);
+			}
+
+			// make white page background transparent
+			currentPage = utils.makeWhiteTransparent(currentPage);
+
+			g.drawImage(currentPage, 0, 0, null);
+			g.setComposite(ac);
 		}
 
-		// create the new image, canvas size is the max. of both image sizes
-		int w = Math.max(image.getWidth(), overlay.getWidth());
-		int h = Math.max(image.getHeight(), overlay.getHeight());
-		BufferedImage overlaid = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+		// put logic here to create a blank white page the size of overlaid
+		// and copy overlaid on top of it so we have a white background
+		final BufferedImage backgroundImage = new BufferedImage(overlaid.getWidth(), overlaid.getHeight(),
+				BufferedImage.TYPE_INT_ARGB);
+		g = backgroundImage.createGraphics();
+		g.setColor(Color.WHITE);
+		g.fillRect(0, 0, backgroundImage.getWidth(), backgroundImage.getHeight());
+		g.drawImage(overlaid, 0, 0, null);
 
-		// paint both images, preserving the alpha channels
-		// Graphics g = overlaid.getGraphics();
-		// g.drawImage(image, 0, 0, null);
-		// g.drawImage(overlay, 0, 0, null);
+		ImageIO.write(backgroundImage, "png", new File("C:\\Users\\bonnj094\\Desktop\\combined.png"));
 
-		// g.dispose();
-		
-		BufferedImage imageTrans = utils.makeWhiteTransparent(image);
-		BufferedImage overlayTrans = utils.makeWhiteTransparent(overlay);
-
-		Graphics2D g = overlaid.createGraphics();
-		AlphaComposite ac = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.8f);
-		g.drawImage(imageTrans, 0, 0, null);
-		g.setComposite(ac);
-		g.drawImage(overlayTrans, 0, 0, null);
-		g.setComposite(ac);
-
-		//ImageIO.write(imageTrans, "png", new File("C:\\Users\\jbonn\\Desktop\\image1.png"));
-		//ImageIO.write(overlayTrans, "png", new File("C:\\Users\\jbonn\\Desktop\\image2.png"));
-		ImageIO.write(overlaid, "png", new File("C:\\Users\\jbonn\\Desktop\\combined.png"));
-		
 		g.dispose();
-
-		// File outputfile = new File("C:\\Users\\jbonn\\Desktop\\image1.jpg");
-		// File outputfile2 = new File("C:\\Users\\jbonn\\Desktop\\image2.jpg");
-
-		// ImageIO.write(image, "jpg", outputfile);
-		// ImageIO.write(overlay, "jpg", outputfile2);
 
 		return "haha trololol";
 	}

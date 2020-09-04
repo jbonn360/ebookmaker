@@ -22,43 +22,51 @@ public class Utils {
 		final String formatPart = "data:image/jpg;base64,";
 		return formatPart + Base64.getEncoder().encodeToString(baos.toByteArray());
 	}
-	
+
 	public BufferedImage getImageFromBase64(@NonNull final String imageDataBase64) throws IOException {
 		final String imageDataSplit = imageDataBase64.split(",")[1];
-		
+
 		BufferedImage result = null;
 		byte[] imageBytes;
-		
+
 		imageBytes = Base64.getDecoder().decode(imageDataSplit);
-		
-		try(ByteArrayInputStream bis = new ByteArrayInputStream(imageBytes)){
+
+		try (ByteArrayInputStream bis = new ByteArrayInputStream(imageBytes)) {
 			result = ImageIO.read(bis);
 		}
-		
+
 		return result;
 	}
-	
+
 	public BufferedImage makeWhiteTransparent(BufferedImage imageIn) {
 		int[] pixels = imageIn.getRGB(0, 0, imageIn.getWidth(), imageIn.getHeight(), null, 0, imageIn.getWidth());
 
-	    for(int i=0;i<pixels.length;i++){
-	        int color = pixels[i];
-	        int a = (color>>24)&255;
-	        int r = (color>>16)&255;
-	        int g = (color>>8)&255;
-	        int b = (color)&255;
+		for (int i = 0; i < pixels.length; i++) {
+			int color = pixels[i];
 
-	        if(r == 255 && g == 255 && b == 255){
-	            a = 0;
-	        }
+			// converting to 255 based colour values
+			int a = (color >> 24) & 255;
+			int r = (color >> 16) & 255;
+			int g = (color >> 8) & 255;
+			int b = (color) & 255;
 
-	        pixels[i] = (a<<24) | (r<<16) | (g<<8) | (b);
-	    }
+			// if(r == 255 && g == 255 && b == 255)
+			// a = 0;
 
-	    BufferedImage imageOut = new BufferedImage(imageIn.getWidth(), imageIn.getHeight(), BufferedImage.TYPE_INT_ARGB);
-	    imageOut.setRGB(0, 0, imageIn.getWidth(), imageIn.getHeight(), pixels, 0, imageIn.getWidth());
-	    
-	    return imageOut;
+			// the lower these numbers, the more liberal/tolerant we'll be with
+			// replacing 'dirty white' pixels (greys)
+			if (r > 200 && g > 200 && b > 200)
+				a = 0;
+
+			// converting back
+			pixels[i] = (a << 24) | (r << 16) | (g << 8) | (b);
+		}
+
+		BufferedImage imageOut = new BufferedImage(imageIn.getWidth(), imageIn.getHeight(),
+				BufferedImage.TYPE_INT_ARGB);
+		imageOut.setRGB(0, 0, imageIn.getWidth(), imageIn.getHeight(), pixels, 0, imageIn.getWidth());
+
+		return imageOut;
 	}
 
 	public Map<String, ScreenSize> getDeviceScreenSizeList() {
@@ -72,19 +80,19 @@ public class Utils {
 
 	public String getDeviceFullName(String deviceId) {
 		switch (deviceId) {
-			case "kindlepw2018": {
-				return "Kindle PW 2018";
-			}
-			case "kindle2019": {
-				return "Kindle 2019";
-			}
+		case "kindlepw2018": {
+			return "Kindle PW 2018";
+		}
+		case "kindle2019": {
+			return "Kindle 2019";
+		}
 		}
 
 		return null;
 	}
 
 	public String generateUuidFileName(String fileName) {
-		final String uniqueId = UUID.randomUUID().toString();		
+		final String uniqueId = UUID.randomUUID().toString();
 		final String extension = FilenameUtils.getExtension(fileName);
 
 		final String newFileName = String.format("%s.%s", uniqueId, extension);
@@ -98,13 +106,13 @@ public class Utils {
 		final String toAppend = "(" + deviceName + ")";
 
 		String downloadFileName = String.format("%s %s.%s", nameNoExt, toAppend, extension);
-		
+
 		// check if adding device name to the file name would make it longer
 		// than the OS max file name
 		// 255 chars is the baseline max file length for most OS's
-		if(downloadFileName.length() > 255)
+		if (downloadFileName.length() > 255)
 			downloadFileName = originalFileName;
-		
+
 		return downloadFileName;
 	}
 }
