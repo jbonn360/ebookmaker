@@ -4,6 +4,20 @@ $(function(){
 	$("#message").on("click", function(e){
 		$("#dropBox").trigger("click");
 	});
+	
+	$("#previewSelect").change(function() {
+		var previewMode = $("#previewSelect").val();
+		var individualPagesScrollContainer  = $("#pagesImages");
+		var overlaidImagePreview = $("#overlaidPages");
+		
+		if(previewMode === "Overlay"){
+			individualPagesScrollContainer.hide();
+			overlaidImagePreview.show();
+		}else if (previewMode === "Scroll"){
+			individualPagesScrollContainer.show();
+			overlaidImagePreview.hide();
+		}
+	});
 })
 
 function selectCard(id){

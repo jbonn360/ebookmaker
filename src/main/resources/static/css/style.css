@@ -434,6 +434,10 @@ aside, main {
 	border: 2px solid black;
 }
 
+#scroll overlaidPages {
+	display: none;
+}
+
 /* Actual Workbench Section
 
 -------- HTML WS Area Layers -------

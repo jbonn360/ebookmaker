@@ -39,11 +39,11 @@ public class WorkbenchController {
 		final Resource document = storageService.loadAsResource(file);
 		documentService.setDocument(document);
 
-		final List<String> pageImages = documentService.getDocumentPagesImageData();
-		final String overlaidImages = documentService.overlayImages(pageImages);
+		final List<String> pagesImageData = documentService.getDocumentPagesImageData();
+		final String overlaidPagesImageData = documentService.overlayImages(pagesImageData);
 		
-		modelMap.addAttribute("pages", pageImages);
-		modelMap.addAttribute("overlaid", overlaidImages);
+		modelMap.addAttribute("pages", pagesImageData);
+		modelMap.addAttribute("overlaid", overlaidPagesImageData);
 
 		return "workbench";
 	}

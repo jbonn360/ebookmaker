@@ -76,12 +76,11 @@ public class DocumentProcessingService {
 		return result;
 	}
 
-	public BufferedImage resizeCanvas(BufferedImage image, int newWidth, int newHeight, Graphics2D g) {
+	public BufferedImage resizeImageCanvas(BufferedImage image, int newWidth, int newHeight, Graphics2D g) {
 		final BufferedImage newCanvas = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_ARGB);
 
 		g = newCanvas.createGraphics();
 		g.drawImage(image, 0, 0, null);
-		// g.dispose();
 
 		return newCanvas;
 	}
@@ -128,17 +127,22 @@ public class DocumentProcessingService {
 		// put logic here to create a blank white page the size of overlaid
 		// and copy overlaid on top of it so we have a white background
 		final BufferedImage backgroundImage = new BufferedImage(overlaid.getWidth(), overlaid.getHeight(),
-				BufferedImage.TYPE_INT_ARGB);
+				BufferedImage.TYPE_INT_RGB);
 		g = backgroundImage.createGraphics();
 		g.setColor(Color.WHITE);
 		g.fillRect(0, 0, backgroundImage.getWidth(), backgroundImage.getHeight());
 		g.drawImage(overlaid, 0, 0, null);
 
-		ImageIO.write(backgroundImage, "png", new File("C:\\Users\\bonnj094\\Desktop\\combined.png"));
-
+		//ImageIO.write(backgroundImage, "png", new File("C:\\Users\\bonnj094\\Desktop\\combined.png"));
 		g.dispose();
+	
+		String result = "";
+		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+			ImageIO.write(overlaid, "jpg", baos);
+			result = utils.generateImageData(baos);			
+		} 
 
-		return "haha trololol";
+		return result;
 	}
 
 	public List<String> getDocumentPagesImageData2() throws IOException {
