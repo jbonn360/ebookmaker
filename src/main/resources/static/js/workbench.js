@@ -5,6 +5,7 @@ $(function() {
 	const DEVICE_WIDTH = getUrlVars()["width"];
 	const DEVICE_HEIGHT = getUrlVars()["height"];
 	const ASPECT_RATIO = getAspectRatio(DEVICE_WIDTH, DEVICE_HEIGHT);
+	const ORANGE_COLOUR = "#F78536";
 	
 	// containers of the stage(canvas)
 	const container = $('#konvaContainer');
@@ -31,8 +32,10 @@ $(function() {
 	var startX = (BASE_STAGE_WIDTH / 2) - ((startHeight / ASPECT_RATIO) / 2);
 	var startY = (BASE_STAGE_HEIGHT / 2) - (startHeight / 2);	
 	
+	// index of the overlaid pages object should be at end of array
+	const OVERLAID_OBJECT_INDEX = pageImageData.length;
 	// holds data about all transformations done to each page
-	const WORKSPACE_DATA = initWorkspaceData();
+	const WORKBENCH_DATA = initWorkbenchData();
 
 	// the currently selected page number
 	var currentPageNumber = 0;
@@ -55,8 +58,9 @@ $(function() {
 	// and viewport values change. will be sent to the server when the save button is clicked
 	// must come after viewport layer initialisation, obviously
 	const BASE_VIEW_PORT = getViewPort(); 
-	
+		
 	initScrollBar();
+	initPreviewSelect();
 	initZoomControls();
 	initCropControls();
 	initTrashButton();
@@ -75,7 +79,7 @@ $(function() {
 	// TEST - REMOVE ME
 	stage.on('click', function(e) {				
 		//console.log(BASE_VIEW_PORT);		
-		//console.log(WORKSPACE_DATA[currentPageNumber]);
+		//console.log(WORKBENCH_DATA[currentPageNumber]);
 		//console.log('---------------------------------------------');
 		//getRelativeMatrix();
 		//console.log(currentPage.getTransform().m);
@@ -166,31 +170,26 @@ $(function() {
 		});
 		
 		pageObject.on('mouseup touchend', function(){
-			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
-			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 		});
 		
 		pageObject.on('rotationChange', function(){
-			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
-			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
-			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].rotation = pageObject.rotation();
-			
-/*			console.log('x: ' + pageObject.x());
-			console.log('y: ' + pageObject.y());
-			console.log('rotation: ' + pageObject.rotation());
-			console.log('---------------------------');*/
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].rotation = pageObject.rotation();
 		});
 		
 		pageObject.on('scaleXChange', function(){
-			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
-			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
-			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].scaleX = pageObject.scaleX();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].scaleX = pageObject.scaleX();
 		});
 		
 		pageObject.on('scaleYChange', function(){
-			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
-			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
-			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber].scaleY = pageObject.scaleY();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].scaleY = pageObject.scaleY();
 		});
 		
 		pageObject = loadCurrentPageObject(pageObject);
@@ -226,31 +225,77 @@ $(function() {
 	// --------------------------------------------------- JS INIT --------------------------------------------------------------
 	
 	function initScrollBar() {
-		const selectedPageBGColor = "#F78536"; // save color as SAVE CTA button
+		$("#page0").parent().css("background-color", ORANGE_COLOUR);
 
-		$("#page0").parent().css("background-color", selectedPageBGColor);
-
-		$("#scroll .scrollPageContainer").click(function() {
-			//highlighting the newly selected page in the scroll bar
-			$("#scroll .scrollPageContainer").css("background-color", "transparent");
-			$(this).css("background-color", selectedPageBGColor);
+		$("#scroll .scrollPageContainer").click(function() {			
+			var previewMode = $("#previewSelect").val();
 			
-			// switching to the new page
-			var id = $(this).find('img').attr('id');			
-			currentPageNumber = id.replace('page', '');		
-			goToCrop(0);
-			updateCropControls();
-			refreshCurrentPage();
+			if (previewMode === "Scroll"){
+				//highlighting the newly selected page in the scroll bar
+				$("#scroll .scrollPageContainer").css("background-color", "transparent");
+				$(this).css("background-color", ORANGE_COLOUR);
+				
+				// switching to the new page
+				var id = $(this).find('img').attr('id');		
+				var newPageIndex = id.replace('page', '');				
+				switchToNewPage(newPageIndex);
+			}
 		});
 	}
 	
-	// populates workspace data with initial values
-	function initWorkspaceData() {
-		var naturalAspectRatio = -1;
+	function switchToNewPage(pageIndex){
+		currentPageNumber = pageIndex;
+		goToCrop(0);
+		updateCropControls();
+		refreshCurrentPage();
+	}
+	
+	function initPreviewSelect() {
+		$("#previewSelect").change(function() {
+			var previewMode = $("#previewSelect").val();
+			var individualPagesScrollContainer  = $("#pagesImages");
+			var overlaidImagePreview = $("#overlaidPages");
+			var newPageIndex = -1;
+			
+			if(previewMode === "Overlay"){
+				individualPagesScrollContainer.hide();
+				overlaidImagePreview.css("display", "inline-flex");
+				
+				$("#overlaidPages").css("background-color", ORANGE_COLOUR);
+				
+				newPageIndex = OVERLAID_OBJECT_INDEX;
+			}else if (previewMode === "Scroll"){
+				individualPagesScrollContainer.show();
+				overlaidImagePreview.hide();
+				
+				$("#page0").parent().css("background-color", ORANGE_COLOUR);
+				
+				newPageIndex = 0;
+			}
+			
+			switchToNewPage(newPageIndex);
+		});
+	}
+	
+	
+	// populates workbench data with initial values
+	function initWorkbenchData() {		
 		var result = [];
 
+		// init the pages data for scroll mode
 		for (var i = 0; i < pageImageData.length; i++) {
-			result[i] = {
+			result[i] = initPageData(pageImageData[i]);
+		}
+		
+		// init data for overlaid mode
+		result[OVERLAID_OBJECT_INDEX] = initPageData(overlaidPagesImageData)
+		
+		return result;
+	}
+	
+	function initPageData(pageImageData) {
+		var naturalAspectRatio = -1;
+		var result = {
 				image : new Image(),
 				width : -1,
 				height : startHeight,
@@ -264,20 +309,18 @@ $(function() {
 			};
 
 			// set page image source & height
-			result[i].image.src = pageImageData[i];
-			result[i].image.height = startHeight;
+			result.image.src = pageImageData;
+			result.image.height = startHeight;
 			
 			// natural aspect ratio of the image
-			naturalAspectRatio = result[i].image.naturalHeight
-					/ result[i].image.naturalWidth;
+			naturalAspectRatio = result.image.naturalHeight / result.image.naturalWidth;
 			
 			//set width of the object and image according to startHeight and natural
 			// aspect ratio
-			result[i].width = result[i].image.width = result[i].height
+			result.width = result.image.width = result.height
 					/ naturalAspectRatio;
-		}
-		
-		return result;
+			
+			return result;
 	}
 	
 	// initialise the 2 zoom buttons at the bottom left
@@ -314,7 +357,7 @@ $(function() {
 		});
 		
 		$("#nextCrop").click(function() {
-			var currentTotalCrops = WORKSPACE_DATA[currentPageNumber].crops.length;
+			var currentTotalCrops = WORKBENCH_DATA[currentPageNumber].crops.length;
 			if(currentCropNumber + 1 < currentTotalCrops){
 				goToCrop(currentCropNumber + 1);
 				refreshCurrentPage();
@@ -329,7 +372,7 @@ $(function() {
 		});
 
 		$("#addCrop").click(function() {
-			WORKSPACE_DATA[currentPageNumber].crops.push({
+			WORKBENCH_DATA[currentPageNumber].crops.push({
 				x : startX,
 				y : startY,
 				rotation : 0,
@@ -344,15 +387,15 @@ $(function() {
 	
 	function initTrashButton(){
 		$("#btnTrash").click(function() {
-			var totalCrops = WORKSPACE_DATA[currentPageNumber].crops.length;
+			var totalCrops = WORKBENCH_DATA[currentPageNumber].crops.length;
 			
 			// if there's more than 1 crop
 			if(totalCrops > 1){
 				// remove the current cropped page
-				WORKSPACE_DATA[currentPageNumber].crops.splice(currentCropNumber, 1);
+				WORKBENCH_DATA[currentPageNumber].crops.splice(currentCropNumber, 1);
 				
 				// refresh total crops
-				totalCrops = WORKSPACE_DATA[currentPageNumber].crops.length;
+				totalCrops = WORKBENCH_DATA[currentPageNumber].crops.length;
 				
 				// if we're not on the last crop, stay on the current crop index 
 				// (which is the next crop as the current one was just deleted)
@@ -386,7 +429,7 @@ $(function() {
 	
 	function initResetButton(){
 		$("#btnReset").click(function() {
-			WORKSPACE_DATA[currentPageNumber].crops[currentCropNumber] = {
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber] = {
 				x : startX,
 				y : startY,
 				rotation : 0,
@@ -401,11 +444,14 @@ $(function() {
 		$("#btnSave").click(function(event) {
 			event.preventDefault();
 			
-			var customMatrix = getRelativeMatrix();			
+			var customMatrix = getRelativeMatrix();		
+			var workbenchMode = $("#previewSelect").val();
 			
 			var workbenchData = {
 				viewPort : BASE_VIEW_PORT,			
-				pages: WORKSPACE_DATA,
+				workbenchMode: workbenchMode,
+				pages: WORKBENCH_DATA,
+				overlaidObjectIndex: OVERLAID_OBJECT_INDEX,
 				matrix: getRelativeMatrix(),
 				screenSize: {
 					width: DEVICE_WIDTH,
@@ -661,17 +707,6 @@ $(function() {
 		visiblePagePreview.scale(currentPage.scale());
 		
 		pageLayer.draw();
-		
-//		var testRect = new Konva.Rect({
-//			fill: 'yellow',
-//			x: currentPage.x(),
-//			y: currentPage.y(),
-//			width: 5,
-//			height: 5,
-//		});
-//		
-//		stage.findOne(anchorLayerSelector).add(testRect);
-//		stage.findOne(anchorLayerSelector).draw();
 	}
 	
 	// add current page image to layer
@@ -695,10 +730,12 @@ $(function() {
     // we need the old page object to preserve unchanging konva properties
 	// that will remain constant regardless of which page we're on
 	function loadCurrentPageObject(oldPage){
-		const pageData = WORKSPACE_DATA[currentPageNumber];		
+		console.log(currentPageNumber);
+		
+		const pageData = WORKBENCH_DATA[currentPageNumber];		
 		
 		var result = oldPage;		
-		
+				
 		result.image(pageData.image);
 		
 		result.x(pageData.crops[currentCropNumber].x);
@@ -713,7 +750,7 @@ $(function() {
 	}
 	
 	function updateCropControls(){
-		var currentCropsAmount = WORKSPACE_DATA[currentPageNumber].crops.length;
+		var currentCropsAmount = WORKBENCH_DATA[currentPageNumber].crops.length;
 		
 		$("#prevCrop").hide();
 		
@@ -729,7 +766,7 @@ $(function() {
 	function goToCrop(cropNumber){
 		currentCropNumber = cropNumber;
 		
-		var currentCropsAmount = WORKSPACE_DATA[currentPageNumber].crops.length;
+		var currentCropsAmount = WORKBENCH_DATA[currentPageNumber].crops.length;
 		var cropsIndicatorText = (currentCropNumber + 1) + '/' + currentCropsAmount	
 		
 		$('#currCrop').text(cropsIndicatorText);		

@@ -434,7 +434,7 @@ aside, main {
 	border: 2px solid black;
 }
 
-#scroll overlaidPages {
+#scroll #overlaidPages {
 	display: none;
 }
 

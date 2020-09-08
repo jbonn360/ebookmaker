@@ -37,8 +37,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
+import com.nomadbooks.model.BookPage;
 import com.nomadbooks.model.CroppedPage;
 import com.nomadbooks.model.ScreenSize;
+import com.nomadbooks.model.ViewPort;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.utils.Utils;
 
@@ -66,7 +68,8 @@ public class DocumentProcessingService {
 			for (int i = 0; i < pdDocument.getNumberOfPages(); i++) {
 				image = renderer.renderImage(i);
 				ImageIO.write(image, "jpg", baos);
-				result.add(utils.generateImageData(baos));
+				// result.add(utils.generateImageDataJpg(baos));
+				result.add(utils.generateImageDataPng(baos));
 				baos.reset();
 			}
 		} finally {
@@ -127,20 +130,19 @@ public class DocumentProcessingService {
 		// put logic here to create a blank white page the size of overlaid
 		// and copy overlaid on top of it so we have a white background
 		final BufferedImage backgroundImage = new BufferedImage(overlaid.getWidth(), overlaid.getHeight(),
-				BufferedImage.TYPE_INT_RGB);
+				BufferedImage.TYPE_INT_ARGB);
 		g = backgroundImage.createGraphics();
 		g.setColor(Color.WHITE);
 		g.fillRect(0, 0, backgroundImage.getWidth(), backgroundImage.getHeight());
 		g.drawImage(overlaid, 0, 0, null);
 
-		//ImageIO.write(backgroundImage, "png", new File("C:\\Users\\bonnj094\\Desktop\\combined.png"));
 		g.dispose();
-	
+
 		String result = "";
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-			ImageIO.write(overlaid, "jpg", baos);
-			result = utils.generateImageData(baos);			
-		} 
+			ImageIO.write(backgroundImage, "png", baos);
+			result = utils.generateImageDataPng(baos);
+		}
 
 		return result;
 	}
@@ -233,9 +235,15 @@ public class DocumentProcessingService {
 		PDPageContentStream contentStream = null;
 		ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
 
+		List<CroppedPage> currentCrops = data.getPages().get(data.getOverlaidObjectIndex()).getCrops();
+
 		try {
-			for (int i = 0; i < data.getPages().size(); i++) {
-				for (int j = 0; j < data.getPages().get(i).getCrops().size(); j++) {
+			// for (int i = 0; i < data.getPages().size(); i++) {
+			for (int i = 0; i < pages.size(); i++) {
+				if (!data.getWorkbenchMode().equals("Overlay"))
+					currentCrops = data.getPages().get(i).getCrops();
+
+				for (int j = 0; j < currentCrops.size(); j++) {
 					backgroundPage = new PDPage(new PDRectangle(screenSize.getWidth(), screenSize.getHeight()));
 					backgroundPage.setResources(new PDResources());
 
@@ -251,8 +259,9 @@ public class DocumentProcessingService {
 					float contentPageWidth = contentPage.getBBox().getWidth();
 					float contentPageHeight = contentPage.getBBox().getHeight();
 
-					performTransformations(data, i, j, screenSize.getWidth(), screenSize.getHeight(), contentStream,
-							contentPageWidth, contentPageHeight);
+					performTransformations(data.getViewPort(), data.getPages().get(i), currentCrops.get(j),
+							screenSize.getWidth(), screenSize.getHeight(), contentStream, contentPageWidth,
+							contentPageHeight);
 
 					contentStream.drawForm(contentPage);
 					contentStream.close();
@@ -268,30 +277,25 @@ public class DocumentProcessingService {
 		return byteArrayOutputStream.toByteArray();
 	}
 
-	private void performTransformations(WorkbenchData data, int pageNumber, int cropNumber, float screenWidth,
+	private void performTransformations(ViewPort viewPort, BookPage page, CroppedPage currentCrop, float screenWidth,
 			float screenHeight, PDPageContentStream contentStream, float contentPageWidth, float contentPageHeight)
 			throws IOException {
-		// the current cropped version of the book page
-		CroppedPage currentCrop = data.getPages().get(pageNumber).getCrops().get(cropNumber);
-
 		// the scaling factor to go from workbench viewport size to device screen size
-		float workbenchScalingFactor = getWorkbenchToDeviceScalingFactor(screenWidth, data.getViewPort().getWidth());
+		float workbenchScalingFactor = getWorkbenchToDeviceScalingFactor(screenWidth, viewPort.getWidth());
 
 		// scale
-		float scaleX = getScale(data.getPages().get(pageNumber).getWidth(), currentCrop.getScaleX(),
-				workbenchScalingFactor, contentPageWidth);
-		float scaleY = getScale(data.getPages().get(pageNumber).getHeight(), currentCrop.getScaleY(),
-				workbenchScalingFactor, contentPageHeight);
+		float scaleX = getScale(page.getWidth(), currentCrop.getScaleX(), workbenchScalingFactor, contentPageWidth);
+		float scaleY = getScale(page.getHeight(), currentCrop.getScaleY(), workbenchScalingFactor, contentPageHeight);
 
 		// position
-		float translateX = getTranslateX(data.getViewPort().getX(), currentCrop.getX(), workbenchScalingFactor);
-		float translateY = getTranslateY(data.getViewPort().getY(), currentCrop.getY(), screenHeight, contentPageHeight,
-				scaleY, workbenchScalingFactor);
+		float translateX = getTranslateX(viewPort.getX(), currentCrop.getX(), workbenchScalingFactor);
+		float translateY = getTranslateY(viewPort.getY(), currentCrop.getY(), screenHeight, contentPageHeight, scaleY,
+				workbenchScalingFactor);
 
 		// rotation
 		// rotate page from the top left corner (like Konva does)
 		float rotateCenterX = translateX;
-		float rotateCenterY = getTranslateY(data.getViewPort().getY(), currentCrop.getY(), screenHeight, 0, scaleY,
+		float rotateCenterY = getTranslateY(viewPort.getY(), currentCrop.getY(), screenHeight, 0, scaleY,
 				workbenchScalingFactor); // get top left of page as page height is set to 0
 
 		// --------------------------------------------------------------------------------

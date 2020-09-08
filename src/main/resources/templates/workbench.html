@@ -1,87 +1,86 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 <head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	
-	<link rel="icon" type="image/x-icon" href="/img/favicon.ico" />		
-	<title>Workbench</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 
-	<!-- CSS -->
-	<link href="/css/style.css" rel="stylesheet" />
+<link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+<title>Workbench</title>
 
-	<!-- JS -->
-	<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-	<script src="https://unpkg.com/konva@6.0.0/konva.min.js"></script>	
-	<script th:inline="javascript">
+<!-- CSS -->
+<link href="/css/style.css" rel="stylesheet" />
+
+<!-- JS -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script src="https://unpkg.com/konva@6.0.0/konva.min.js"></script>
+<script th:inline="javascript">
 		var pageImageData = [[${pages}]];
 		var overlaidPagesImageData = [[${overlaid}]];
-	</script>	
-	<script type="text/javascript" src="/js/workbench.js"></script>
+	</script>
+<script type="text/javascript" src="/js/workbench.js"></script>
 </head>
 
 <body>
 	<div id='mainContainer' class='middle'>
 		<header>
-			<a href="/" class="logo">eBookMaker.io</a>
-			<select id="previewSelect">
-				<option>Preview Mode</option>
-				<option>Overlay</option>
-				<option>Scroll</option>
-			</select>	
-			<input id="btnSave" type="submit" value="SAVE" />
+			<a href="/" class="logo">eBookMaker.io</a> 
+			<select id="previewSelect">			
+				<option selected>Scroll</option>	
+				<option>Overlay</option>			
+			</select> <input id="btnSave" type="submit" value="SAVE" />
 		</header>
-  		<div id='workspaceMain'>
- 			<aside>
- 				<div id='scroll'>
-					<div class='scrollPageContainer' th:each="pageData: ${pages}">
-						<img id="overlaidPages" th:src="${overlaidPagesImageData}" />
-						<div id="pagesImages">
+		<div id='workspaceMain'>
+			<aside>
+				<div id='scroll'>
+					<div id="overlaidPages" class='scrollPageContainer'>
+						<img th:src="${overlaid}" />
+					</div>
+					<div id="pagesImages">
+						<div class='scrollPageContainer' th:each="pageData: ${pages}">
 							<img th:id="${'page' + pageDataStat.index}" th:src="${pageData}" />
 						</div>
-						
 					</div>
 				</div>
-			</aside>  
+			</aside>
 			<main>
-				<div id='workspace'>	
-					<div id="konvaContainer">
-					</div>	
-					<div id="controlsOverlay">
-						<div id="cropControls">
-							<div>
-								<a id='prevCrop' href="javascript: void(0)" style='display: none;'>< Previous Crop</a>
-							</div>
-							<div style='text-align: center;'>
-							</div>						
-							<div>
-								<div style='float: right;'>
-									<a id='addCrop' href="javascript: void(0)">Add Crop ></a>
-									<a id='nextCrop' href="javascript: void(0)" style='display: none;'>Next Crop ></a>
-								</div>								
+			<div id='workspace'>
+				<div id="konvaContainer"></div>
+				<div id="controlsOverlay">
+					<div id="cropControls">
+						<div>
+							<a id='prevCrop' href="javascript: void(0)"
+								style='display: none;'>< Previous Crop</a>
+						</div>
+						<div style='text-align: center;'></div>
+						<div>
+							<div style='float: right;'>
+								<a id='addCrop' href="javascript: void(0)">Add Crop ></a> <a
+									id='nextCrop' href="javascript: void(0)" style='display: none;'>Next
+									Crop ></a>
 							</div>
 						</div>
-						<div id="bottomControls">
-							<div id="zoomControls">
-								<input id="btnZoomIn" type="button" value="+"> 
-								<input id="btnZoomOut" type="button" value="-">
-							</div>
-							<div style='text-align: center;'>
-								<label id='currCrop'>1/1</label>
-							</div>	
-							<div>
-								<div style='float: right;'>
-									<input id="btnReset" type="button" value="Reset">
-									<input id="btnTrash" type="button" value="Trash"> 									
-								</div>
-							</div>								
+					</div>
+					<div id="bottomControls">
+						<div id="zoomControls">
+							<input id="btnZoomIn" type="button" value="+"> <input
+								id="btnZoomOut" type="button" value="-">
 						</div>
-						
+						<div style='text-align: center;'>
+							<label id='currCrop'>1/1</label>
+						</div>
+						<div>
+							<div style='float: right;'>
+								<input id="btnReset" type="button" value="Reset"> <input
+									id="btnTrash" type="button" value="Trash">
+							</div>
+						</div>
 					</div>
 
 				</div>
+
+			</div>
 			</main>
- 		</div>
+		</div>
 	</div>
 </body>
 </html>

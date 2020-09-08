@@ -18,8 +18,13 @@ import com.nomadbooks.model.ScreenSize;
 
 public class Utils {
 
-	public String generateImageData(@NonNull final ByteArrayOutputStream baos) throws IOException {
+	public String generateImageDataJpg(@NonNull final ByteArrayOutputStream baos) throws IOException {
 		final String formatPart = "data:image/jpg;base64,";
+		return formatPart + Base64.getEncoder().encodeToString(baos.toByteArray());
+	}
+	
+	public String generateImageDataPng(@NonNull final ByteArrayOutputStream baos) throws IOException {
+		final String formatPart = "data:image/png;base64,";
 		return formatPart + Base64.getEncoder().encodeToString(baos.toByteArray());
 	}
 

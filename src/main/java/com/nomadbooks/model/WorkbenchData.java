@@ -7,21 +7,31 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public class WorkbenchData {
 	@JsonProperty("viewPort")
 	private ViewPort viewPort;
-	
+
+	@JsonProperty("workbenchMode")
+	private String workbenchMode;
+
 	@JsonProperty("pages")
 	private List<BookPage> pages;
-	
+
+	@JsonProperty("overlaidObjectIndex")
+	private int overlaidObjectIndex;
+
 	@JsonProperty("matrix")
 	private List<Number> matrix;
-	
+
 	@JsonProperty("screenSize")
 	private ScreenSize screenSize;
 
-	public WorkbenchData() { }
-	
-	public WorkbenchData(ViewPort viewPort, List<BookPage> pages, List<Number> matrix, ScreenSize screenSize) {
+	public WorkbenchData() {
+	}
+
+	public WorkbenchData(ViewPort viewPort, String workbenchMode, List<BookPage> pages, int overlaidObjectIndex,
+			List<Number> matrix, ScreenSize screenSize) {
 		this.viewPort = viewPort;
+		this.workbenchMode = workbenchMode;
 		this.pages = pages;
+		this.overlaidObjectIndex = overlaidObjectIndex;
 		this.matrix = matrix;
 		this.screenSize = screenSize;
 	}
@@ -33,12 +43,20 @@ public class WorkbenchData {
 	public List<BookPage> getPages() {
 		return pages;
 	}
-	
+
 	public List<Number> getMatrix() {
 		return matrix;
 	}
 
 	public ScreenSize getScreenSize() {
 		return screenSize;
+	}
+	
+	public String getWorkbenchMode() {
+		return workbenchMode;
+	}
+
+	public int getOverlaidObjectIndex() {
+		return overlaidObjectIndex;
 	}
 }
