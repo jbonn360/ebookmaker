@@ -14,7 +14,7 @@ $(function(){
 		  autoProcessQueue: false,
 		  uploadMultiple: false,
 		  thumbnailWidth: 100,
-		  maxFilesize: 2,
+		  maxFilesize: 20,
 		  acceptedFiles: 'application/pdf',
 		  addRemoveLinks: false,
 		  previewTemplate: document.getElementById('template-preview').innerHTML,

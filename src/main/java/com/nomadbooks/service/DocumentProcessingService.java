@@ -66,8 +66,9 @@ public class DocumentProcessingService {
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 			BufferedImage image = null;
 			for (int i = 0; i < pdDocument.getNumberOfPages(); i++) {
-				image = renderer.renderImage(i);
-				ImageIO.write(image, "jpg", baos);
+				//image = renderer.renderImage(i);
+				image = renderer.renderImageWithDPI(i, 30);
+				ImageIO.write(image, "png", baos);
 				// result.add(utils.generateImageDataJpg(baos));
 				result.add(utils.generateImageDataPng(baos));
 				baos.reset();
