@@ -15,6 +15,7 @@ import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itextpdf.text.DocumentException;
@@ -23,7 +24,6 @@ import com.nomadbooks.service.DocumentProcessingService;
 import com.nomadbooks.service.StorageService;
 
 @Controller
-//@RestController
 public class WorkbenchController {
 	private final StorageService storageService;
 	private final DocumentProcessingService documentService;
@@ -38,19 +38,28 @@ public class WorkbenchController {
 	public String loadWorkbench(String file, float width, float height, ModelMap modelMap) throws IOException {
 		final Resource document = storageService.loadAsResource(file);
 		documentService.setDocument(document);
-
-		final List<String> pagesImageData = documentService.getDocumentPagesImageData();
-		final String overlaidPagesImageData = documentService.overlayImages(pagesImageData);
 		
+		// adding a high res version of the first few pages
+		// and a low res version of the rest of the pages
+		final List<String> pagesImageData = documentService.getDocumentPagesImageData(32, 1, 5);
+		pagesImageData.addAll(documentService.getDocumentPagesImageData(5, 6, null));
+		
+		final String overlaidPagesImageData = documentService.overlayPageImages(pagesImageData);
+
 		modelMap.addAttribute("pages", pagesImageData);
 		modelMap.addAttribute("overlaid", overlaidPagesImageData);
 
 		return "workbench";
 	}
+	
+	@GetMapping("/getClearPages")
+	@ResponseBody
+	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
+			ModelMap modelMap) throws IOException {
+		return documentService.getDocumentPagesImageData(32, pageFrom, pageTo);
+	}
 
 	@PostMapping("/download")
-//	public ResponseEntity<Resource> downloadBook(@RequestBody WorkbenchData data)
-//	public ResponseEntity<Resource> downloadBook(@RequestParam("workbenchData") WorkbenchData data)
 	public ResponseEntity<Resource> downloadBook(@RequestParam("workbenchData") String dataString,
 			HttpServletRequest request) throws IOException, DocumentException {
 		// parsing the json string
@@ -61,9 +70,8 @@ public class WorkbenchController {
 
 		final String deviceId = request.getSession().getAttribute("device").toString();
 		final String originalFileName = request.getSession().getAttribute("fileName").toString();
-		
-		final String documentName = documentService
-				.getDocumentNameForDownload(originalFileName, deviceId);
+
+		final String documentName = documentService.getDocumentNameForDownload(originalFileName, deviceId);
 
 		// https://stackoverflow.com/questions/35680932/download-a-file-from-spring-boot-rest-service
 		HttpHeaders header = new HttpHeaders();

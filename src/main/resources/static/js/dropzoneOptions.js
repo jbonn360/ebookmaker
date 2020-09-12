@@ -26,8 +26,6 @@ $(function(){
 	dropBox.on("addedfile", function(file) {
 		var fileExtensions = ['application/pdf'];
 		
-		console.log(dropBox.files.length);
-		
 		if(dropBox.files.length <= 1){
 			if ($.inArray(file.type, fileExtensions) == -1) {
 				dropBox.removeFile(file);

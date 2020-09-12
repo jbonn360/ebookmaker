@@ -1,11 +1,10 @@
 $(function() {
 	// // ------------------------------------------------ INIT VARIABLES -----------------------------------------------------------------
-	//const DEBUG = true;
-	//const DEVICE = "kindle";
+	const ORANGE_COLOUR = "#F78536";
+	
 	const DEVICE_WIDTH = getUrlVars()["width"];
 	const DEVICE_HEIGHT = getUrlVars()["height"];
-	const ASPECT_RATIO = getAspectRatio(DEVICE_WIDTH, DEVICE_HEIGHT);
-	const ORANGE_COLOUR = "#F78536";
+	const ASPECT_RATIO = getAspectRatio(DEVICE_WIDTH, DEVICE_HEIGHT);	
 	
 	// containers of the stage(canvas)
 	const container = $('#konvaContainer');
@@ -68,25 +67,42 @@ $(function() {
 	
 	initSaveButton();
 	
+	loadPageImagesDetailed(5);
+	
 	stage.findOne(pageLayerSelector).draw();
 	stage.findOne(anchorLayerSelector).draw();
 	
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 	
 	// windows resize
-	window.onresize = resizeStage;
+	window.onresize = resizeStage;	
 	
-	// TEST - REMOVE ME
-	stage.on('click', function(e) {				
-		//console.log(BASE_VIEW_PORT);		
-		//console.log(WORKBENCH_DATA[currentPageNumber]);
-		//console.log('---------------------------------------------');
-		//getRelativeMatrix();
-		//console.log(currentPage.getTransform().m);
-		//console.log(stage.findOne(viewPortLayerSelector).findOne(dottedCropRectSelector));
-		//REMOVE ME PL0X		
-		//console.log(currentPage);
-	});
+	function loadPageImagesDetailed(chunkSize){
+		// code called by setTimeout runs after all other code has run
+	    setTimeout(function () {
+	    	const pageCount = WORKBENCH_DATA.length - 1;
+
+	    	for(var i = 0; i < pageCount; i += chunkSize){
+	    		var pageFrom = i + 1;
+	    		var pageTo = i + chunkSize;
+	    		
+	    		if(pageTo > pageCount)
+	    			pageTo = pageCount;
+	    		
+	    		getClearPageImages(pageFrom , pageTo);
+	    	}
+	    }, 0);
+	}
+	
+	function getClearPageImages(pageFrom, pageTo){
+		$.get('/getClearPages', { pageFrom: pageFrom, pageTo: pageTo}, function(data){				
+			for(var i = 0; i < data.length; i++){
+				const index = pageFrom - 1 + i;				
+				WORKBENCH_DATA[index].image.src = data[i];
+			}
+			
+		})
+	}
 	
 	// --------------------------------------------------- KONVA INIT --------------------------------------------------------------
 	
@@ -465,8 +481,6 @@ $(function() {
 		        method: "POST",
 		        style: 'display: none;',
 		    });
-		    	        
-		    console.log(form);
 		    
             $('<input />', { 
             	type: 'hidden', 
@@ -730,8 +744,6 @@ $(function() {
     // we need the old page object to preserve unchanging konva properties
 	// that will remain constant regardless of which page we're on
 	function loadCurrentPageObject(oldPage){
-		console.log(currentPageNumber);
-		
 		const pageData = WORKBENCH_DATA[currentPageNumber];		
 		
 		var result = oldPage;		

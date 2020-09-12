@@ -11,6 +11,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.security.InvalidParameterException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,6 +36,7 @@ import org.im4java.core.CompositeCmd;
 import org.im4java.core.IMOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
 import com.nomadbooks.model.BookPage;
@@ -54,22 +56,36 @@ public class DocumentProcessingService {
 	private final Utils utils;
 
 	@Autowired
-	public DocumentProcessingService(Utils utils) {
+	public DocumentProcessingService(Utils utils) throws IOException {
 		this.utils = utils;
 	}
 
-	public List<String> getDocumentPagesImageData() throws IOException {
+	public List<String> getDocumentPagesImageData(float imagePpi, @Nullable Integer pageFrom, @Nullable Integer pageTo)
+			throws IOException {
 		final PDDocument pdDocument = PDDocument.load(this.document.getFile());
 		final PDFRenderer renderer = new PDFRenderer(pdDocument);
+
 		final List<String> result = new ArrayList<String>();
+
+		final int from = (pageFrom == null) ? 0 : (pageFrom - 1);
+		final int to = (pageTo == null) ? pdDocument.getNumberOfPages() : pageTo;
+
+		if (to < from)
+			throw new InvalidParameterException("'pageTo' value cannot be less than 'pageFrom'");
+
+		if (from < 0 || from > pdDocument.getNumberOfPages())
+			throw new InvalidParameterException(
+					"Invalid 'pageFrom' value: " + pageFrom + ", total pages is: " + pdDocument.getNumberOfPages());
+
+		if (to < 0 || to > pdDocument.getNumberOfPages())
+			throw new InvalidParameterException(
+					"Invalid 'pageTo' value: " + pageTo + ", total pages is: " + pdDocument.getNumberOfPages());
 
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 			BufferedImage image = null;
-			for (int i = 0; i < pdDocument.getNumberOfPages(); i++) {
-				//image = renderer.renderImage(i);
-				image = renderer.renderImageWithDPI(i, 10);
+			for (int i = from; i < to; i++) {
+				image = renderer.renderImageWithDPI(i, imagePpi);
 				ImageIO.write(image, "png", baos);
-				// result.add(utils.generateImageDataJpg(baos));
 				result.add(utils.generateImageDataPng(baos));
 				baos.reset();
 			}
@@ -80,16 +96,7 @@ public class DocumentProcessingService {
 		return result;
 	}
 
-	public BufferedImage resizeImageCanvas(BufferedImage image, int newWidth, int newHeight, Graphics2D g) {
-		final BufferedImage newCanvas = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_ARGB);
-
-		g = newCanvas.createGraphics();
-		g.drawImage(image, 0, 0, null);
-
-		return newCanvas;
-	}
-
-	public String overlayImages(final List<String> pageImages) throws IOException {
+	public String overlayPageImages(final List<String> pageImages) throws IOException {
 		BufferedImage overlaid = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = overlaid.createGraphics();
 		AlphaComposite ac = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f);
