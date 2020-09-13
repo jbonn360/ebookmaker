@@ -102,6 +102,14 @@ public class DocumentProcessingService {
 		AlphaComposite ac = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f);
 
 		for (int i = 0; i < pageImages.size(); i++) {
+			/*
+			 * if(i == pageImages.size() - 1) {
+			 * 
+			 * System.out.println("bla"); break; }
+			 */
+			
+			
+			
 			BufferedImage currentPage = null;
 			try {
 				currentPage = utils.getImageFromBase64(pageImages.get(i));
@@ -110,6 +118,8 @@ public class DocumentProcessingService {
 				throw e;
 			}
 
+			System.out.println(i + " : " + currentPage.getWidth() + ", " + currentPage.getHeight());
+			
 			// resize canvas if current width/height are bigger than current max
 			if ((currentPage.getWidth() > overlaid.getWidth()) || (currentPage.getHeight() > overlaid.getHeight())) {
 				final int newWidth = Math.max(currentPage.getWidth(), overlaid.getWidth());
