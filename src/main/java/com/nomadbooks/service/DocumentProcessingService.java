@@ -55,10 +55,14 @@ import magick.MagickImage;
 public class DocumentProcessingService {
 	private Resource document;
 	private final Utils utils;
+	private List<String> pageImages;
+	private String overlaidPagesImage;
 
 	@Autowired
 	public DocumentProcessingService(Utils utils) throws IOException {
 		this.utils = utils;
+		pageImages = new ArrayList<String>();
+		overlaidPagesImage = null;
 	}
 
 	public List<String> getDocumentPagesImageData(float imagePpi, @Nullable Integer pageFrom, @Nullable Integer pageTo)
@@ -93,6 +97,9 @@ public class DocumentProcessingService {
 		} finally {
 			pdDocument.close();
 		}
+		
+		//saving the image data in memory so we don't have to redo the processing
+		pageImages.addAll(from, result);
 
 		return result;
 	}
@@ -159,13 +166,14 @@ public class DocumentProcessingService {
 
 		g.dispose();
 
-		String result = "";
+		//String result = "";
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 			ImageIO.write(backgroundImage, "png", baos);
-			result = utils.generateImageDataPng(baos);
+			overlaidPagesImage = utils.generateImageDataPng(baos);
 		}
 
-		return result;
+		return overlaidPagesImage;
+		//return result;
 	}
 
 	public List<String> getDocumentPagesImageData2() throws IOException {

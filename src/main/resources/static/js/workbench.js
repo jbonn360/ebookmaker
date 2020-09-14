@@ -80,6 +80,7 @@ $(function() {
 	function loadPageImagesDetailed(chunkSize){
 		// code called by setTimeout runs after all other code has run
 	    setTimeout(function () {
+	    	// getting clear page images for the page-by-page workbench mode
 	    	const pageCount = WORKBENCH_DATA.length - 1;
 
 	    	for(var i = 0; i < pageCount; i += chunkSize){
@@ -91,14 +92,27 @@ $(function() {
 	    		
 	    		getClearPageImages(pageFrom , pageTo);
 	    	}
+	    	
+	    	// getting clear pages image for the overlaid workbench mode
+	    	
 	    }, 0);
 	}
 	
 	function getClearPageImages(pageFrom, pageTo){
+		refreshCurrentPage();
+		
 		$.get('/getClearPages', { pageFrom: pageFrom, pageTo: pageTo}, function(data){				
 			for(var i = 0; i < data.length; i++){
-				const index = pageFrom - 1 + i;				
+				//change the actual workbench array
+				const index = pageFrom - 1 + i;		
 				WORKBENCH_DATA[index].image.src = data[i];
+				
+				// refresh the workbench area if needed
+				if(index == currentPageNumber)
+					refreshCurrentPage();
+				
+				// change the page image icon in the scroll bar
+				$('#page' + index).attr('src', data[i]);	
 			}
 			
 		})
