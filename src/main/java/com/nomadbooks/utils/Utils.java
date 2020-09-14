@@ -15,6 +15,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.springframework.lang.NonNull;
 
 import com.nomadbooks.model.ScreenSize;
+import com.nomadbooks.model.SeeThroughImageWrapper;
 
 public class Utils {
 
@@ -43,8 +44,9 @@ public class Utils {
 		return result;
 	}
 
-	public BufferedImage makeWhiteTransparent(BufferedImage imageIn) {
+	public SeeThroughImageWrapper makeWhiteTransparent(BufferedImage imageIn) {
 		int[] pixels = imageIn.getRGB(0, 0, imageIn.getWidth(), imageIn.getHeight(), null, 0, imageIn.getWidth());
+		int pixelsChanged = 0;
 
 		for (int i = 0; i < pixels.length; i++) {
 			int color = pixels[i];
@@ -55,13 +57,17 @@ public class Utils {
 			int g = (color >> 8) & 255;
 			int b = (color) & 255;
 
+			// this is pure white
 			// if(r == 255 && g == 255 && b == 255)
 			// a = 0;
 
 			// the lower these numbers, the more liberal/tolerant we'll be with
 			// replacing 'dirty white' pixels (greys)
-			if (r > 200 && g > 200 && b > 200)
+			if (r > 200 && g > 200 && b > 200) {
 				a = 0;
+				pixelsChanged++;
+			}
+				
 
 			// converting back
 			pixels[i] = (a << 24) | (r << 16) | (g << 8) | (b);
@@ -71,7 +77,7 @@ public class Utils {
 				BufferedImage.TYPE_INT_ARGB);
 		imageOut.setRGB(0, 0, imageIn.getWidth(), imageIn.getHeight(), pixels, 0, imageIn.getWidth());
 
-		return imageOut;
+		return new SeeThroughImageWrapper(imageOut, pixels.length, pixelsChanged);
 	}
 
 	public Map<String, ScreenSize> getDeviceScreenSizeList() {

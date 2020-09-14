@@ -41,8 +41,8 @@ public class WorkbenchController {
 		
 		// adding a high res version of the first few pages
 		// and a low res version of the rest of the pages
-		final List<String> pagesImageData = documentService.getDocumentPagesImageData(32, 1, 5);
-		pagesImageData.addAll(documentService.getDocumentPagesImageData(5, 6, null));
+		final List<String> pagesImageData = documentService.getDocumentPagesImageData(30, null, null);
+		//pagesImageData.addAll(documentService.getDocumentPagesImageData(5, 6, null));
 		
 		final String overlaidPagesImageData = documentService.overlayPageImages(pagesImageData);
 

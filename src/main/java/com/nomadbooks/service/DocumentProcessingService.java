@@ -42,6 +42,7 @@ import org.springframework.stereotype.Service;
 import com.nomadbooks.model.BookPage;
 import com.nomadbooks.model.CroppedPage;
 import com.nomadbooks.model.ScreenSize;
+import com.nomadbooks.model.SeeThroughImageWrapper;
 import com.nomadbooks.model.ViewPort;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.utils.Utils;
@@ -99,31 +100,27 @@ public class DocumentProcessingService {
 	public String overlayPageImages(final List<String> pageImages) throws IOException {
 		BufferedImage overlaid = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = overlaid.createGraphics();
-		AlphaComposite ac = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f);
+		
+		final AlphaComposite acOpaque = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f);
+		final AlphaComposite acAlmostTransparent = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.1f);
+		
+		BufferedImage currentPageImage = null;
+		SeeThroughImageWrapper currentPageImageWrapper = null;
 
-		for (int i = 0; i < pageImages.size(); i++) {
-			/*
-			 * if(i == pageImages.size() - 1) {
-			 * 
-			 * System.out.println("bla"); break; }
-			 */
-			
-			
-			
-			BufferedImage currentPage = null;
+		for (int i = 0; i < pageImages.size(); i++) {				
 			try {
-				currentPage = utils.getImageFromBase64(pageImages.get(i));
+				currentPageImage = utils.getImageFromBase64(pageImages.get(i));
 			} catch (IOException e) {
 				// log exception
 				throw e;
 			}
 
-			System.out.println(i + " : " + currentPage.getWidth() + ", " + currentPage.getHeight());
+			//System.out.println(i + " : " + currentPage.getWidth() + ", " + currentPage.getHeight());
 			
 			// resize canvas if current width/height are bigger than current max
-			if ((currentPage.getWidth() > overlaid.getWidth()) || (currentPage.getHeight() > overlaid.getHeight())) {
-				final int newWidth = Math.max(currentPage.getWidth(), overlaid.getWidth());
-				final int newHeight = Math.max(currentPage.getHeight(), overlaid.getHeight());
+			if ((currentPageImage.getWidth() > overlaid.getWidth()) || (currentPageImage.getHeight() > overlaid.getHeight())) {
+				final int newWidth = Math.max(currentPageImage.getWidth(), overlaid.getWidth());
+				final int newHeight = Math.max(currentPageImage.getHeight(), overlaid.getHeight());
 
 				// take a copy of the progress so far
 				final BufferedImage oldCanvas = overlaid;
@@ -138,11 +135,17 @@ public class DocumentProcessingService {
 				g.drawImage(oldCanvas, 0, 0, null);
 			}
 
-			// make white page background transparent
-			currentPage = utils.makeWhiteTransparent(currentPage);
-
-			g.drawImage(currentPage, 0, 0, null);
-			g.setComposite(ac);
+			// try to make white page background transparent
+			currentPageImageWrapper = utils.makeWhiteTransparent(currentPageImage);	
+			
+			// if we weren't able to transparentise the white background, 
+			// just reduce the opacity of the whole image
+			if(currentPageImageWrapper.getTransparentPixelPercent() < 60)
+				g.setComposite(acAlmostTransparent);
+			else
+				g.setComposite(acOpaque);
+			
+			g.drawImage(currentPageImageWrapper.getImage(), 0, 0, null);	
 		}
 
 		// put logic here to create a blank white page the size of overlaid
@@ -256,9 +259,8 @@ public class DocumentProcessingService {
 		List<CroppedPage> currentCrops = data.getPages().get(data.getOverlaidObjectIndex()).getCrops();
 
 		try {
-			// for (int i = 0; i < data.getPages().size(); i++) {
 			for (int i = 0; i < pages.size(); i++) {
-				if (!data.getWorkbenchMode().equals("Overlay"))
+				if (!data.getWorkbenchMode().equals("Overlaid"))
 					currentCrops = data.getPages().get(i).getCrops();
 
 				for (int j = 0; j < currentCrops.size(); j++) {

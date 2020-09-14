@@ -246,7 +246,7 @@ $(function() {
 		$("#scroll .scrollPageContainer").click(function() {			
 			var previewMode = $("#previewSelect").val();
 			
-			if (previewMode === "Scroll"){
+			if (previewMode === "Page-by-page"){
 				//highlighting the newly selected page in the scroll bar
 				$("#scroll .scrollPageContainer").css("background-color", "transparent");
 				$(this).css("background-color", ORANGE_COLOUR);
@@ -273,17 +273,18 @@ $(function() {
 			var overlaidImagePreview = $("#overlaidPages");
 			var newPageIndex = -1;
 			
-			if(previewMode === "Overlay"){
+			if(previewMode === "Overlaid"){
 				individualPagesScrollContainer.hide();
 				overlaidImagePreview.css("display", "inline-flex");
 				
 				$("#overlaidPages").css("background-color", ORANGE_COLOUR);
 				
 				newPageIndex = OVERLAID_OBJECT_INDEX;
-			}else if (previewMode === "Scroll"){
+			}else if (previewMode === "Page-by-page"){
 				individualPagesScrollContainer.show();
 				overlaidImagePreview.hide();
 				
+				$("#scroll .scrollPageContainer").css("background-color", "transparent");
 				$("#page0").parent().css("background-color", ORANGE_COLOUR);
 				
 				newPageIndex = 0;
