@@ -68,7 +68,7 @@ $(function() {
 	initSaveButton();
 	
 	//counter to keep track of the amount of high detail images
-	var detailedImagesLoaded = 0;
+	var DETAILED_IMG_LOADED = 0;
 	loadPageImagesDetailed(5);
 	
 	stage.findOne(pageLayerSelector).draw();
@@ -116,13 +116,14 @@ $(function() {
 				// change the page image icon in the scroll bar
 				$('#page' + index).attr('src', data[i]);	
 				
-				// 
-				detailedImagesLoaded++;
+				// increment amount of loaded details images
+				DETAILED_IMG_LOADED++;
 			}	
 			
-			// if all other images have fully loaded, get the overlaid pages image
-			if(detailedImagesLoaded >= WORKBENCH_DATA.length){
-				console.log('all images loaded!')
+			// if all other clear images have fully loaded
+			// (and hence have been updated in the backend) 
+			// get the overlaid pages image
+			if(DETAILED_IMG_LOADED >= WORKBENCH_DATA.length -1){
 				getClearPagesOverlaid();
 			}
 			
@@ -133,10 +134,9 @@ $(function() {
 	function getClearPagesOverlaid(){	
 		// getting clear pages image for the overlaid workbench mode
     	$.get('/getClearOverlaid', function(data){		    		
-    		//console.log(data);
-	    	WORKBENCH_DATA[OVERLAID_OBJECT_INDEX].image.src = data;
-	    	//console.log('updated src at: ' + OVERLAID_OBJECT_INDEX);
+	    	WORKBENCH_DATA[OVERLAID_OBJECT_INDEX].image.src = data;	    	
 	    	refreshCurrentPage();	
+	    	$('#overlaidPages img').attr('src', data);	
     	});  
 	}
 	
@@ -311,13 +311,10 @@ $(function() {
 			
 			if(previewMode === "Overlaid"){
 				individualPagesScrollContainer.hide();
-				overlaidImagePreview.css("display", "inline-flex");
-				
-				$("#overlaidPages").css("background-color", ORANGE_COLOUR);		
+				overlaidImagePreview.css("display", "inline-flex");				
+				overlaidImagePreview.css("background-color", ORANGE_COLOUR);		
 				
 				newPageIndex = OVERLAID_OBJECT_INDEX;
-				
-				console.log('newPageIndex: ' + newPageIndex);
 			}else if (previewMode === "Page-by-page"){
 				individualPagesScrollContainer.show();
 				overlaidImagePreview.hide();

@@ -4,8 +4,11 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.security.InvalidParameterException;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -23,7 +26,7 @@ public class Utils {
 		final String formatPart = "data:image/jpg;base64,";
 		return formatPart + Base64.getEncoder().encodeToString(baos.toByteArray());
 	}
-	
+
 	public String generateImageDataPng(@NonNull final ByteArrayOutputStream baos) throws IOException {
 		final String formatPart = "data:image/png;base64,";
 		return formatPart + Base64.getEncoder().encodeToString(baos.toByteArray());
@@ -67,7 +70,6 @@ public class Utils {
 				a = 0;
 				pixelsChanged++;
 			}
-				
 
 			// converting back
 			pixels[i] = (a << 24) | (r << 16) | (g << 8) | (b);
@@ -125,5 +127,25 @@ public class Utils {
 			downloadFileName = originalFileName;
 
 		return downloadFileName;
+	}
+
+	public List<String> replaceSegmentInList(List<String> original, List<String> segment, int startIndex) {
+		if(original.isEmpty())
+			return segment;
+		
+		if(startIndex > original.size() + 1)
+			throw new InvalidParameterException("Can't add stuff with first index greater than the original list.");		
+		
+		final int originalSize = original.size();
+		final List<String> segmentA = original.subList(0, startIndex);	
+		final List<String> segmentB = original.subList(startIndex + segment.size(), originalSize);
+		
+		final List<String> result = new ArrayList<String>();
+		result.addAll(segmentA);
+		result.addAll(segment);
+		result.addAll(segmentB);
+		
+		return result;
+			
 	}
 }

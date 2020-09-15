@@ -99,7 +99,10 @@ public class DocumentProcessingService {
 		}
 		
 		//saving the image data in memory so we don't have to redo the processing
-		pageImages.addAll(from, result);
+		//if(pageFrom == null && pageTo == null) // if this is the initial, low detail request
+		//	pageImages = result;			   // for whole document, just replace all contents
+		//else
+			pageImages = utils.replaceSegmentInList(pageImages, result, from); // else just replace the segment
 
 		return result;
 	}
