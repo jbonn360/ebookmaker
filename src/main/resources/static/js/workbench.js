@@ -67,6 +67,8 @@ $(function() {
 	
 	initSaveButton();
 	
+	//counter to keep track of the amount of high detail images
+	var detailedImagesLoaded = 0;
 	loadPageImagesDetailed(5);
 	
 	stage.findOne(pageLayerSelector).draw();
@@ -82,25 +84,25 @@ $(function() {
 	    setTimeout(function () {
 	    	// getting clear page images for the page-by-page workbench mode
 	    	const pageCount = WORKBENCH_DATA.length - 1;
+	    	var lastChunkRequest = false;
 
 	    	for(var i = 0; i < pageCount; i += chunkSize){
 	    		var pageFrom = i + 1;
 	    		var pageTo = i + chunkSize;
 	    		
-	    		if(pageTo > pageCount)
+	    		// double whammy to check if this is the last iteration
+	    		// >= not needed for first line but needed for second
+	    		if(pageTo >= pageCount){
 	    			pageTo = pageCount;
-	    		
-	    		getClearPageImages(pageFrom , pageTo);
-	    	}
-	    	
-	    	// getting clear pages image for the overlaid workbench mode
-	    	
+	    			lastChunkRequest = true;
+	    		}
+
+	    		getClearPageImages(pageFrom, pageTo, lastChunkRequest);
+	    	}    	  	
 	    }, 0);
 	}
 	
-	function getClearPageImages(pageFrom, pageTo){
-		refreshCurrentPage();
-		
+	function getClearPageImages(pageFrom, pageTo, lastChunkRequest){		
 		$.get('/getClearPages', { pageFrom: pageFrom, pageTo: pageTo}, function(data){				
 			for(var i = 0; i < data.length; i++){
 				//change the actual workbench array
@@ -113,9 +115,29 @@ $(function() {
 				
 				// change the page image icon in the scroll bar
 				$('#page' + index).attr('src', data[i]);	
+				
+				// 
+				detailedImagesLoaded++;
+			}	
+			
+			// if all other images have fully loaded, get the overlaid pages image
+			if(detailedImagesLoaded >= WORKBENCH_DATA.length){
+				console.log('all images loaded!')
+				getClearPagesOverlaid();
 			}
 			
-		})
+			refreshCurrentPage();				
+		});		
+	}
+	
+	function getClearPagesOverlaid(){	
+		// getting clear pages image for the overlaid workbench mode
+    	$.get('/getClearOverlaid', function(data){		    		
+    		//console.log(data);
+	    	WORKBENCH_DATA[OVERLAID_OBJECT_INDEX].image.src = data;
+	    	//console.log('updated src at: ' + OVERLAID_OBJECT_INDEX);
+	    	refreshCurrentPage();	
+    	});  
 	}
 	
 	// --------------------------------------------------- KONVA INIT --------------------------------------------------------------
@@ -291,9 +313,11 @@ $(function() {
 				individualPagesScrollContainer.hide();
 				overlaidImagePreview.css("display", "inline-flex");
 				
-				$("#overlaidPages").css("background-color", ORANGE_COLOUR);
+				$("#overlaidPages").css("background-color", ORANGE_COLOUR);		
 				
 				newPageIndex = OVERLAID_OBJECT_INDEX;
+				
+				console.log('newPageIndex: ' + newPageIndex);
 			}else if (previewMode === "Page-by-page"){
 				individualPagesScrollContainer.show();
 				overlaidImagePreview.hide();

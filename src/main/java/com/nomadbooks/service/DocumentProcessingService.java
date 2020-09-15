@@ -104,7 +104,7 @@ public class DocumentProcessingService {
 		return result;
 	}
 
-	public String overlayPageImages(final List<String> pageImages) throws IOException {
+	public String overlayPageImages() throws IOException {
 		BufferedImage overlaid = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = overlaid.createGraphics();
 		
@@ -121,8 +121,6 @@ public class DocumentProcessingService {
 				// log exception
 				throw e;
 			}
-
-			//System.out.println(i + " : " + currentPage.getWidth() + ", " + currentPage.getHeight());
 			
 			// resize canvas if current width/height are bigger than current max
 			if ((currentPageImage.getWidth() > overlaid.getWidth()) || (currentPageImage.getHeight() > overlaid.getHeight())) {

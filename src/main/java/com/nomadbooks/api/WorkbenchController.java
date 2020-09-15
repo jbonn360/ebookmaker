@@ -44,7 +44,7 @@ public class WorkbenchController {
 		final List<String> pagesImageData = documentService.getDocumentPagesImageData(5, null, null);
 		//pagesImageData.addAll(documentService.getDocumentPagesImageData(5, 6, null));
 		
-		final String overlaidPagesImageData = documentService.overlayPageImages(pagesImageData);
+		final String overlaidPagesImageData = documentService.overlayPageImages();
 
 		modelMap.addAttribute("pages", pagesImageData);
 		modelMap.addAttribute("overlaid", overlaidPagesImageData);
@@ -57,6 +57,14 @@ public class WorkbenchController {
 	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
 			ModelMap modelMap) throws IOException {
 		return documentService.getDocumentPagesImageData(32, pageFrom, pageTo);
+	}
+	
+	// this should be called after getClearPageImages() above
+	// or else the images won't be clear 
+	@GetMapping("/getClearOverlaid")
+	@ResponseBody
+	public String getClearOverlaidPagess(ModelMap modelMap) throws IOException {
+		return documentService.overlayPageImages();
 	}
 
 	@PostMapping("/download")
