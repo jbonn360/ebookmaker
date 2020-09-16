@@ -41,7 +41,7 @@ public class WorkbenchController {
 		
 		// adding a high res version of the first few pages
 		// and a low res version of the rest of the pages
-		final List<String> pagesImageData = documentService.getDocumentPagesImageData(5, null, null);
+		final List<String> pagesImageData = documentService.getDocumentPagesImageData(5, null, null, true);
 		//pagesImageData.addAll(documentService.getDocumentPagesImageData(5, 6, null));
 		
 		final String overlaidPagesImageData = documentService.overlayPageImages();
@@ -56,7 +56,7 @@ public class WorkbenchController {
 	@ResponseBody
 	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
 			ModelMap modelMap) throws IOException {
-		return documentService.getDocumentPagesImageData(32, pageFrom, pageTo);
+		return documentService.getDocumentPagesImageData(32, pageFrom, pageTo, false);
 	}
 	
 	// this should be called after getClearPageImages() above

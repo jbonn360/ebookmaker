@@ -8,9 +8,12 @@ body, html {
 	font-family: 'Baloo Thambi 2', cursive;
 	height: calc(100vh - 15px); /* 15px to cater for */
 	margin: 0 !important; /* extra inherited magin at the top */
-	padding: 0 !important;
-	overflow-y: hidden;
+	padding: 0 !important;	
 	font-size: calc(20px + 0.5vw)
+}
+
+.noVerticalScrollBar{
+	overflow-y: hidden;
 }
 
 #mainContainer {

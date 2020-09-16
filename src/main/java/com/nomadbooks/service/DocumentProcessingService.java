@@ -65,12 +65,15 @@ public class DocumentProcessingService {
 		overlaidPagesImage = null;
 	}
 
-	public List<String> getDocumentPagesImageData(float imagePpi, @Nullable Integer pageFrom, @Nullable Integer pageTo)
+	public List<String> getDocumentPagesImageData(float imagePpi, @Nullable Integer pageFrom, @Nullable Integer pageTo, boolean newBook)
 			throws IOException {
 		final PDDocument pdDocument = PDDocument.load(this.document.getFile());
 		final PDFRenderer renderer = new PDFRenderer(pdDocument);
 
 		final List<String> result = new ArrayList<String>();
+		
+		if(newBook && (pageTo != null || pageFrom != null))
+			throw new InvalidParameterException("Cannot specify page range for a new book");		
 
 		final int from = (pageFrom == null) ? 0 : (pageFrom - 1);
 		final int to = (pageTo == null) ? pdDocument.getNumberOfPages() : pageTo;
@@ -99,9 +102,9 @@ public class DocumentProcessingService {
 		}
 		
 		//saving the image data in memory so we don't have to redo the processing
-		//if(pageFrom == null && pageTo == null) // if this is the initial, low detail request
-		//	pageImages = result;			   // for whole document, just replace all contents
-		//else
+		if(newBook) 
+			pageImages = new ArrayList<String>(result);	// if this is a new book, overwrite pages data
+		else
 			pageImages = utils.replaceSegmentInList(pageImages, result, from); // else just replace the segment
 
 		return result;
@@ -124,6 +127,8 @@ public class DocumentProcessingService {
 				// log exception
 				throw e;
 			}
+			
+			System.out.println(i + ": " + currentPageImage.getWidth());
 			
 			// resize canvas if current width/height are bigger than current max
 			if ((currentPageImage.getWidth() > overlaid.getWidth()) || (currentPageImage.getHeight() > overlaid.getHeight())) {
@@ -175,80 +180,6 @@ public class DocumentProcessingService {
 
 		return overlaidPagesImage;
 		//return result;
-	}
-
-	public List<String> getDocumentPagesImageData2() throws IOException {
-		/** Typical scaling implementation using JMagick **/
-		ImageInfo origInfo;
-		try {
-			origInfo = new ImageInfo(this.document.getFile().getAbsolutePath());
-			MagickImage image = new MagickImage(origInfo); // load image
-			image.writeImage(origInfo); // save
-
-		} catch (MagickException | IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} // load image info
-
-		return new ArrayList<String>();
-	}
-
-	// https://stackoverflow.com/questions/550129/export-pdf-pages-to-a-series-of-images-in-java
-	public List<String> getDocumentPagesImageData3() throws IOException {
-		// Info imageInfo = new Info(brandingURL, true);
-
-		IMOperation op = new IMOperation();
-		// op.addImage(brandingURL);
-		// op.size(imageInfo.getImageWidth(), imageInfo.getImageHeight());
-		op.addImage("xc:white", "c://write//test.jpeg");
-		op.addImage("c://write//test.jpeg");
-		CompositeCmd composite = new CompositeCmd();
-		// composite.run(op);
-
-		return new ArrayList<String>();
-	}
-
-	public List<String> getDocumentPagesImageDataGhost()
-			throws FileNotFoundException, IOException, RendererException, DocumentException {
-		File pdfFile = this.document.getFile();
-		PDFDocument document = new PDFDocument();
-		document.load(pdfFile);
-
-		SimpleRenderer renderer = new SimpleRenderer();
-		renderer.setResolution(150);
-
-		List<Image> images = renderer.render(document);
-
-		return new ArrayList<String>();
-
-//		for (int i = 0; i < images.size(); i++) {
-//			Image img = images.get(i);
-//			ImageIO.write((RenderedImage) img, "jpg", new File(i + ".jpg"));
-//		}
-
-	}
-
-	public List<String> getDocumentPagesImageDataGhost2() {
-		Ghostscript gs = Ghostscript.getInstance();
-
-		String[] gsArgs = new String[8];
-		gsArgs[0] = "-q";
-		gsArgs[1] = "-dNOPAUSE";
-		gsArgs[2] = "-dBATCH";
-		gsArgs[3] = "-sDEVICE=pnggray";
-		gsArgs[4] = "-g2550x3300";
-		gsArgs[5] = "-dPDFFitPage";
-		gsArgs[6] = "-sOutputFile=/home/nitsuj/Desktop/output.png";
-		gsArgs[7] = "/home/nitsuj/Code Repository/Java/nomad books/nomad-books/upload-dir/An Enquiry.pdf";
-
-		try {
-			gs.initialize(gsArgs);
-			gs.exit();
-		} catch (GhostscriptException e) {
-			System.out.println("ERROR: " + e.getMessage());
-		}
-
-		return new ArrayList<String>();
 	}
 
 	public byte[] processDocument(WorkbenchData data) throws IOException {
