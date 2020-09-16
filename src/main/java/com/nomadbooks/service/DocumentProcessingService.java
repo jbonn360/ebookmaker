@@ -128,7 +128,7 @@ public class DocumentProcessingService {
 				throw e;
 			}
 			
-			System.out.println(i + ": " + currentPageImage.getWidth());
+			System.out.println(i + ": " + currentPageImage.getWidth() + ", " + currentPageImage.getHeight());
 			
 			// resize canvas if current width/height are bigger than current max
 			if ((currentPageImage.getWidth() > overlaid.getWidth()) || (currentPageImage.getHeight() > overlaid.getHeight())) {
@@ -160,6 +160,8 @@ public class DocumentProcessingService {
 			
 			g.drawImage(currentPageImageWrapper.getImage(), 0, 0, null);	
 		}
+		
+		System.out.println("-----------------------------------");
 
 		// put logic here to create a blank white page the size of overlaid
 		// and copy overlaid on top of it so we have a white background
