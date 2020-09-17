@@ -305,6 +305,9 @@ $(function() {
 	function initPreviewSelect() {
 		$("#previewSelect").change(function() {
 			var previewMode = $("#previewSelect").val();
+			
+			console.log(previewMode);
+			
 			var individualPagesScrollContainer  = $("#pagesImages");
 			var overlaidImagePreview = $("#overlaidPages");
 			var newPageIndex = -1;

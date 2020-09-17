@@ -56,7 +56,8 @@ public class WorkbenchController {
 	@ResponseBody
 	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
 			ModelMap modelMap) throws IOException {
-		return documentService.getDocumentPagesImageData(32, pageFrom, pageTo, false);
+		//return documentService.getDocumentPagesImageData(32, pageFrom, pageTo, false);
+		return documentService.getDocumentPagesImageData(64, pageFrom, pageTo, false);
 	}
 	
 	// this should be called after getClearPageImages() above

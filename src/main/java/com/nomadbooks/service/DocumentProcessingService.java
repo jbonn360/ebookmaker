@@ -3,11 +3,8 @@ package com.nomadbooks.service;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -26,14 +23,6 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.util.Matrix;
-import org.ghost4j.Ghostscript;
-import org.ghost4j.GhostscriptException;
-import org.ghost4j.document.DocumentException;
-import org.ghost4j.document.PDFDocument;
-import org.ghost4j.renderer.RendererException;
-import org.ghost4j.renderer.SimpleRenderer;
-import org.im4java.core.CompositeCmd;
-import org.im4java.core.IMOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.lang.Nullable;
@@ -46,10 +35,6 @@ import com.nomadbooks.model.SeeThroughImageWrapper;
 import com.nomadbooks.model.ViewPort;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.utils.Utils;
-
-import magick.ImageInfo;
-import magick.MagickException;
-import magick.MagickImage;
 
 @Service
 public class DocumentProcessingService {
@@ -65,15 +50,15 @@ public class DocumentProcessingService {
 		overlaidPagesImage = null;
 	}
 
-	public List<String> getDocumentPagesImageData(float imagePpi, @Nullable Integer pageFrom, @Nullable Integer pageTo, boolean newBook)
-			throws IOException {
+	public List<String> getDocumentPagesImageData(float imagePpi, @Nullable Integer pageFrom, @Nullable Integer pageTo,
+			boolean newBook) throws IOException {
 		final PDDocument pdDocument = PDDocument.load(this.document.getFile());
 		final PDFRenderer renderer = new PDFRenderer(pdDocument);
 
 		final List<String> result = new ArrayList<String>();
-		
-		if(newBook && (pageTo != null || pageFrom != null))
-			throw new InvalidParameterException("Cannot specify page range for a new book");		
+
+		if (newBook && (pageTo != null || pageFrom != null))
+			throw new InvalidParameterException("Cannot specify page range for a new book");
 
 		final int from = (pageFrom == null) ? 0 : (pageFrom - 1);
 		final int to = (pageTo == null) ? pdDocument.getNumberOfPages() : pageTo;
@@ -100,10 +85,10 @@ public class DocumentProcessingService {
 		} finally {
 			pdDocument.close();
 		}
-		
-		//saving the image data in memory so we don't have to redo the processing
-		if(newBook) 
-			pageImages = new ArrayList<String>(result);	// if this is a new book, overwrite pages data
+
+		// saving the image data in memory so we don't have to redo the processing
+		if (newBook)
+			pageImages = new ArrayList<String>(result); // if this is a new book, overwrite pages data
 		else
 			pageImages = utils.replaceSegmentInList(pageImages, result, from); // else just replace the segment
 
@@ -113,25 +98,26 @@ public class DocumentProcessingService {
 	public String overlayPageImages() throws IOException {
 		BufferedImage overlaid = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = overlaid.createGraphics();
-		
+
 		final AlphaComposite acOpaque = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f);
 		final AlphaComposite acAlmostTransparent = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.1f);
-		
+
 		BufferedImage currentPageImage = null;
 		SeeThroughImageWrapper currentPageImageWrapper = null;
 
-		for (int i = 0; i < pageImages.size(); i++) {				
+		for (int i = 0; i < pageImages.size(); i++) {
 			try {
 				currentPageImage = utils.getImageFromBase64(pageImages.get(i));
 			} catch (IOException e) {
 				// log exception
 				throw e;
 			}
-			
-			System.out.println(i + ": " + currentPageImage.getWidth() + ", " + currentPageImage.getHeight());
-			
+
+			System.out.println(i + ": " + currentPageImage.getWidth());
+
 			// resize canvas if current width/height are bigger than current max
-			if ((currentPageImage.getWidth() > overlaid.getWidth()) || (currentPageImage.getHeight() > overlaid.getHeight())) {
+			if ((currentPageImage.getWidth() > overlaid.getWidth())
+					|| (currentPageImage.getHeight() > overlaid.getHeight())) {
 				final int newWidth = Math.max(currentPageImage.getWidth(), overlaid.getWidth());
 				final int newHeight = Math.max(currentPageImage.getHeight(), overlaid.getHeight());
 
@@ -149,19 +135,17 @@ public class DocumentProcessingService {
 			}
 
 			// try to make white page background transparent
-			currentPageImageWrapper = utils.makeWhiteTransparent(currentPageImage);	
-			
-			// if we weren't able to transparentise the white background, 
+			currentPageImageWrapper = utils.makeWhiteTransparent(currentPageImage);
+
+			// if we weren't able to transparentise the white background,
 			// just reduce the opacity of the whole image
-			if(currentPageImageWrapper.getTransparentPixelPercent() < 60)
+			if (currentPageImageWrapper.getTransparentPixelPercent() < 60)
 				g.setComposite(acAlmostTransparent);
 			else
 				g.setComposite(acOpaque);
-			
-			g.drawImage(currentPageImageWrapper.getImage(), 0, 0, null);	
+
+			g.drawImage(currentPageImageWrapper.getImage(), 0, 0, null);
 		}
-		
-		System.out.println("-----------------------------------");
 
 		// put logic here to create a blank white page the size of overlaid
 		// and copy overlaid on top of it so we have a white background
@@ -174,14 +158,14 @@ public class DocumentProcessingService {
 
 		g.dispose();
 
-		//String result = "";
+		// String result = "";
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 			ImageIO.write(backgroundImage, "png", baos);
 			overlaidPagesImage = utils.generateImageDataPng(baos);
 		}
 
 		return overlaidPagesImage;
-		//return result;
+		// return result;
 	}
 
 	public byte[] processDocument(WorkbenchData data) throws IOException {
@@ -211,7 +195,18 @@ public class DocumentProcessingService {
 
 					target.addPage(backgroundPage);
 
+					// test
+					int rotation = pages.get(i).getRotation();
+					System.out.println("start rot: " + rotation);
+					// end test
+
+					// pages.get(i).setRotation(0);
+					//backgroundPage.setRotation(rotation);
+
+					System.out.println("set rot: " + pages.get(i).getRotation());
+
 					PDFormXObject contentPage = importAsXObject(target, pages.get(i));
+
 					backgroundPage.getResources().add(contentPage, "X");
 
 					contentStream = new PDPageContentStream(target, backgroundPage,
@@ -223,7 +218,11 @@ public class DocumentProcessingService {
 
 					performTransformations(data.getViewPort(), data.getPages().get(i), currentCrops.get(j),
 							screenSize.getWidth(), screenSize.getHeight(), contentStream, contentPageWidth,
-							contentPageHeight);
+							contentPageHeight, rotation);
+
+					// pages.get(i).setRotation(rotation);
+					System.out.println("end rot: " + pages.get(i).getRotation());
+					System.out.println("---------------------------");
 
 					contentStream.drawForm(contentPage);
 					contentStream.close();
@@ -240,8 +239,8 @@ public class DocumentProcessingService {
 	}
 
 	private void performTransformations(ViewPort viewPort, BookPage page, CroppedPage currentCrop, float screenWidth,
-			float screenHeight, PDPageContentStream contentStream, float contentPageWidth, float contentPageHeight)
-			throws IOException {
+			float screenHeight, PDPageContentStream contentStream, float contentPageWidth, float contentPageHeight,
+			int pageRotation) throws IOException {		
 		// the scaling factor to go from workbench viewport size to device screen size
 		float workbenchScalingFactor = getWorkbenchToDeviceScalingFactor(screenWidth, viewPort.getWidth());
 
@@ -261,6 +260,16 @@ public class DocumentProcessingService {
 				workbenchScalingFactor); // get top left of page as page height is set to 0
 
 		// --------------------------------------------------------------------------------
+		
+		// rotate page to counteract any existing rotation 
+		//contentStream.transform(Matrix.getRotateInstance(Math.toRadians(pageRotation), 0, 0));
+//		if(pageRotation == 90) {
+//			contentStream.transform(Matrix.getScaleInstance(viewBox.getWidth() / viewBox.getHeight(), viewBox.getHeight() / viewBox.getWidth());
+//            at.translate(0, viewBox.getWidth());
+//            at.rotate((float) (-Math.PI / 2.0));
+//            break;
+//		}
+		
 
 		// set matrix position and go back to source
 		contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
