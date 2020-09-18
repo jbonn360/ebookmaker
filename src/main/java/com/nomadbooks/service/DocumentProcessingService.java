@@ -20,6 +20,7 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.PDResources;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.graphics.color.PDColor;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.util.Matrix;
@@ -269,6 +270,30 @@ public class DocumentProcessingService {
 //            at.rotate((float) (-Math.PI / 2.0));
 //            break;
 //		}
+		
+		// <TESTING>		
+		float centerX = 0;
+		float centerY = translateY/2;
+		
+		if(pageRotation == 90) {
+			contentStream.transform(Matrix.getTranslateInstance(centerX, centerY));
+			
+			contentStream.addRect(0, 0, 10, 10);
+			contentStream.setNonStrokingColor(Color.BLACK);
+			contentStream.fill();
+			
+//			contentStream.transform(Matrix.getRotateInstance(Math.toRadians(-180), 0, 0));
+//			contentStream.transform(Matrix.getTranslateInstance(-centerX, -centerY));
+		}
+		
+		// swapping scaling if document page has 90 or 270 degree rotation
+		if(pageRotation == 90 || pageRotation == 270) {
+			float temp = scaleX;
+			scaleX = scaleY;
+			scaleY = temp;
+		}
+		// </ TESTING>
+		
 		
 
 		// set matrix position and go back to source
