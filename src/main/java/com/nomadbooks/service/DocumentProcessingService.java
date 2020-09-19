@@ -20,6 +20,7 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.PDResources;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.graphics.color.PDColor;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.rendering.PDFRenderer;
@@ -202,7 +203,7 @@ public class DocumentProcessingService {
 					// end test
 
 					// pages.get(i).setRotation(0);
-					//backgroundPage.setRotation(rotation);
+					// backgroundPage.setRotation(rotation);
 
 					System.out.println("set rot: " + pages.get(i).getRotation());
 
@@ -241,7 +242,7 @@ public class DocumentProcessingService {
 
 	private void performTransformations(ViewPort viewPort, BookPage page, CroppedPage currentCrop, float screenWidth,
 			float screenHeight, PDPageContentStream contentStream, float contentPageWidth, float contentPageHeight,
-			int pageRotation) throws IOException {		
+			int pageRotation) throws IOException {
 		// the scaling factor to go from workbench viewport size to device screen size
 		float workbenchScalingFactor = getWorkbenchToDeviceScalingFactor(screenWidth, viewPort.getWidth());
 
@@ -261,40 +262,35 @@ public class DocumentProcessingService {
 				workbenchScalingFactor); // get top left of page as page height is set to 0
 
 		// --------------------------------------------------------------------------------
-		
-		// rotate page to counteract any existing rotation 
-		//contentStream.transform(Matrix.getRotateInstance(Math.toRadians(pageRotation), 0, 0));
-//		if(pageRotation == 90) {
-//			contentStream.transform(Matrix.getScaleInstance(viewBox.getWidth() / viewBox.getHeight(), viewBox.getHeight() / viewBox.getWidth());
-//            at.translate(0, viewBox.getWidth());
-//            at.rotate((float) (-Math.PI / 2.0));
-//            break;
-//		}
-		
-		// <TESTING>		
-		float centerX = 0;
-		float centerY = translateY/2;
-		
-		if(pageRotation == 90) {
-			contentStream.transform(Matrix.getTranslateInstance(centerX, centerY));
-			
-			contentStream.addRect(0, 0, 10, 10);
-			contentStream.setNonStrokingColor(Color.BLACK);
-			contentStream.fill();
-			
-//			contentStream.transform(Matrix.getRotateInstance(Math.toRadians(-180), 0, 0));
-//			contentStream.transform(Matrix.getTranslateInstance(-centerX, -centerY));
-		}
-		
+		// <TESTING>
+
 		// swapping scaling if document page has 90 or 270 degree rotation
-		if(pageRotation == 90 || pageRotation == 270) {
+		if (pageRotation == 90 || pageRotation == 270) {
 			float temp = scaleX;
 			scaleX = scaleY;
 			scaleY = temp;
 		}
+
+		float pageHalfX = (currentCrop.getScaleX() * page.getWidth()) / 2;
+		float pageHalfY = (currentCrop.getScaleY() * page.getHeight()) / 2;
+		float centerX = getTranslateX(viewPort.getX(), currentCrop.getX() + pageHalfX, workbenchScalingFactor);
+		float centerY = getTranslateY(viewPort.getY(), currentCrop.getY() + pageHalfY, screenHeight, 0, scaleY,
+				workbenchScalingFactor);
+		contentStream.transform(Matrix.getTranslateInstance(centerX, centerY));//
+		contentStream.addRect(-25, -25, 25, 25);
+		contentStream.addRect(0, 0, 25, 25);
+		contentStream.setNonStrokingColor(Color.GREEN);
+		contentStream.fill();
+		
+		//if (pageRotation == 180) {
+			contentStream.transform(Matrix.getRotateInstance(Math.toRadians(-pageRotation), 0, 0));
+		//}
+		
+		contentStream.transform(Matrix.getTranslateInstance(-centerX, -centerY));
+
+		
+
 		// </ TESTING>
-		
-		
 
 		// set matrix position and go back to source
 		contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
