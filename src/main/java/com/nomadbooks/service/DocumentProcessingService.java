@@ -265,27 +265,32 @@ public class DocumentProcessingService {
 		// <TESTING>
 
 		// swapping scaling if document page has 90 or 270 degree rotation
-		if (pageRotation == 90 || pageRotation == 270) {
-			float temp = scaleX;
-			scaleX = scaleY;
-			scaleY = temp;
-		}
+		//if (pageRotation == 90 || pageRotation == 270) {
+		//	float temp = scaleX;
+		//	scaleX = scaleY;
+		//	scaleY = temp;
+		//}
 
-		float pageHalfX = (currentCrop.getScaleX() * page.getWidth()) / 2;
-		float pageHalfY = (currentCrop.getScaleY() * page.getHeight()) / 2;
-		float centerX = getTranslateX(viewPort.getX(), currentCrop.getX() + pageHalfX, workbenchScalingFactor);
-		float centerY = getTranslateY(viewPort.getY(), currentCrop.getY() + pageHalfY, screenHeight, 0, scaleY,
-				workbenchScalingFactor);
+		//float pageHalfX = (currentCrop.getScaleX() * page.getWidth()) / 2;
+		//float pageHalfY = (currentCrop.getScaleY() * page.getHeight()) / 2;
+		//float centerX = getTranslateX(viewPort.getX(), currentCrop.getX() + pageHalfX, workbenchScalingFactor);
+		//float centerY = getTranslateY(viewPort.getY(), currentCrop.getY() + pageHalfY, screenHeight, 0, scaleY,
+		//		workbenchScalingFactor);
+		
+		float centerX = contentPageWidth / 2;
+		float centerY = contentPageHeight / 2;
+		
 		contentStream.transform(Matrix.getTranslateInstance(centerX, centerY));//
 		contentStream.addRect(-25, -25, 25, 25);
 		contentStream.addRect(0, 0, 25, 25);
-		contentStream.setNonStrokingColor(Color.GREEN);
+    	contentStream.setNonStrokingColor(Color.GREEN);
 		contentStream.fill();
 		
+		// <test>
 		//if (pageRotation == 180) {
 			contentStream.transform(Matrix.getRotateInstance(Math.toRadians(-pageRotation), 0, 0));
 		//}
-		
+		// </test>
 		contentStream.transform(Matrix.getTranslateInstance(-centerX, -centerY));
 
 		
@@ -293,18 +298,18 @@ public class DocumentProcessingService {
 		// </ TESTING>
 
 		// set matrix position and go back to source
-		contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
-		contentStream.transform(Matrix.getTranslateInstance(-translateX, -translateY));
+		//contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
+		//contentStream.transform(Matrix.getTranslateInstance(-translateX, -translateY));
 
 		// go to top left position of page, rotate the whole page around that point,
 		// and go back to where we came from
-		contentStream.transform(Matrix.getTranslateInstance(rotateCenterX, rotateCenterY));
-		contentStream.transform(Matrix.getRotateInstance(Math.toRadians(-currentCrop.getRotation()), 0, 0));
-		contentStream.transform(Matrix.getTranslateInstance(-rotateCenterX, -rotateCenterY));
+		//contentStream.transform(Matrix.getTranslateInstance(rotateCenterX, rotateCenterY));
+		//contentStream.transform(Matrix.getRotateInstance(Math.toRadians(-currentCrop.getRotation()), 0, 0));
+		//contentStream.transform(Matrix.getTranslateInstance(-rotateCenterX, -rotateCenterY));
 
 		// scale page
-		contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
-		contentStream.transform(Matrix.getScaleInstance(scaleX, scaleY));
+		//contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
+		//contentStream.transform(Matrix.getScaleInstance(scaleX, scaleY));
 	}
 
 	private float getScale(float previewPageSize, float previewPageScale, float workbenchScalingFactor,
