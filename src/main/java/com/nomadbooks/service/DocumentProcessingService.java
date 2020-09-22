@@ -3,6 +3,7 @@ package com.nomadbooks.service;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -20,8 +21,6 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.PDResources;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
-import org.apache.pdfbox.pdmodel.graphics.color.PDColor;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.util.Matrix;
@@ -30,6 +29,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
+//import com.itextpdf.awt.geom.AffineTransform;
 import com.nomadbooks.model.BookPage;
 import com.nomadbooks.model.CroppedPage;
 import com.nomadbooks.model.ScreenSize;
@@ -277,21 +277,30 @@ public class DocumentProcessingService {
 		//float centerY = getTranslateY(viewPort.getY(), currentCrop.getY() + pageHalfY, screenHeight, 0, scaleY,
 		//		workbenchScalingFactor);
 		
-		float centerX = contentPageWidth / 2;
-		float centerY = contentPageHeight / 2;
+		//float centerX = contentPageWidth / 2;
+		//float centerY = contentPageHeight / 2;
 		
-		contentStream.transform(Matrix.getTranslateInstance(centerX, centerY));//
-		contentStream.addRect(-25, -25, 25, 25);
-		contentStream.addRect(0, 0, 25, 25);
-    	contentStream.setNonStrokingColor(Color.GREEN);
-		contentStream.fill();
+		//contentStream.transform(Matrix.getTranslateInstance(centerX, centerY));//
+		//drawDebugRect(contentStream, Color.GREEN);
 		
 		// <test>
 		//if (pageRotation == 180) {
-			contentStream.transform(Matrix.getRotateInstance(Math.toRadians(-pageRotation), 0, 0));
+			//contentStream.transform(Matrix.getRotateInstance(Math.toRadians(-pageRotation), 0, 0));
 		//}
 		// </test>
-		contentStream.transform(Matrix.getTranslateInstance(-centerX, -centerY));
+		//contentStream.transform(Matrix.getTranslateInstance(-centerX, -centerY));
+		
+		drawDebugRect(contentStream, Color.BLUE);
+		
+		if(pageRotation == 90) {
+			//float widthHeightDiffHalf = (contentPageWidth - contentPageHeight) / 2;
+				//float heightWidthDiffHalf = (contentPageHeight - contentPageWidth) / 2;
+			
+				//contentStream.transform(Matrix.getTranslateInstance(heightWidthDiffHalf, heightWidthDiffHalf));
+				//drawDebugRect(contentStream, Color.RED);
+			//contentStream.transform(Matrix.getTranslateInstance(-heightWidthDiffHalf, -heightWidthDiffHalf));
+			//drawDebugRect(contentStream, Color.YELLOW);
+		}
 
 		
 
@@ -310,6 +319,17 @@ public class DocumentProcessingService {
 		// scale page
 		//contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
 		//contentStream.transform(Matrix.getScaleInstance(scaleX, scaleY));
+	}
+	
+	private void drawDebugRect(PDPageContentStream contentStream, Color color) throws IOException  {
+		contentStream.addRect(-25, 0, 25, 25);
+		contentStream.addRect(0, -25, 25, 25);
+		contentStream.setNonStrokingColor(Color.GRAY);
+		contentStream.fill();
+		contentStream.addRect(-25, -25, 25, 25);
+		contentStream.addRect(0, 0, 25, 25);
+    	contentStream.setNonStrokingColor(color);
+		contentStream.fill();
 	}
 
 	private float getScale(float previewPageSize, float previewPageScale, float workbenchScalingFactor,
@@ -352,7 +372,22 @@ public class DocumentProcessingService {
 		final InputStream is = page.getContents();
 		if (is != null) {
 			final PDFormXObject xobject = new PDFormXObject(target);
-
+			
+			// <test>
+			AffineTransform at = new AffineTransform();
+			
+			float centerX = page.getBBox().getWidth() / 2;
+			float centerY = page.getBBox().getHeight() / 2;
+			
+			at.translate(centerX, centerY);
+			at.rotate(Math.toRadians(-page.getRotation()));
+			at.translate(-centerX, -centerY);
+			xobject.setMatrix(at);
+			// </test>
+			
+			
+			
+			
 			OutputStream os = xobject.getStream().createOutputStream();
 			try {
 				IOUtils.copy(is, os);
@@ -363,6 +398,20 @@ public class DocumentProcessingService {
 
 			xobject.setResources(page.getResources());
 			xobject.setBBox(page.getCropBox());
+			
+			if(page.getRotation() == 90 || page.getRotation() == 270) {
+				float width = xobject.getBBox().getWidth();
+				float height = xobject.getBBox().getHeight();
+				
+				float widthHeightDiffHalf = (width - height) / 2;
+				float heightWidthDiffHalf = (height - width) / 2;
+				
+				xobject.getBBox().setLowerLeftX(heightWidthDiffHalf);
+				xobject.getBBox().setLowerLeftY(widthHeightDiffHalf);
+				xobject.getBBox().setUpperRightX(width + heightWidthDiffHalf);
+				xobject.getBBox().setUpperRightY(height + widthHeightDiffHalf);
+			}
+			
 
 			return xobject;
 		}
