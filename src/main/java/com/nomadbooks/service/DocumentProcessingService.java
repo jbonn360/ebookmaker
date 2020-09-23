@@ -178,20 +178,23 @@ public class DocumentProcessingService {
 
 		final ScreenSize screenSize = data.getScreenSize();
 
-		// set the white 'background' page size equal to device screen size
-		PDPage backgroundPage = new PDPage(new PDRectangle(screenSize.getWidth(), screenSize.getHeight()));
-		PDDocument target = new PDDocument();
+		final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+		final PDDocument target = new PDDocument();
+		
 		PDPageContentStream contentStream = null;
-		ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-
-		List<CroppedPage> currentCrops = data.getPages().get(data.getOverlaidObjectIndex()).getCrops();
+		
+		// set the white 'background' page size equal to device screen size
+		PDPage backgroundPage = null;	
+		PDPage curPdfPage = null;
+		
+		List<CroppedPage> currentCrops = data.getPages().get(data.getOverlaidObjectIndex()).getCrops();		
 
 		try {
 			for (int i = 0; i < pages.size(); i++) {
-				if (!data.getWorkbenchMode().equals("Overlaid"))
-					currentCrops = data.getPages().get(i).getCrops();
+				curPdfPage = pages.get(i);	
 				
-				final PDPage pdfPage = pages.get(i);
+				if (!data.getWorkbenchMode().equals("Overlaid"))
+					currentCrops = data.getPages().get(i).getCrops();			
 
 				for (int j = 0; j < currentCrops.size(); j++) {
 					backgroundPage = new PDPage(new PDRectangle(screenSize.getWidth(), screenSize.getHeight()));
@@ -199,7 +202,7 @@ public class DocumentProcessingService {
 
 					target.addPage(backgroundPage);					
 					
-					final PDFormXObject contentPage = importAsXObject(target, pdfPage);
+					final PDFormXObject contentPage = importAsXObject(target, curPdfPage);
 
 					backgroundPage.getResources().add(contentPage, "X");
 
@@ -211,7 +214,7 @@ public class DocumentProcessingService {
 					float contentPageHeight = 0;
 					
 					// switch the measurements if 90 or 270 angle
-					if(pdfPage.getRotation() == 90 || pdfPage.getRotation() == 270 ) {
+					if(curPdfPage.getRotation() == 90 || curPdfPage.getRotation() == 270 ) {
 						contentPageWidth = contentPage.getBBox().getHeight();
 						contentPageHeight = contentPage.getBBox().getWidth();
 					} else {
@@ -277,11 +280,10 @@ public class DocumentProcessingService {
 		at.rotate(Math.toRadians(-page.getRotation()));
 		at.translate(-centerX, -centerY);
 
-		if (page.getRotation() == 90) {
+		if (page.getRotation() == 90) 
 			at.translate(heightWidthDiffHalf, heightWidthDiffHalf);
-		} else if (page.getRotation() == 270) {
-			at.translate(-heightWidthDiffHalf, -heightWidthDiffHalf);
-		}
+		else if (page.getRotation() == 270)
+			at.translate(-heightWidthDiffHalf, -heightWidthDiffHalf);		
 
 		return at;
 	}
@@ -338,7 +340,6 @@ public class DocumentProcessingService {
 	private float getScale(float previewPageSize, float previewPageScale, float workbenchScalingFactor,
 			float documentPageSize) {
 		float pageWidth = previewPageSize * previewPageScale * workbenchScalingFactor;
-
 		float scaleX = pageWidth / documentPageSize;
 
 		return scaleX;
