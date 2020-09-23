@@ -190,24 +190,16 @@ public class DocumentProcessingService {
 			for (int i = 0; i < pages.size(); i++) {
 				if (!data.getWorkbenchMode().equals("Overlaid"))
 					currentCrops = data.getPages().get(i).getCrops();
+				
+				final PDPage pdfPage = pages.get(i);
 
 				for (int j = 0; j < currentCrops.size(); j++) {
 					backgroundPage = new PDPage(new PDRectangle(screenSize.getWidth(), screenSize.getHeight()));
 					backgroundPage.setResources(new PDResources());
 
-					target.addPage(backgroundPage);
-
-					// test
-					int rotation = pages.get(i).getRotation();
-					System.out.println("start rot: " + rotation);
-					// end test
-
-					// pages.get(i).setRotation(0);
-					// backgroundPage.setRotation(rotation);
-
-					System.out.println("set rot: " + pages.get(i).getRotation());
-
-					PDFormXObject contentPage = importAsXObject(target, pages.get(i));
+					target.addPage(backgroundPage);					
+					
+					final PDFormXObject contentPage = importAsXObject(target, pdfPage);
 
 					backgroundPage.getResources().add(contentPage, "X");
 
@@ -215,16 +207,21 @@ public class DocumentProcessingService {
 							PDPageContentStream.AppendMode.PREPEND, false, false);
 
 					// the width of the current page housing the page contents
-					float contentPageWidth = contentPage.getBBox().getWidth();
-					float contentPageHeight = contentPage.getBBox().getHeight();
+					float contentPageWidth = 0;
+					float contentPageHeight = 0;
+					
+					// switch the measurements if 90 or 270 angle
+					if(pdfPage.getRotation() == 90 || pdfPage.getRotation() == 270 ) {
+						contentPageWidth = contentPage.getBBox().getHeight();
+						contentPageHeight = contentPage.getBBox().getWidth();
+					} else {
+						contentPageWidth = contentPage.getBBox().getWidth();
+						contentPageHeight = contentPage.getBBox().getHeight();
+					}
 
 					performTransformations(data.getViewPort(), data.getPages().get(i), currentCrops.get(j),
 							screenSize.getWidth(), screenSize.getHeight(), contentStream, contentPageWidth,
-							contentPageHeight, rotation);
-
-					// pages.get(i).setRotation(rotation);
-					System.out.println("end rot: " + pages.get(i).getRotation());
-					System.out.println("---------------------------");
+							contentPageHeight);
 
 					contentStream.drawForm(contentPage);
 					contentStream.close();
@@ -240,9 +237,58 @@ public class DocumentProcessingService {
 		return byteArrayOutputStream.toByteArray();
 	}
 
+	private PDFormXObject importAsXObject(PDDocument target, PDPage page) throws IOException {
+		final InputStream is = page.getContents();
+		if (is != null) {
+			final PDFormXObject xobject = new PDFormXObject(target);
+
+			// check if pdf page has a rotation value and rotate it if so
+			if (page.getRotation() != 0) 
+				xobject.setMatrix(constructPageRotationFixMatrix(page));
+
+			OutputStream os = xobject.getStream().createOutputStream();
+			try {
+				IOUtils.copy(is, os);
+			} finally {
+				IOUtils.closeQuietly(is);
+				IOUtils.closeQuietly(os);
+			}
+
+			xobject.setResources(page.getResources());
+			xobject.setBBox(page.getCropBox());
+
+			return xobject;
+		}
+		return null;
+	}
+
+	private AffineTransform constructPageRotationFixMatrix(PDPage page) {
+		final AffineTransform at = new AffineTransform();
+
+		float width = page.getBBox().getWidth();
+		float height = page.getBBox().getHeight();
+
+		float centerX = width / 2;
+		float centerY = height / 2;
+
+		float heightWidthDiffHalf = (height - width) / 2;
+
+		at.translate(centerX, centerY);
+		at.rotate(Math.toRadians(-page.getRotation()));
+		at.translate(-centerX, -centerY);
+
+		if (page.getRotation() == 90) {
+			at.translate(heightWidthDiffHalf, heightWidthDiffHalf);
+		} else if (page.getRotation() == 270) {
+			at.translate(-heightWidthDiffHalf, -heightWidthDiffHalf);
+		}
+
+		return at;
+	}
+
 	private void performTransformations(ViewPort viewPort, BookPage page, CroppedPage currentCrop, float screenWidth,
-			float screenHeight, PDPageContentStream contentStream, float contentPageWidth, float contentPageHeight,
-			int pageRotation) throws IOException {
+			float screenHeight, PDPageContentStream contentStream, float contentPageWidth, float contentPageHeight)
+			throws IOException {
 		// the scaling factor to go from workbench viewport size to device screen size
 		float workbenchScalingFactor = getWorkbenchToDeviceScalingFactor(screenWidth, viewPort.getWidth());
 
@@ -262,73 +308,30 @@ public class DocumentProcessingService {
 				workbenchScalingFactor); // get top left of page as page height is set to 0
 
 		// --------------------------------------------------------------------------------
-		// <TESTING>
-
-		// swapping scaling if document page has 90 or 270 degree rotation
-		//if (pageRotation == 90 || pageRotation == 270) {
-		//	float temp = scaleX;
-		//	scaleX = scaleY;
-		//	scaleY = temp;
-		//}
-
-		//float pageHalfX = (currentCrop.getScaleX() * page.getWidth()) / 2;
-		//float pageHalfY = (currentCrop.getScaleY() * page.getHeight()) / 2;
-		//float centerX = getTranslateX(viewPort.getX(), currentCrop.getX() + pageHalfX, workbenchScalingFactor);
-		//float centerY = getTranslateY(viewPort.getY(), currentCrop.getY() + pageHalfY, screenHeight, 0, scaleY,
-		//		workbenchScalingFactor);
 		
-		//float centerX = contentPageWidth / 2;
-		//float centerY = contentPageHeight / 2;
-		
-		//contentStream.transform(Matrix.getTranslateInstance(centerX, centerY));//
-		//drawDebugRect(contentStream, Color.GREEN);
-		
-		// <test>
-		//if (pageRotation == 180) {
-			//contentStream.transform(Matrix.getRotateInstance(Math.toRadians(-pageRotation), 0, 0));
-		//}
-		// </test>
-		//contentStream.transform(Matrix.getTranslateInstance(-centerX, -centerY));
-		
-		drawDebugRect(contentStream, Color.BLUE);
-		
-		if(pageRotation == 90) {
-			//float widthHeightDiffHalf = (contentPageWidth - contentPageHeight) / 2;
-				//float heightWidthDiffHalf = (contentPageHeight - contentPageWidth) / 2;
-			
-				//contentStream.transform(Matrix.getTranslateInstance(heightWidthDiffHalf, heightWidthDiffHalf));
-				//drawDebugRect(contentStream, Color.RED);
-			//contentStream.transform(Matrix.getTranslateInstance(-heightWidthDiffHalf, -heightWidthDiffHalf));
-			//drawDebugRect(contentStream, Color.YELLOW);
-		}
-
-		
-
-		// </ TESTING>
-
 		// set matrix position and go back to source
-		//contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
-		//contentStream.transform(Matrix.getTranslateInstance(-translateX, -translateY));
+		contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
+		contentStream.transform(Matrix.getTranslateInstance(-translateX, -translateY));
 
 		// go to top left position of page, rotate the whole page around that point,
 		// and go back to where we came from
-		//contentStream.transform(Matrix.getTranslateInstance(rotateCenterX, rotateCenterY));
-		//contentStream.transform(Matrix.getRotateInstance(Math.toRadians(-currentCrop.getRotation()), 0, 0));
-		//contentStream.transform(Matrix.getTranslateInstance(-rotateCenterX, -rotateCenterY));
+		contentStream.transform(Matrix.getTranslateInstance(rotateCenterX, rotateCenterY));
+		contentStream.transform(Matrix.getRotateInstance(Math.toRadians(-currentCrop.getRotation()), 0, 0));
+		contentStream.transform(Matrix.getTranslateInstance(-rotateCenterX, -rotateCenterY));
 
 		// scale page
-		//contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
-		//contentStream.transform(Matrix.getScaleInstance(scaleX, scaleY));
+		contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
+		contentStream.transform(Matrix.getScaleInstance(scaleX, scaleY));
 	}
-	
-	private void drawDebugRect(PDPageContentStream contentStream, Color color) throws IOException  {
+
+	private void drawDebugRect(PDPageContentStream contentStream, Color color) throws IOException {
 		contentStream.addRect(-25, 0, 25, 25);
 		contentStream.addRect(0, -25, 25, 25);
 		contentStream.setNonStrokingColor(Color.GRAY);
 		contentStream.fill();
 		contentStream.addRect(-25, -25, 25, 25);
 		contentStream.addRect(0, 0, 25, 25);
-    	contentStream.setNonStrokingColor(color);
+		contentStream.setNonStrokingColor(color);
 		contentStream.fill();
 	}
 
@@ -366,56 +369,6 @@ public class DocumentProcessingService {
 		float viewportToScreenScaleFactor = screenSize / viewPortPreviewSize;
 
 		return viewportToScreenScaleFactor;
-	}
-
-	private PDFormXObject importAsXObject(PDDocument target, PDPage page) throws IOException {
-		final InputStream is = page.getContents();
-		if (is != null) {
-			final PDFormXObject xobject = new PDFormXObject(target);
-			
-			// <test>
-			AffineTransform at = new AffineTransform();
-			
-			float centerX = page.getBBox().getWidth() / 2;
-			float centerY = page.getBBox().getHeight() / 2;
-			
-			at.translate(centerX, centerY);
-			at.rotate(Math.toRadians(-page.getRotation()));
-			at.translate(-centerX, -centerY);
-			xobject.setMatrix(at);
-			// </test>
-			
-			
-			
-			
-			OutputStream os = xobject.getStream().createOutputStream();
-			try {
-				IOUtils.copy(is, os);
-			} finally {
-				IOUtils.closeQuietly(is);
-				IOUtils.closeQuietly(os);
-			}
-
-			xobject.setResources(page.getResources());
-			xobject.setBBox(page.getCropBox());
-			
-			if(page.getRotation() == 90 || page.getRotation() == 270) {
-				float width = xobject.getBBox().getWidth();
-				float height = xobject.getBBox().getHeight();
-				
-				float widthHeightDiffHalf = (width - height) / 2;
-				float heightWidthDiffHalf = (height - width) / 2;
-				
-				xobject.getBBox().setLowerLeftX(heightWidthDiffHalf);
-				xobject.getBBox().setLowerLeftY(widthHeightDiffHalf);
-				xobject.getBBox().setUpperRightX(width + heightWidthDiffHalf);
-				xobject.getBBox().setUpperRightY(height + widthHeightDiffHalf);
-			}
-			
-
-			return xobject;
-		}
-		return null;
 	}
 
 	public void setDocument(Resource document) {
