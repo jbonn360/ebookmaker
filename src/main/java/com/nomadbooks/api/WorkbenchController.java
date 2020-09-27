@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itextpdf.text.DocumentException;
 import com.nomadbooks.model.WorkbenchData;
+import com.nomadbooks.service.DocumentPreviewService;
 import com.nomadbooks.service.DocumentProcessingService;
 import com.nomadbooks.service.StorageService;
 
@@ -27,45 +28,47 @@ import com.nomadbooks.service.StorageService;
 public class WorkbenchController {
 	private final StorageService storageService;
 	private final DocumentProcessingService documentService;
+	private final DocumentPreviewService previewService;
 
 	@Autowired
-	public WorkbenchController(StorageService storageService, DocumentProcessingService documentService) {
+	public WorkbenchController(StorageService storageService, DocumentProcessingService documentService,
+			DocumentPreviewService previewService) {
 		this.storageService = storageService;
 		this.documentService = documentService;
+		this.previewService = previewService;
 	}
 
 	@GetMapping("/workbench")
 	public String loadWorkbench(String file, float width, float height, ModelMap modelMap) throws IOException {
 		final Resource document = storageService.loadAsResource(file);
 		documentService.setDocument(document);
-		
-		// adding a high res version of the first few pages
-		// and a low res version of the rest of the pages
-		final List<String> pagesImageData = documentService.getDocumentPagesImageData(5, null, null, true);
-		//pagesImageData.addAll(documentService.getDocumentPagesImageData(5, 6, null));
-		
-		final String overlaidPagesImageData = documentService.overlayPageImages();
+
+		final List<String> pagesImageData = previewService
+				.getDocumentPagesImageData(documentService.getDocument().getFile(), 5, null, null, true);
+		final String overlaidPagesImageData = previewService.overlayPageImages();
 
 		modelMap.addAttribute("pages", pagesImageData);
 		modelMap.addAttribute("overlaid", overlaidPagesImageData);
 
 		return "workbench";
 	}
-	
+
 	@GetMapping("/getClearPages")
 	@ResponseBody
 	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
 			ModelMap modelMap) throws IOException {
-		//return documentService.getDocumentPagesImageData(32, pageFrom, pageTo, false);
-		return documentService.getDocumentPagesImageData(64, pageFrom, pageTo, false);
+		// return documentService.getDocumentPagesImageData(32, pageFrom, pageTo,
+		// false);
+		return previewService.getDocumentPagesImageData(documentService.getDocument().getFile(), 64, pageFrom, pageTo,
+				false);
 	}
-	
+
 	// this should be called after getClearPageImages() above
-	// or else the images won't be clear 
+	// or else the images won't be clear
 	@GetMapping("/getClearOverlaid")
 	@ResponseBody
 	public String getClearOverlaidPagess(ModelMap modelMap) throws IOException {
-		return documentService.overlayPageImages();
+		return previewService.overlayPageImages();
 	}
 
 	@PostMapping("/download")

@@ -1,19 +1,13 @@
 package com.nomadbooks.service;
 
-import java.awt.AlphaComposite;
 import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
-import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.security.InvalidParameterException;
 import java.util.ArrayList;
 import java.util.List;
-
-import javax.imageio.ImageIO;
 
 import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -22,18 +16,14 @@ import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.PDResources;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
-import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.util.Matrix;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
-import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
-//import com.itextpdf.awt.geom.AffineTransform;
 import com.nomadbooks.model.BookPage;
 import com.nomadbooks.model.CroppedPage;
 import com.nomadbooks.model.ScreenSize;
-import com.nomadbooks.model.SeeThroughImageWrapper;
 import com.nomadbooks.model.ViewPort;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.utils.Utils;
@@ -42,132 +32,18 @@ import com.nomadbooks.utils.Utils;
 public class DocumentProcessingService {
 	private Resource document;
 	private final Utils utils;
-	private List<String> pageImages;
-	private String overlaidPagesImage;
 
 	@Autowired
 	public DocumentProcessingService(Utils utils) throws IOException {
 		this.utils = utils;
-		pageImages = new ArrayList<String>();
-		overlaidPagesImage = null;
 	}
-
-	public List<String> getDocumentPagesImageData(float imagePpi, @Nullable Integer pageFrom, @Nullable Integer pageTo,
-			boolean newBook) throws IOException {
-		final PDDocument pdDocument = PDDocument.load(this.document.getFile());
-		final PDFRenderer renderer = new PDFRenderer(pdDocument);
-
-		final List<String> result = new ArrayList<String>();
-
-		if (newBook && (pageTo != null || pageFrom != null))
-			throw new InvalidParameterException("Cannot specify page range for a new book");
-
-		final int from = (pageFrom == null) ? 0 : (pageFrom - 1);
-		final int to = (pageTo == null) ? pdDocument.getNumberOfPages() : pageTo;
-
-		if (to < from)
-			throw new InvalidParameterException("'pageTo' value cannot be less than 'pageFrom'");
-
-		if (from < 0 || from > pdDocument.getNumberOfPages())
-			throw new InvalidParameterException(
-					"Invalid 'pageFrom' value: " + pageFrom + ", total pages is: " + pdDocument.getNumberOfPages());
-
-		if (to < 0 || to > pdDocument.getNumberOfPages())
-			throw new InvalidParameterException(
-					"Invalid 'pageTo' value: " + pageTo + ", total pages is: " + pdDocument.getNumberOfPages());
-
-		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-			BufferedImage image = null;
-			for (int i = from; i < to; i++) {
-				image = renderer.renderImageWithDPI(i, imagePpi);
-				ImageIO.write(image, "png", baos);
-				result.add(utils.generateImageDataPng(baos));
-				baos.reset();
-			}
-		} finally {
-			pdDocument.close();
-		}
-
-		// saving the image data in memory so we don't have to redo the processing
-		if (newBook)
-			pageImages = new ArrayList<String>(result); // if this is a new book, overwrite pages data
-		else
-			pageImages = utils.replaceSegmentInList(pageImages, result, from); // else just replace the segment
-
-		return result;
+	
+	public void setDocument(Resource document) {
+		this.document = document;
 	}
-
-	public String overlayPageImages() throws IOException {
-		BufferedImage overlaid = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = overlaid.createGraphics();
-
-		final AlphaComposite acOpaque = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f);
-		final AlphaComposite acAlmostTransparent = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.1f);
-
-		BufferedImage currentPageImage = null;
-		SeeThroughImageWrapper currentPageImageWrapper = null;
-
-		for (int i = 0; i < pageImages.size(); i++) {
-			try {
-				currentPageImage = utils.getImageFromBase64(pageImages.get(i));
-			} catch (IOException e) {
-				// log exception
-				throw e;
-			}
-
-			System.out.println(i + ": " + currentPageImage.getWidth());
-
-			// resize canvas if current width/height are bigger than current max
-			if ((currentPageImage.getWidth() > overlaid.getWidth())
-					|| (currentPageImage.getHeight() > overlaid.getHeight())) {
-				final int newWidth = Math.max(currentPageImage.getWidth(), overlaid.getWidth());
-				final int newHeight = Math.max(currentPageImage.getHeight(), overlaid.getHeight());
-
-				// take a copy of the progress so far
-				final BufferedImage oldCanvas = overlaid;
-
-				// set the image to a new image with new width/height
-				overlaid = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_ARGB);
-
-				// recreate the graphics object with new params
-				g = overlaid.createGraphics();
-
-				// draw all the progress we had made on the new canvas
-				g.drawImage(oldCanvas, 0, 0, null);
-			}
-
-			// try to make white page background transparent
-			currentPageImageWrapper = utils.makeWhiteTransparent(currentPageImage);
-
-			// if we weren't able to transparentise the white background,
-			// just reduce the opacity of the whole image
-			if (currentPageImageWrapper.getTransparentPixelPercent() < 60)
-				g.setComposite(acAlmostTransparent);
-			else
-				g.setComposite(acOpaque);
-
-			g.drawImage(currentPageImageWrapper.getImage(), 0, 0, null);
-		}
-
-		// put logic here to create a blank white page the size of overlaid
-		// and copy overlaid on top of it so we have a white background
-		final BufferedImage backgroundImage = new BufferedImage(overlaid.getWidth(), overlaid.getHeight(),
-				BufferedImage.TYPE_INT_ARGB);
-		g = backgroundImage.createGraphics();
-		g.setColor(Color.WHITE);
-		g.fillRect(0, 0, backgroundImage.getWidth(), backgroundImage.getHeight());
-		g.drawImage(overlaid, 0, 0, null);
-
-		g.dispose();
-
-		// String result = "";
-		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-			ImageIO.write(backgroundImage, "png", baos);
-			overlaidPagesImage = utils.generateImageDataPng(baos);
-		}
-
-		return overlaidPagesImage;
-		// return result;
+	
+	public Resource getDocument() {
+		return this.document;
 	}
 
 	public byte[] processDocument(WorkbenchData data) throws IOException {
@@ -238,6 +114,23 @@ public class DocumentProcessingService {
 		}
 
 		return byteArrayOutputStream.toByteArray();
+	}
+	
+	public String getDocumentNameForDownload(String originalFileName, String deviceId) {
+		String deviceName = null;
+
+		if (deviceId != null) {
+			final String deviceFullName = utils.getDeviceFullName(deviceId);
+
+			if (deviceFullName == null) {
+				// either a custom size or invalid, injected name
+				// but we already checked for the latter and stopped it so its custom
+				deviceName = deviceId;
+			} else
+				deviceName = deviceFullName;
+		}
+
+		return utils.getFilenameForDownload(originalFileName, deviceName);
 	}
 
 	private PDFormXObject importAsXObject(PDDocument target, PDPage page) throws IOException {
@@ -370,26 +263,5 @@ public class DocumentProcessingService {
 		float viewportToScreenScaleFactor = screenSize / viewPortPreviewSize;
 
 		return viewportToScreenScaleFactor;
-	}
-
-	public void setDocument(Resource document) {
-		this.document = document;
-	}
-
-	public String getDocumentNameForDownload(String originalFileName, String deviceId) {
-		String deviceName = null;
-
-		if (deviceId != null) {
-			final String deviceFullName = utils.getDeviceFullName(deviceId);
-
-			if (deviceFullName == null) {
-				// either a custom size or invalid, injected name
-				// but we already checked for the latter and stopped it so its custom
-				deviceName = deviceId;
-			} else
-				deviceName = deviceFullName;
-		}
-
-		return utils.getFilenameForDownload(originalFileName, deviceName);
 	}
 }
