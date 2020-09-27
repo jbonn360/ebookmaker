@@ -11,7 +11,7 @@ public class CroppedPage {
 	private float y;
 	
 	@JsonProperty("rotation")
-	public float rotation;
+	private float rotation;
 	
 	@JsonProperty("scaleX")
 	private float scaleX;

@@ -67,10 +67,12 @@ public class DocumentProcessingService {
 
 		try {
 			for (int i = 0; i < pages.size(); i++) {
-				curPdfPage = pages.get(i);	
+				curPdfPage = pages.get(i);					
 				
 				if (!data.getWorkbenchMode().equals("Overlaid"))
-					currentCrops = data.getPages().get(i).getCrops();			
+					currentCrops = data.getPages().get(i).getCrops();	
+				
+				System.out.println("Page " + (i + 1) + " ortation: " + curPdfPage.getRotation());
 
 				for (int j = 0; j < currentCrops.size(); j++) {
 					backgroundPage = new PDPage(new PDRectangle(screenSize.getWidth(), screenSize.getHeight()));
@@ -87,7 +89,7 @@ public class DocumentProcessingService {
 
 					// the width of the current page housing the page contents
 					float contentPageWidth = 0;
-					float contentPageHeight = 0;
+					float contentPageHeight = 0;				
 					
 					// switch the measurements if 90 or 270 angle
 					if(curPdfPage.getRotation() == 90 || curPdfPage.getRotation() == 270 ) {
@@ -97,6 +99,16 @@ public class DocumentProcessingService {
 						contentPageWidth = contentPage.getBBox().getWidth();
 						contentPageHeight = contentPage.getBBox().getHeight();
 					}
+					
+					if(i < 2) {
+						//System.out.println(curPdfPage.getMetadata().toString());
+						System.out.println("#######");
+						System.out.println("width: " + contentPageWidth);
+						System.out.println("height: " + contentPageHeight);
+						System.out.println("#######");
+						
+					}
+					//System.out.println("#######");
 
 					performTransformations(data.getViewPort(), data.getPages().get(i), currentCrops.get(j),
 							screenSize.getWidth(), screenSize.getHeight(), contentStream, contentPageWidth,
@@ -106,6 +118,8 @@ public class DocumentProcessingService {
 					contentStream.close();
 				}
 			}
+			
+			System.out.println("------------");
 
 			target.save(byteArrayOutputStream);
 		} finally {
@@ -173,10 +187,12 @@ public class DocumentProcessingService {
 		at.rotate(Math.toRadians(-page.getRotation()));
 		at.translate(-centerX, -centerY);
 
-		if (page.getRotation() == 90) 
+		if (page.getRotation() == 90) {
 			at.translate(heightWidthDiffHalf, heightWidthDiffHalf);
-		else if (page.getRotation() == 270)
+		}			
+		else if (page.getRotation() == 270) {
 			at.translate(-heightWidthDiffHalf, -heightWidthDiffHalf);		
+		}
 
 		return at;
 	}
