@@ -46,6 +46,8 @@ public class DocumentProcessingService {
 		return this.document;
 	}
 
+	// check this out for shrinking the document of useless stuff
+	// https://stackoverflow.com/questions/51642943/cleaning-up-unused-images-in-pdf-page-resources
 	public byte[] processDocument(WorkbenchData data) throws IOException {
 		final PDDocument source = PDDocument.load(document.getInputStream());
 
@@ -183,8 +185,7 @@ public class DocumentProcessingService {
 		float lowerLeftY = page.getCropBox().getLowerLeftY();		
 		at.translate(-lowerLeftX, -lowerLeftY);
 		
-		// check this out for shrinking the document of useless stuff
-		// https://stackoverflow.com/questions/51642943/cleaning-up-unused-images-in-pdf-page-resources
+		
 		
 		return at;
 	}
