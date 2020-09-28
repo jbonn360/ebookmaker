@@ -184,9 +184,7 @@ public class DocumentProcessingService {
 		float lowerLeftX = page.getCropBox().getLowerLeftX();
 		float lowerLeftY = page.getCropBox().getLowerLeftY();		
 		at.translate(-lowerLeftX, -lowerLeftY);
-		
-		
-		
+
 		return at;
 	}
 
