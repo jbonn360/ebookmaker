@@ -46,6 +46,8 @@ public class DocumentProcessingService {
 		return this.document;
 	}
 
+	// check this out for removing useless stuff from the document to shrink size
+	// https://stackoverflow.com/questions/51642943/cleaning-up-unused-images-in-pdf-page-resources
 	public byte[] processDocument(WorkbenchData data) throws IOException {
 		final PDDocument source = PDDocument.load(document.getInputStream());
 
@@ -71,8 +73,6 @@ public class DocumentProcessingService {
 				
 				if (!data.getWorkbenchMode().equals("Overlaid"))
 					currentCrops = data.getPages().get(i).getCrops();	
-				
-				System.out.println("Page " + (i + 1) + " ortation: " + curPdfPage.getRotation());
 
 				for (int j = 0; j < currentCrops.size(); j++) {
 					backgroundPage = new PDPage(new PDRectangle(screenSize.getWidth(), screenSize.getHeight()));
@@ -80,6 +80,7 @@ public class DocumentProcessingService {
 
 					target.addPage(backgroundPage);					
 					
+					System.out.println("Page " + (i + 1));
 					final PDFormXObject contentPage = importAsXObject(target, curPdfPage);
 
 					backgroundPage.getResources().add(contentPage, "X");
@@ -99,28 +100,15 @@ public class DocumentProcessingService {
 						contentPageWidth = contentPage.getBBox().getWidth();
 						contentPageHeight = contentPage.getBBox().getHeight();
 					}
-					
-					if(i < 2) {
-						//System.out.println(curPdfPage.getMetadata().toString());
-						System.out.println("#######");
-						System.out.println("width: " + contentPageWidth);
-						System.out.println("height: " + contentPageHeight);
-						System.out.println("#######");
-						
-					}
-					//System.out.println("#######");
 
 					performTransformations(data.getViewPort(), data.getPages().get(i), currentCrops.get(j),
 							screenSize.getWidth(), screenSize.getHeight(), contentStream, contentPageWidth,
 							contentPageHeight);
-
+					
 					contentStream.drawForm(contentPage);
 					contentStream.close();
 				}
 			}
-			
-			System.out.println("------------");
-
 			target.save(byteArrayOutputStream);
 		} finally {
 			source.close();
@@ -151,10 +139,10 @@ public class DocumentProcessingService {
 		final InputStream is = page.getContents();
 		if (is != null) {
 			final PDFormXObject xobject = new PDFormXObject(target);
-
+			
 			// check if pdf page has a rotation value and rotate it if so
 			if (page.getRotation() != 0) 
-				xobject.setMatrix(constructPageRotationFixMatrix(page));
+				xobject.setMatrix(buildPdfPageManipulationsMatrix(page));
 
 			OutputStream os = xobject.getStream().createOutputStream();
 			try {
@@ -165,35 +153,38 @@ public class DocumentProcessingService {
 			}
 
 			xobject.setResources(page.getResources());
-			xobject.setBBox(page.getCropBox());
+			xobject.setBBox(page.getCropBox());		
 
 			return xobject;
 		}
 		return null;
 	}
 
-	private AffineTransform constructPageRotationFixMatrix(PDPage page) {
-		final AffineTransform at = new AffineTransform();
+	// builds a matrix reflecting any pdf page manipulations present in the document
+	private AffineTransform buildPdfPageManipulationsMatrix(PDPage page) {
+		final AffineTransform at = new AffineTransform();			
 
-		float width = page.getBBox().getWidth();
-		float height = page.getBBox().getHeight();
-
+		// apply any pdf page rotation
+		float width = page.getCropBox().getWidth();
+		float height = page.getCropBox().getHeight();
 		float centerX = width / 2;
-		float centerY = height / 2;
-
-		float heightWidthDiffHalf = (height - width) / 2;
-
+		float centerY = height / 2;		
 		at.translate(centerX, centerY);
 		at.rotate(Math.toRadians(-page.getRotation()));
 		at.translate(-centerX, -centerY);
-
-		if (page.getRotation() == 90) {
-			at.translate(heightWidthDiffHalf, heightWidthDiffHalf);
-		}			
-		else if (page.getRotation() == 270) {
-			at.translate(-heightWidthDiffHalf, -heightWidthDiffHalf);		
-		}
-
+		
+		// realign to source on bottom left corner if rotation was done
+		float heightWidthDiffHalf = (height - width) / 2;			
+		if (page.getRotation()%360 == 90) 
+			at.translate(heightWidthDiffHalf, heightWidthDiffHalf);			
+		else if (page.getRotation()%360 == 270)
+			at.translate(-heightWidthDiffHalf, -heightWidthDiffHalf);			
+		
+		// cater for any offset cropbox (not at source)
+		float lowerLeftX = page.getCropBox().getLowerLeftX();
+		float lowerLeftY = page.getCropBox().getLowerLeftY();		
+		at.translate(-lowerLeftX, -lowerLeftY);
+		
 		return at;
 	}
 
