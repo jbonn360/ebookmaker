@@ -52,8 +52,6 @@ public class DocumentProcessingService {
 		return this.document;
 	}
 
-	// check this out for shrinking the document of useless stuff
-	// https://stackoverflow.com/questions/51642943/cleaning-up-unused-images-in-pdf-page-resources
 	public byte[] processDocument(WorkbenchData data) throws IOException {
 		final PDDocument source = PDDocument.load(document.getInputStream());
 
@@ -86,7 +84,7 @@ public class DocumentProcessingService {
 
 					target.addPage(backgroundPage);					
 					
-					System.out.println("Page " + (i + 1));
+					//System.out.println("Page " + (i + 1));
 					final PDFormXObject contentPage = importAsXObject(target, curPdfPage);
 
 					backgroundPage.getResources().add(contentPage, "X");
