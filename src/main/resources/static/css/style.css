@@ -2,18 +2,23 @@
 	url('https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@400;500&display=swap')
 	;
 
-/* Main Containers */
+/* Common Containers */
 body, html {
 	background-color: rgba(18, 45, 66, 1);
 	font-family: 'Baloo Thambi 2', cursive;
-	height: calc(100vh - 15px); /* 15px to cater for */
-	margin: 0 !important; /* extra inherited magin at the top */
+	margin: 0 !important;
 	padding: 0 !important;	
-	font-size: calc(20px + 0.5vw)
+	font-size: calc(20px + 0.5vw);
+	box-sizing: border-box;
 }
 
-.noVerticalScrollBar{
+body#workbench, html#workbench {
+	height: calc(100vh - 15px); /* 15px to cater for extra inherited magin at the top */
 	overflow-y: hidden;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
 }
 
 #mainContainer {
@@ -23,7 +28,10 @@ body, html {
 	grid-gap: 20px;
 	width: 93%;
 	max-width: 1500px;
-	margin-top: 15px;
+	margin-top: 15px;	
+}
+
+#workbench #mainContainer {
 	height: calc(100% - 15px);
 }
 
@@ -97,11 +105,11 @@ header input { /* SAVE button */
 
 /* Home Page */
 #homeContentContainer {
-	display: grid;
-	grid-template-rows: auto 38.2%;
-	grid-gap: 25px;
+	/* display: grid; */
+	/* grid-template-rows: auto 38.2%;
+	grid-gap: 25px; 
 	width: 100%;
-	height: 100%;
+	height: 100%;*/
 	color: white;
 }
 
@@ -112,10 +120,9 @@ header input { /* SAVE button */
 	font-size: 0.9rem;
 }
 
-#dropBoxWrapper {
+/* #dropBoxWrapper { */
 	/* width: 100%; */
-	
-}
+/* } */
 
 #illustrationsContainer div {
 	text-align: center;
@@ -140,21 +147,24 @@ header input { /* SAVE button */
 }
 
 #dropBox {
-	display: flex;
+ 	display: flex;
 	justify-content: center;
 	align-items: center;
 	
-	height: 100%;
-	width: 100%;
+/*	height: 100%;
+ 	width: 100%; */
+ 	
+ 	height: 15rem;
 	
 	border: 2px dashed #F78536;
 	border-radius: 5px;
-	background: transparent;
+/* 	background: transparent; */
 }
 
 #dropBox #message {
 	width: 80%;
 	text-align: center;
+	/* padding: 2rem 0 2rem; */
 }
 
 #dropBox .dropBoxButton {
@@ -228,6 +238,8 @@ header input { /* SAVE button */
 
 #dropBox #workbenchOptions #presetOptionsCard{
 	/* flex: 50%;  */
+	display: grid;
+	grid-template-rows: 20% auto;
 }
 #dropBox #workbenchOptions #customOptionsCard{
 	/* text-align: left; */
@@ -236,10 +248,12 @@ header input { /* SAVE button */
 #dropBox #workbenchOptions .optionsCard {
  	width: 47%;
 	border: 2px solid white;
-	padding: 13% 3% 2%;
+	/* padding: 15% 3% 2%; */
+	padding: 2% 3% 2%;
 	position: relative;
 	box-sizing: border-box;
 	border-radius: 5px;
+	text-align: left;
 }
 
 .optionsCard .customRadio {
@@ -269,7 +283,7 @@ header input { /* SAVE button */
 }
 
 .optionsCard .cardBody {
-	display: flex;
+ 	display: flex;
 	justify-content: space-between;
 	flex-direction: column;
 	height: 100%;
@@ -283,15 +297,20 @@ header input { /* SAVE button */
 
 .optionsCard .cardTitle{
 	text-align: left;
-	font-size: 0.85em;
+	padding-right: 30px;
+	font-size: min(1.9vw, 30px);
 	margin-top: -2%; /* Cheap fix to compensate for the extra room in the span element */
-	position: absolute;/* which makes the text look like it's offset south too much */
+						/* which makes the text look like it's offset south too much */
+	/*position: absolute;
 	left: 15px;
-	top: 10px;
+	top: 10px; */
+	text-align: left;
 }					 
 
 #workbenchOptions .optionsCard img {
-	height: 55%;
+	/* height: 55%; */
+	width: 25%;
+	margin: auto;
 }
 
 .optionsCard .cardBody select {
@@ -319,9 +338,9 @@ header input { /* SAVE button */
 	background-color: transparent;
 	border: 2px solid white;
 	color: white;
-	width: 50%;
+	width: 100%;
 	height: 25px;
-	margin-left: 5px;
+	/* margin-left: 5px; */
 	font-family: 'Baloo Thambi 2', cursive;
 }
 
@@ -336,12 +355,20 @@ header input { /* SAVE button */
 
 .optionsCard .cardBody label {
 	display: inline-block;
-	width: 4.8em;	
+	/* width: 4.8em;	 */
 	font-size: 0.6em;
 }
 
 .optionsCard .cardBody .dimensions {
 	margin-top: -16%;
+}
+
+.optionsCard .cardBody .dimensions div {
+/* 	display: grid;
+	margin-bottom: 0.6em;
+    grid-template-columns: 8vw auto; */
+    text-align: left;
+    margin-top: 0.5em;
 }
 
 #dropBox #workbenchOptions .dropBoxButton {
@@ -542,7 +569,7 @@ aside, main {
 /* without needing a scroll bar when the screen is in portrait mode */
 @media ( max-aspect-ratio : 20/17) {
 	#homeContentContainer {
-		grid-template-rows: auto 28%;
+		/* grid-template-rows: auto 28%; */
 	}
 	#illustrationsContainer {
 		/* background-color: green; */		
@@ -551,7 +578,7 @@ aside, main {
 
 @media ( max-aspect-ratio : 13/17) {
 	#homeContentContainer {
-		grid-template-rows: auto 20%;
+		/* grid-template-rows: auto 20%; */
 	}
 	#illustrationsContainer {
 		/* background-color: yellow; */		
@@ -565,8 +592,8 @@ aside, main {
 		font-size: calc(12px + 1.2vh)
 	}
 	#homeContentContainer {
-		grid-template-rows: 85vh auto;
-		grid-gap: 50px;
+		/* grid-template-rows: 85vh auto;
+		grid-gap: 50px; */
 	}
 
 	#illustrationsContainer {

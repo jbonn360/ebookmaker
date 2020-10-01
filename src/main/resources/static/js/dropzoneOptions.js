@@ -33,6 +33,7 @@ $(function(){
 	        }else{
 	        	$("#errorMessage").text("");
 	        	$("#message").hide();
+	        	/*$("#message").css("visibility", "hidden");*/
 	        }
 		}else{
 			dropBox.removeFile(file);
@@ -42,6 +43,7 @@ $(function(){
 	dropBox.on("removedfile", function(file) {
 		if(dropBox.files.length < 1){
 			$("#message").show();
+			/*$("#message").css("visibility", "visible");*/
 		}
 	});
 	
