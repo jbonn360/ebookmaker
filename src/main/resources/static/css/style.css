@@ -115,9 +115,11 @@ header input { /* SAVE button */
 
 #illustrationsContainer {
 	display: grid;
-	grid-template-columns: 27% auto 27% auto 27%;
-	height: 100%;
+	grid-template-columns: 24% auto 24% auto 24%;
+	/* height: 100%; */
+	/* height: 14vw; */
 	font-size: 0.9rem;
+	margin-top: 1.2rem;
 }
 
 /* #dropBoxWrapper { */
@@ -133,17 +135,22 @@ header input { /* SAVE button */
 }
 
 .illustration img {
-	width: 100%;
+	width: 80%;
 	margin-bottom: 5px;
-	height: 80%;
+	/* height: 80%; */
 }
 
-#illustrationsContainer .arrow {
-	margin: auto;
+#illustrationsContainer .arrow {	
+	margin-left: auto;
+	margin-right: auto;
+	margin-top: 45%;
 }
 
 #illustrationsContainer .arrow img {
-	width: 25%;
+	width: 100%;
+	opacity: 0.8;
+	padding-left: 18%;
+	padding-right: 18%;
 }
 
 #dropBox {
@@ -238,14 +245,14 @@ header input { /* SAVE button */
 
 #dropBox #workbenchOptions #presetOptionsCard{
 	/* flex: 50%;  */
-	display: grid;
-	grid-template-rows: 20% auto;
 }
 #dropBox #workbenchOptions #customOptionsCard{
-	/* text-align: left; */
+	grid-gap: 0.5em;
 }
 
 #dropBox #workbenchOptions .optionsCard {
+		display: grid;
+	grid-template-rows: 20% auto;
  	width: 47%;
 	border: 2px solid white;
 	/* padding: 15% 3% 2%; */
@@ -321,7 +328,7 @@ header input { /* SAVE button */
 	padding-left: 3px;
 	font-family: inherit;
 	font-size: 0.6em;
-	width: 90%;
+	width: 100%;
 	margin: 0 auto;
 	/* -webkit-appearance: none; */
   	-webkit-border-radius: 0px;

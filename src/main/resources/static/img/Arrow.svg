@@ -1,11 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Generator: Adobe Illustrator 16.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-	 width="508.666px" height="960px" viewBox="225.167 0 508.666 960" enable-background="new 225.167 0 508.666 960"
-	 xml:space="preserve">
-<g id="Arrow">
-	<path fill="#FFFFFF" stroke="#000000" stroke-miterlimit="10" d="M409.363,455.637"/>
-	<polygon opacity="0.45" fill="#08F4FC" points="229,960 494.126,480 229,0 442.141,0 730.898,480 442.167,960 	"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="106.096" height="61.721" viewBox="0 0 106.096 61.721">
+  <g id="noun_left_arrow_1952967" data-name="noun_left arrow_1952967" transform="translate(115.675 86.718) rotate(180)">
+    <path id="Path_398" data-name="Path 398" d="M36.1,27.9A12.163,12.163,0,0,1,43.966,25a12.344,12.344,0,0,1,5.153,1.137A11.976,11.976,0,0,1,56.2,37.116v1.043H85.218a3.7,3.7,0,1,1,0,7.406H53.71a4.962,4.962,0,0,1-4.977-4.937V37.116a4.589,4.589,0,0,0-2.746-4.261,4.653,4.653,0,0,0-5.05.684L18.711,52.28a4.671,4.671,0,0,0,0,7.154L40.937,78.175a4.653,4.653,0,0,0,5.05.684A4.589,4.589,0,0,0,48.733,74.6V71.087A4.962,4.962,0,0,1,53.71,66.15H76.769a3.7,3.7,0,1,1,0,7.406H56.2V74.6a11.978,11.978,0,0,1-7.077,10.983A12.154,12.154,0,0,1,36.1,83.817L13.878,65.076a12.035,12.035,0,0,1,0-18.438Z" transform="translate(0 0)" fill="#03bfe1"/>
+    <ellipse id="Ellipse_103" data-name="Ellipse 103" cx="3.732" cy="3.139" rx="3.732" ry="3.139" transform="translate(84.688 67.005)" fill="#03bfe1"/>
+    <ellipse id="Ellipse_104" data-name="Ellipse 104" cx="3.732" cy="3.139" rx="3.732" ry="3.139" transform="translate(95.25 38.433)" fill="#03bfe1"/>
+    <ellipse id="Ellipse_105" data-name="Ellipse 105" cx="3.732" cy="3.139" rx="3.732" ry="3.139" transform="translate(108.21 38.433)" fill="#03bfe1"/>
+  </g>
 </svg>
