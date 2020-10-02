@@ -14,6 +14,7 @@ import java.util.List;
 import javax.imageio.ImageIO;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
@@ -24,22 +25,23 @@ import com.nomadbooks.utils.Utils;
 
 @Service
 public class DocumentPreviewService {
-	private List<String> pageImages;
+	private List<BufferedImage> pageImages;
 	private String overlaidPagesImage;
 	private final Utils utils;
-	
+
 	@Autowired
 	public DocumentPreviewService(Utils utils) throws IOException {
 		this.utils = utils;
-		pageImages = new ArrayList<String>();
+		pageImages = new ArrayList<BufferedImage>();
 		overlaidPagesImage = null;
 	}
-	
-	public List<String> getDocumentPagesImageData(File file, float imagePpi, @Nullable Integer pageFrom, @Nullable Integer pageTo,
-			boolean newBook) throws IOException {
+
+	public List<String> getDocumentPagesImageData(File file, float imagePpi, @Nullable Integer pageFrom,
+			@Nullable Integer pageTo, boolean newBook, boolean createPagePlaceholder) throws IOException {
 		final PDDocument pdDocument = PDDocument.load(file);
 		final PDFRenderer renderer = new PDFRenderer(pdDocument);
 
+		final List<BufferedImage> imagesList = new ArrayList<BufferedImage>();
 		final List<String> result = new ArrayList<String>();
 
 		if (newBook && (pageTo != null || pageFrom != null))
@@ -59,13 +61,40 @@ public class DocumentPreviewService {
 			throw new InvalidParameterException(
 					"Invalid 'pageTo' value: " + pageTo + ", total pages is: " + pdDocument.getNumberOfPages());
 
+		BufferedImage previewLoadingImg = null;
+
+		if (createPagePlaceholder)
+			previewLoadingImg = utils.getPreviewLoadingImage();
+
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 			BufferedImage image = null;
 			for (int i = from; i < to; i++) {
-				image = renderer.renderImageWithDPI(i, imagePpi);
+				if (createPagePlaceholder) {
+					// 72 pdf units = 1 inch
+					final float scale = imagePpi / 72f;
+
+					final PDPage curPage = pdDocument.getPage(i);
+
+					int widthPx = -1;
+					int heightPx = -1;
+
+					// switch the measurements if 90 or 270 angle
+					if (curPage.getRotation() % 360 == 90 || curPage.getRotation() % 360 == 270) {
+						widthPx = (int) Math.floor(curPage.getCropBox().getHeight() * scale);
+						heightPx = (int) Math.floor(curPage.getCropBox().getWidth() * scale);
+					} else {
+						widthPx = (int) Math.floor(curPage.getCropBox().getWidth() * scale);
+						heightPx = (int) Math.floor(curPage.getCropBox().getHeight() * scale);
+					}
+
+					image = utils.createPagePreviewLoadingImage(widthPx, heightPx, previewLoadingImg);
+				} else
+					image = renderer.renderImageWithDPI(i, imagePpi);
+
 				ImageIO.write(image, "png", baos);
 				result.add(utils.generateImageDataPng(baos));
 				baos.reset();
+				imagesList.add(image);
 			}
 		} finally {
 			pdDocument.close();
@@ -73,13 +102,36 @@ public class DocumentPreviewService {
 
 		// saving the image data in memory so we don't have to redo the processing
 		if (newBook)
-			pageImages = new ArrayList<String>(result); // if this is a new book, overwrite pages data
+			pageImages = new ArrayList<BufferedImage>(imagesList); // if this is a new book, overwrite pages data
 		else
-			pageImages = utils.replaceSegmentInList(pageImages, result, from); // else just replace the segment
+			pageImages = utils.replaceSegmentInList(pageImages, imagesList, from); // else just replace the segment
 
 		return result;
 	}
-	
+
+	public String createOverlaidPreviewLoadingImage() {
+		int width = 0;
+		int height = 0;
+
+		for (int i = 0; i < pageImages.size(); i++) {
+			width = Math.max(width, pageImages.get(i).getWidth());
+			height = Math.max(height, pageImages.get(i).getHeight());
+		}
+
+		final BufferedImage previewLoadingImage = utils.createPagePreviewLoadingImage(width, height,
+				utils.getPreviewLoadingImage());
+
+		String result = "";
+		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+			ImageIO.write(previewLoadingImage, "png", baos);
+			result = utils.generateImageDataPng(baos);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+
+		return result;
+	}
+
 	public String overlayPageImages() throws IOException {
 		BufferedImage overlaid = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = overlaid.createGraphics();
@@ -91,14 +143,15 @@ public class DocumentPreviewService {
 		SeeThroughImageWrapper currentPageImageWrapper = null;
 
 		for (int i = 0; i < pageImages.size(); i++) {
-			try {
-				currentPageImage = utils.getImageFromBase64(pageImages.get(i));
-			} catch (IOException e) {
-				// log exception
-				throw e;
-			}
+//			try {
+			// currentPageImage = utils.getImageFromBase64(pageImages.get(i));
+			currentPageImage = pageImages.get(i);
+//			} catch (IOException e) {
+//				// log exception
+//				throw e;
+//			}
 
-			//System.out.println(i + ": " + currentPageImage.getWidth());
+			// System.out.println(i + ": " + currentPageImage.getWidth());
 
 			// resize canvas if current width/height are bigger than current max
 			if ((currentPageImage.getWidth() > overlaid.getWidth())

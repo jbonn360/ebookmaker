@@ -251,7 +251,7 @@ header input { /* SAVE button */
 }
 
 #dropBox #workbenchOptions .optionsCard {
-		display: grid;
+	display: grid;
 	grid-template-rows: 20% auto;
  	width: 47%;
 	border: 2px solid white;
@@ -432,7 +432,7 @@ header input { /* SAVE button */
 /* Workbench */
 #workspaceMain {
 	display: grid;
-	grid-template-columns: auto 86%;
+	grid-template-columns: min(14%, 160px) auto;
 	grid-template-rows: auto;
 	/* grid-column-gap: 12px; */
 	grid-column-gap: 16px;
@@ -452,7 +452,7 @@ aside, main {
 	overflow-x: hidden;
 	/* 	padding: 7px; */
 	/* padding-right: 18px; */
-	padding-right: 14px;
+	padding-right: 8px;
 	/* background-color: rgba(245, 245, 245, 0.3); */
 	max-height: 100%;
 }
@@ -467,7 +467,7 @@ aside, main {
 }
 
 #scroll img {
-	width: calc(100% - 4px);
+	width: 100%;
 	border: 2px solid black;
 }
 

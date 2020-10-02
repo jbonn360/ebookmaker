@@ -1,5 +1,7 @@
 package com.nomadbooks.utils;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -129,23 +131,60 @@ public class Utils {
 		return downloadFileName;
 	}
 
-	public List<String> replaceSegmentInList(List<String> original, List<String> segment, int startIndex) {
-		if(original.isEmpty())
+	public List<BufferedImage> replaceSegmentInList(List<BufferedImage> original, List<BufferedImage> segment, int startIndex) {
+		if (original.isEmpty())
 			return segment;
-		
-		if(startIndex > original.size() + 1)
-			throw new InvalidParameterException("Can't add stuff with first index greater than the original list.");		
-		
+
+		if (startIndex > original.size() + 1)
+			throw new InvalidParameterException("Can't add stuff with first index greater than the original list.");
+
 		final int originalSize = original.size();
-		final List<String> segmentA = original.subList(0, startIndex);	
-		final List<String> segmentB = original.subList(startIndex + segment.size(), originalSize);
-		
-		final List<String> result = new ArrayList<String>();
+		final List<BufferedImage> segmentA = original.subList(0, startIndex);
+		final List<BufferedImage> segmentB = original.subList(startIndex + segment.size(), originalSize);
+
+		final List<BufferedImage> result = new ArrayList<BufferedImage>();
 		result.addAll(segmentA);
 		result.addAll(segment);
 		result.addAll(segmentB);
-		
+
 		return result;
-			
+
+	}
+	
+	public BufferedImage getPreviewLoadingImage() {
+		BufferedImage previewLoadingImg = null;
+		try {
+			previewLoadingImg = ImageIO.read(ClassLoader.getSystemResource("static/img/previewLoading.png"));
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		return previewLoadingImg;
+	}
+
+	public BufferedImage createPagePreviewLoadingImage(int width, int height, BufferedImage previewLoadingImg) {
+		final BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);	
+		
+		final int divideBy = 3;
+		int previewImgWidth = 0;
+		int previewImgHeight = 0;
+		
+		if(width < height) {
+			previewImgWidth = width / divideBy;
+			previewImgHeight = width / divideBy;
+		}else {
+			previewImgWidth = height / divideBy;
+			previewImgHeight = height / divideBy;
+		}			
+		
+		int previewImgX = (width / 2) - (previewImgWidth / 2);
+		int previewImgY = (height / 2) - (previewImgHeight / 2);
+
+		Graphics2D graphics = result.createGraphics();
+		graphics.setPaint(new Color(255, 255, 255));
+		graphics.fillRect(0, 0, width, height);
+		graphics.drawImage(previewLoadingImg, previewImgX, previewImgY, previewImgWidth, previewImgHeight, null);
+
+		return result;
 	}
 }

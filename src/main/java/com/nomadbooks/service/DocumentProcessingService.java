@@ -97,7 +97,7 @@ public class DocumentProcessingService {
 					float contentPageHeight = 0;				
 					
 					// switch the measurements if 90 or 270 angle
-					if(curPdfPage.getRotation() == 90 || curPdfPage.getRotation() == 270 ) {
+					if(curPdfPage.getRotation()%360 == 90 || curPdfPage.getRotation()%360 == 270 ) {
 						contentPageWidth = contentPage.getBBox().getHeight();
 						contentPageHeight = contentPage.getBBox().getWidth();
 					} else {

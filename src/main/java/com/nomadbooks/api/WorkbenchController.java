@@ -44,11 +44,12 @@ public class WorkbenchController {
 		documentService.setDocument(document);
 
 		final List<String> pagesImageData = previewService
-				.getDocumentPagesImageData(documentService.getDocument().getFile(), 5, null, null, true);
-		final String overlaidPagesImageData = previewService.overlayPageImages();
+				.getDocumentPagesImageData(documentService.getDocument().getFile(), 16, null, null, true, true);
+		// final String overlaidPagesImageData = previewService.overlayPageImages();
+		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPreviewLoadingImage();
 
 		modelMap.addAttribute("pages", pagesImageData);
-		modelMap.addAttribute("overlaid", overlaidPagesImageData);
+		modelMap.addAttribute("overlaid", overlaidPagesPreviewLoadingData);
 
 		return "workbench";
 	}
@@ -60,7 +61,7 @@ public class WorkbenchController {
 		// return documentService.getDocumentPagesImageData(32, pageFrom, pageTo,
 		// false);
 		return previewService.getDocumentPagesImageData(documentService.getDocument().getFile(), 64, pageFrom, pageTo,
-				false);
+				false, false);
 	}
 
 	// this should be called after getClearPageImages() above
