@@ -71,4 +71,14 @@ $(function(){
 	dropBox.on("success", function(file, response) {
 		window.location.replace(response.callback);
 	});
+	
+	dropBox.on("uploadprogress", function(file, progress, bytesSent) {
+		var progressBar = $("#dropBox #btnGoWorkbench #bgColourActive");
+		progressBar.css("width", progress + "%");
+		
+		if(progress === 100){
+			progressBar.removeClass("loading");
+		}
+	});
+	
 });

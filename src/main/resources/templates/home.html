@@ -38,7 +38,7 @@
 						<span>Simply drop your document into this area (or use the button 
 						below) to start.</span>
 						<br /><br />		
-						<div class="dropBoxButton">
+						<div class="dropBoxButton hoverResponsiveBtn">
 							<img src="/img/Upload.svg" /><span>Select File</span>
 						</div><br/>
 						<div id="errorMessage"></div>							
@@ -86,8 +86,10 @@
 
 										</div>
 									</div>
-								</div>
-								<div id="btnGoWorkbench" class="dropBoxButton" onclick="uploadFile()">
+								</div>								
+								<div id="btnGoWorkbench" class="dropBoxButton" onclick="uploadFile()">								
+									<div id="bgColourInactive"></div>
+									<div id="bgColourActive" class="hoverResponsiveBtn"></div>									
 									<span>Go To Workbench</span>
 								</div>
 							</div>

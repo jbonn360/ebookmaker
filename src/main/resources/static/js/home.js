@@ -17,6 +17,15 @@ function selectCard(id){
 }
 
 function uploadFile(){	
+	var btnGoWorkbench = $("#dropBox #btnGoWorkbench");
+	btnGoWorkbench.css("pointer-events", "none");
+	btnGoWorkbench.css("cursor", "default");
+	
+	var progressBar = $("#dropBox #btnGoWorkbench #bgColourActive");	
+	progressBar.removeClass("hoverResponsive");
+	progressBar.addClass("loading");
+	progressBar.css("width", 0);
+	
 	var dropZoneObj = Dropzone.forElement("#dropBox");	
 	dropZoneObj.processQueue();
 }
