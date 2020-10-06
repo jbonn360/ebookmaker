@@ -55,12 +55,27 @@ header .logo {
 	text-decoration: none;
 }
 
-header select { /* Preview DDL */
-	grid-area: headerMid;
+header #headerMid { /* Preview DDL */
+/* 	grid-area: headerMid;	
+	display: flex;
+	justify-content: center; */
+	position: relative;
+}
+
+header #headerMid div {
+	position: absolute;
+  	bottom: 0;
+  	left: 0;
+  	display: flex;
+	justify-content: center; 
+	height: 26px;
+	width: 100%;
+	align-items: center;
+}
+
+header #headerMid select {
 	justify-self: center;
-	align-self: end;
 	width: 130px;
-	height: 1.6em;
 	background-color: #3E6B89;
 	color: white;
 	border: none;
@@ -69,6 +84,35 @@ header select { /* Preview DDL */
 	text-align-last: center;
 	font-size: 15px;
 	font-family: 'Baloo Thambi 2', cursive;
+	height: 100%;	
+}
+
+/* (Workbench) */
+header #headerMid #loadSpinner {
+	height: 16px;
+  	width: 16px;
+  	margin-left: 8px;
+  	margin-right: -24px;
+  	position: relative;
+	
+	/* border: 2px solid rgba(255, 255, 255, 0.5); */
+  	/* border-top: 3px solid rgba(255, 255, 255, 0.8); */
+  	/* border: 3px solid rgba(8, 244, 252, 0.2);*/
+  	border: 2px solid #3E6B89;
+  	border-top: 2px solid rgba(255, 255, 255, 0.9);
+  	border-radius: 50%;
+  	animation: spin 1s linear infinite;
+}
+
+/* Safari */
+@-webkit-keyframes spin {
+  	0% { -webkit-transform: rotate(0deg); }
+  	100% { -webkit-transform: rotate(360deg); }
+}	
+
+@keyframes spin {
+ 	0% { transform: rotate(0deg); }
+  	100% { transform: rotate(360deg); }
 }
 
 header input { /* SAVE button */
@@ -86,7 +130,7 @@ header input { /* SAVE button */
 	font-weight: 500;
 	border: none;
 	cursor: pointer;
-}
+}  
 
 /* General */
 .middle {
