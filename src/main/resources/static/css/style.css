@@ -668,19 +668,25 @@ aside, main {
 	}
 	
 	#workbench #scroll {
-		overflow-y: hidden;;
+		overflow-y: hidden;
     	overflow-x: scroll;
     	height: 100%;
 	}
 	
 	#scroll .scrollPageContainer{
 		float: left;
-    	height: 100%;
+    	height: 100%;    	
+    	width: auto;
 	}
 	
-	#dropBox {
-		/* height: 20rem; */
-	}	
+	#scroll #pagesImages{
+		height: 100%;
+	}
+	
+	#scroll img{
+		width: auto;
+	}
+	
 }
 
 /* Phone and smaller ------------------------------- */
