@@ -185,16 +185,16 @@ header input { /* SAVE button */
 }
 
 #illustrationsContainer .arrow {	
-	margin-left: auto;
-	margin-right: auto;
+	/* margin-left: auto;
+	margin-right: auto; */
 	margin-top: 45%;
 }
 
 #illustrationsContainer .arrow img {
 	width: 100%;
 	opacity: 0.8;
-	padding-left: 18%;
-	padding-right: 18%;
+	padding-left: 28%;
+	padding-right: 28%;
 }
 
 #dropBox {
@@ -202,14 +202,10 @@ header input { /* SAVE button */
 	justify-content: center;
 	align-items: center;
 	
-/*	height: 100%;
- 	width: 100%; */
- 	
  	height: 15rem;
 	
 	border: 2px dashed #F78536;
 	border-radius: 5px;
-/* 	background: transparent; */
 }
 
 #dropBox #message {
@@ -650,58 +646,38 @@ aside, main {
 
 /* ----------------------------------- Responsiveness ---------------------------------------- */
 
-/* Aspect ratio queries keep the illustrations comfortably at the bottom of the page */
-/* without needing a scroll bar when the screen is in portrait mode */
-@media ( max-aspect-ratio : 20/17) {
-	#homeContentContainer {
-		/* grid-template-rows: auto 28%; */
+/* Tablet ----------------------------------------- */
+@media ( max-width : 768px) {
+	body, html {
+		font-size: calc(12px + 0.8vh)
 	}
-	#illustrationsContainer {
-		/* background-color: green; */		
-	}
+	
+	#dropBox {
+		/* height: 20rem; */
+	}	
 }
 
-@media ( max-aspect-ratio : 13/17) {
-	#homeContentContainer {
-		/* grid-template-rows: auto 20%; */
-	}
-	#illustrationsContainer {
-		/* background-color: yellow; */		
-	}
-}
-
-/* Phone and smaller */
+/* Phone and smaller ------------------------------- */
 @media ( max-width : 425px) {
 	body, html {
-		overflow-y: scroll;
 		font-size: calc(12px + 1.2vh)
 	}
-	#homeContentContainer {
-		/* grid-template-rows: 85vh auto;
-		grid-gap: 50px; */
-	}
-
-	#illustrationsContainer {
-		grid-template-columns: 100%;
-		grid-template-rows: 27% auto 27% auto 27%;
-		font-size: 1.2rem;		
+	
+	#dropBox {
+		/* height: 22rem; */
+		height: auto;
+		overflow: auto;
+	}	
+	
+	#dropBox #message {
+		margin-top: 3em;
+		margin-bottom: 3em;
 	}
 	
-	#illustrationsContainer div{
-		width: 84%;
-		margin: auto;
-	}
-	
-	.illustration img {
-		height: auto;		
-	}
-	
-	#illustrationsContainer .arrow img {
-		transform: rotate(90deg);
-		width: 13%;
-		margin-top: 8%;
-		margin-bottom: 12%;
-	}
+/* 	#dropBox.fileScreen {
+		height: auto;
+		
+	} */
 		
 	#dropBox #fileUploadedScreen{
 		grid-template-columns: 100%;
@@ -722,19 +698,21 @@ aside, main {
 	
 	#dropBox #workbenchOptions #optionsWrapper{
 		width: 88%;
-		height: 93%;
+		height: 100%;
+		margin-top: 1.1em;
+		margin-bottom: 1.1em;
 	}
 	
 	#dropBox #workbenchOptions #optionsWrapper #cardsWrapper{
 		flex-direction: column;
-		height: 88%;
+		height: 88%;		
 	}
 	
 	#dropBox #workbenchOptions .optionsCard{
 		width: 100%;
-		height: 48%;
-		padding-top: 18%;
+		height: 11em;
 		padding-bottom: 4%;
+		margin-bottom: 0.9em;
 	}
 	
 	#dropBox #filePreview img{
@@ -743,6 +721,10 @@ aside, main {
 	
 	#dropBox #filePreview {
 		font-size: 1.1rem;
+	}
+	
+	#dropBox .dropBoxButton {
+		font-size: 1.5rem;
 	}
 	
 	.optionsCard .cardTitle {
@@ -771,4 +753,59 @@ aside, main {
 		padding-bottom: 10px;
 	}
 	
+	#illustrationsContainer {
+		grid-template-columns: 100%;
+		grid-template-rows: 12rem 7rem 12rem 7rem 12rem;
+		font-size: inherit;	
+		    margin-top: 1.8rem;
+	}
+	
+	#illustrationsContainer .illustration{
+		margin: auto;
+	}
+	
+	#illustrationsContainer .illustration div{
+		width: 94%;
+		margin: auto;
+	}
+	
+	.illustration img {
+		height: auto;		
+	}
+	
+	
+	#illustrationsContainer .arrow {
+		display: flex;		
+		margin: 0;
+		padding: 0;
+	}
+	
+	#illustrationsContainer .arrow img {
+		transform: scaleX(-1) rotate(90deg); /* scaleX(-1) flips the image */
+		width: 16%;
+		margin: auto;
+		padding: 0;
+	}	
 }
+
+/* ---------------------------------------------------- */
+
+/* Aspect ratio queries keep the illustrations comfortably at the bottom of the page */
+/* without needing a scroll bar when the screen is in portrait mode */
+/* @media ( max-aspect-ratio : 20/17) {
+	#homeContentContainer {
+		grid-template-rows: auto 28%;
+	}
+	#illustrationsContainer {
+		background-color: green;		
+	}
+}
+
+@media ( max-aspect-ratio : 13/17) {
+	#homeContentContainer {
+		grid-template-rows: auto 20%;
+	}
+	#illustrationsContainer {
+		background-color: yellow;		
+	}
+} */
