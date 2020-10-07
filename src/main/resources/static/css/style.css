@@ -652,6 +652,32 @@ aside, main {
 		font-size: calc(12px + 0.8vh)
 	}
 	
+	#workspaceMain {
+		grid-template-columns:  auto;
+    	grid-template-rows: auto 16% ;
+    	grid-template-areas: "main"
+    						 "aside";
+	}
+	
+	#workbench aside{
+		grid-area: aside;
+	}
+	
+	#workbench main{
+		grid-area: main;
+	}
+	
+	#workbench #scroll {
+		overflow-y: hidden;;
+    	overflow-x: scroll;
+    	height: 100%;
+	}
+	
+	#scroll .scrollPageContainer{
+		float: left;
+    	height: 100%;
+	}
+	
 	#dropBox {
 		/* height: 20rem; */
 	}	
