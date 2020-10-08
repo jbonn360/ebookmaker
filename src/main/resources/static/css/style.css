@@ -10,6 +10,7 @@ body, html {
 	padding: 0 !important;	
 	font-size: calc(20px + 0.5vw);
 	box-sizing: border-box;
+	overflow-x: hidden;
 }
 
 body#workbench, html#workbench {
@@ -630,13 +631,20 @@ aside, main {
 	width: 100%;
 }
 
-#workspace #bottomControls #zoomControls input {
+#workspace #bottomControls #zoomControls input, 
+#workspace #bottomControls #zoomControls button {
 	margin-right: 3px;
 	border-radius: 3px;
 	border: none;
 	font-size: 18px;
 	width: 2em;
 }
+
+#workspace #bottomControls #btnReset {
+	
+}
+
+
 
 #workspace #cropControls a, label {
 	color: white;
@@ -653,14 +661,16 @@ aside, main {
 	}
 	
 	#workspaceMain {
-		grid-template-columns:  auto;
+		grid-template-columns:  100%;
     	grid-template-rows: auto 16% ;
     	grid-template-areas: "main"
     						 "aside";
+    	grid-gap: 2vh;
 	}
 	
 	#workbench aside{
 		grid-area: aside;
+		width: 100%;
 	}
 	
 	#workbench main{
@@ -671,20 +681,35 @@ aside, main {
 		overflow-y: hidden;
     	overflow-x: scroll;
     	height: 100%;
+    	width: 100%;
+    	padding-right: 0;
+	}
+	
+	#scroll #pagesImages{
+		height: 100%;
+		width: max-content;
 	}
 	
 	#scroll .scrollPageContainer{
 		float: left;
     	height: 100%;    	
     	width: auto;
-	}
-	
-	#scroll #pagesImages{
-		height: 100%;
-	}
+    	margin-bottom: 0;
+    	display: block;
+	}	
 	
 	#scroll img{
 		width: auto;
+		height: 100%;
+	}
+	
+	#workspace #controlsOverlay {
+		padding-left: 10px;
+		padding-right: 10px;
+	}
+	
+	#workspace #controlsOverlay #bottomControls {
+		width: calc(100% - 20px);
 	}
 	
 }
@@ -705,11 +730,6 @@ aside, main {
 		margin-top: 3em;
 		margin-bottom: 3em;
 	}
-	
-/* 	#dropBox.fileScreen {
-		height: auto;
-		
-	} */
 		
 	#dropBox #fileUploadedScreen{
 		grid-template-columns: 100%;
