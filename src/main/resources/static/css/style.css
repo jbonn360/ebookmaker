@@ -612,7 +612,7 @@ aside, main {
 	pointer-events: none;
 }
 
-#workspace #controlsOverlay a, input {
+#workspace #controlsOverlay a, input, button {
 	pointer-events: auto;
 }
 
@@ -624,20 +624,34 @@ aside, main {
 
 #workspace #bottomControls {
 	display: grid;
-	grid-template-columns: 1fr 1fr 1fr;
+	grid-template-columns: 2fr 1fr 2fr;
 	position: absolute;
-	/* 	bottom: 6px; */
 	bottom: 0px;
 	width: 100%;
+	align-items: end;
 }
 
-#workspace #bottomControls #zoomControls input, 
-#workspace #bottomControls #zoomControls button {
+#workspace #bottomControls input {
 	margin-right: 3px;
 	border-radius: 3px;
 	border: none;
 	font-size: 18px;
 	width: 2em;
+}
+
+#workspace #bottomControls button {
+	border-radius: 6px;
+	width: 2em;
+	height: 30px;
+	font-size: 18px;
+	border: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+#workspace #controlsOverlay #bottomControls button img {
+	height: 1.5em;
 }
 
 #workspace #bottomControls #btnReset {
@@ -710,8 +724,12 @@ aside, main {
 	
 	#workspace #controlsOverlay #bottomControls {
 		width: calc(100% - 20px);
-	}
+	}	
 	
+	#workspace #bottomControls input,
+	#workspace #bottomControls button {
+		width: 3em;
+	}
 }
 
 /* Phone and smaller ------------------------------- */
