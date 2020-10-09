@@ -628,7 +628,7 @@ aside, main {
 	position: absolute;
 	bottom: 0px;
 	width: 100%;
-	align-items: end;
+	align-items: center;
 }
 
 #workspace #bottomControls input {
@@ -642,23 +642,16 @@ aside, main {
 #workspace #bottomControls button {
 	border-radius: 6px;
 	width: 2em;
-	height: 30px;
+	height: 1.5em;
 	font-size: 18px;
 	border: none;
-	display: flex;
-	align-items: center;
-	justify-content: center;
+	outline: none;
 }
 
-#workspace #controlsOverlay #bottomControls button img {
-	height: 1.5em;
+#workspace #controlsOverlay #bottomControls img {
+	height: 100%;
+	padding: 2px;
 }
-
-#workspace #bottomControls #btnReset {
-	
-}
-
-
 
 #workspace #cropControls a, label {
 	color: white;
@@ -842,8 +835,7 @@ aside, main {
 	.illustration img {
 		height: auto;		
 	}
-	
-	
+		
 	#illustrationsContainer .arrow {
 		display: flex;		
 		margin: 0;
@@ -856,6 +848,10 @@ aside, main {
 		margin: auto;
 		padding: 0;
 	}	
+	
+	#workspace #bottomControls button:first-child {
+		margin-right: 5px;
+	} 
 }
 
 /* ---------------------------------------------------- */
