@@ -66,6 +66,8 @@ $(function() {
 	initResetButton();
 
 	initSaveButton();
+	
+	goToCrop(currentCropNumber);
 
 	//counter to keep track of the amount of high detail images
 	var DETAILED_IMG_LOADED = 0;
@@ -290,7 +292,7 @@ $(function() {
 
 				// switching to the new page
 				var id = $(this).find('img').attr('id');
-				var newPageIndex = id.replace('page', '');
+				var newPageIndex = Number(id.replace('page', ''));
 				switchToNewPage(newPageIndex);
 			}
 		});
@@ -818,9 +820,14 @@ $(function() {
 	function goToCrop(cropNumber) {
 		currentCropNumber = cropNumber;
 
+		var pageNumber = currentPageNumber + 1;
+		var totalPages = WORKBENCH_DATA.length - 1;
+		var pageIndicatorText = pageNumber + '/' + totalPages;
+		
 		var currentCropsAmount = WORKBENCH_DATA[currentPageNumber].crops.length;
 		var cropsIndicatorText = (currentCropNumber + 1) + '/' + currentCropsAmount
 
+		$('#currPage').text(pageIndicatorText);
 		$('#currCrop').text(cropsIndicatorText);
 	}
 

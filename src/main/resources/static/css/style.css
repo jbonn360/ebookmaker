@@ -610,6 +610,14 @@ aside, main {
 	z-index: 1;
 	top: 0px;
 	pointer-events: none;
+	color: white;
+	font-size: 16px;
+	text-decoration: none;
+}
+
+#workspace #controlsOverlay a {
+	color: inherit;
+	text-decoration: inherit;
 }
 
 #workspace #controlsOverlay a, input, button {
@@ -624,7 +632,7 @@ aside, main {
 
 #workspace #bottomControls {
 	display: grid;
-	grid-template-columns: 2fr 1fr 2fr;
+	grid-template-columns: 1fr 2fr 1fr;
 	position: absolute;
 	bottom: 0px;
 	width: 100%;
@@ -651,12 +659,6 @@ aside, main {
 #workspace #controlsOverlay #bottomControls img {
 	height: 100%;
 	padding: 2px;
-}
-
-#workspace #cropControls a, label {
-	color: white;
-	font-size: 16px;
-	text-decoration: none;
 }
 
 /* ----------------------------------- Responsiveness ---------------------------------------- */
@@ -743,11 +745,6 @@ aside, main {
 	#workspace #controlsOverlay #bottomControls {
 		width: calc(100% - 20px);
 	}	
-	
-	#workspace #bottomControls input,
-	#workspace #bottomControls button {
-		width: 3em;
-	}
 }
 
 /* Phone and smaller ------------------------------- */
@@ -902,8 +899,32 @@ aside, main {
 		padding: 0;
 	}	
 	
+	#workspace #controlsOverlay {
+		font-size: 0.5rem;
+	}
+	
+	#workspace #bottomControls {
+		grid-template-columns: 2fr 1.6fr 2fr;
+	}
+	
+	#workspace #bottomControls button {
+		width: 12vw;
+	}
+	
 	#workspace #bottomControls button:first-child {
 		margin-right: 5px;
+	} 
+	
+	#workspace #controlsOverlay {
+		font-size: 0.7rem;
+	}
+	
+	#workspace #controlsOverlay #bottomControls {
+		font-size: 0.6rem;
+	}
+	
+	#workspace #controlsOverlay #bottomControls .static {
+		display: none;
 	} 
 }
 
