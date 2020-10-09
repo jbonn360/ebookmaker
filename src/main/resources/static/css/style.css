@@ -667,6 +667,31 @@ aside, main {
 		font-size: calc(12px + 0.8vh)
 	}
 	
+	header {
+		grid-template-columns: 1fr 1fr 1fr;
+		grid-gap: 20px;
+	}	
+	
+	header .logo {
+		display: flex;
+		font-size: 1.6rem;		
+		align-self: center;
+	}
+	
+	header #headerMid div {
+		height: 100%;
+	}
+	
+	header #headerMid select {		
+		height: 85%;	
+	}
+	
+	header input {
+		height: 100%;
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+	
 	#workspaceMain {
 		grid-template-columns:  100%;
     	grid-template-rows: auto 16% ;
@@ -729,6 +754,34 @@ aside, main {
 @media ( max-width : 425px) {
 	body, html {
 		font-size: calc(12px + 1.2vh)
+	}
+	
+	#mainContainer {
+		grid-template-rows: 25px auto;
+	}
+	
+	/* header {
+		background-color: green;
+	} */
+	
+	header .logo {
+		font-size: 0.9rem;
+	}
+	
+	/* header #headerMid {
+		background-color: brown;
+	} */
+	
+	header #headerMid select {
+		width: 90%;
+		height: 75%;
+		font-size: 0.5rem;		
+	}
+	
+	header #btnSave {
+		font-size: 0.6rem;
+		height: 75%;
+		align-self: center;
 	}
 	
 	#dropBox {
