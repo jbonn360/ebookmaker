@@ -7,19 +7,20 @@ body, html {
 	background-color: rgba(18, 45, 66, 1);
 	font-family: 'Baloo Thambi 2', cursive;
 	margin: 0 !important;
-	padding: 0 !important;	
+	padding: 0 !important;
 	font-size: calc(20px + 0.5vw);
 	box-sizing: border-box;
 	overflow-x: hidden;
 }
 
 body#workbench, html#workbench {
-	height: calc(100vh - 15px); /* 15px to cater for extra inherited magin at the top */
+	height: calc(100vh - 15px);
+	/* 15px to cater for extra inherited magin at the top */
 	overflow-y: hidden;
 }
 
 *, *:before, *:after {
-  box-sizing: inherit;
+	box-sizing: inherit;
 }
 
 #mainContainer {
@@ -29,7 +30,7 @@ body#workbench, html#workbench {
 	grid-gap: 20px;
 	width: 93%;
 	max-width: 1500px;
-	margin-top: 15px;	
+	margin-top: 15px;
 }
 
 #workbench #mainContainer {
@@ -57,7 +58,7 @@ header .logo {
 }
 
 header #headerMid { /* Preview DDL */
-/* 	grid-area: headerMid;	
+	/* 	grid-area: headerMid;	
 	display: flex;
 	justify-content: center; */
 	position: relative;
@@ -65,10 +66,10 @@ header #headerMid { /* Preview DDL */
 
 header #headerMid div {
 	position: absolute;
-  	bottom: 0;
-  	left: 0;
-  	display: flex;
-	justify-content: center; 
+	bottom: 0;
+	left: 0;
+	display: flex;
+	justify-content: center;
 	height: 26px;
 	width: 100%;
 	align-items: center;
@@ -85,35 +86,45 @@ header #headerMid select {
 	text-align-last: center;
 	font-size: 15px;
 	font-family: 'Baloo Thambi 2', cursive;
-	height: 100%;	
+	height: 100%;
+	outline: none;
 }
 
-/* (Workbench) */
+/* (Workbench) loading wheel */
 header #headerMid #loadSpinner {
 	height: 16px;
-  	width: 16px;
-  	margin-left: 8px;
-  	margin-right: -24px;
-  	position: relative;
-	
+	width: 16px;
+	margin-left: 8px;
+	margin-right: -24px;
+	position: relative;
 	/* border: 2px solid rgba(255, 255, 255, 0.5); */
-  	/* border-top: 3px solid rgba(255, 255, 255, 0.8); */
-  	/* border: 3px solid rgba(8, 244, 252, 0.2);*/
-  	border: 2px solid #3E6B89;
-  	border-top: 2px solid rgba(255, 255, 255, 0.9);
-  	border-radius: 50%;
-  	animation: spin 1s linear infinite;
+	/* border-top: 3px solid rgba(255, 255, 255, 0.8); */
+	/* border: 3px solid rgba(8, 244, 252, 0.2);*/
+	border: 2px solid #3E6B89;
+	border-top: 2px solid rgba(255, 255, 255, 0.9);
+	border-radius: 50%;
+	animation: spin 1s linear infinite;
 }
 
 /* Safari */
 @-webkit-keyframes spin {
-  	0% { -webkit-transform: rotate(0deg); }
-  	100% { -webkit-transform: rotate(360deg); }
-}	
+	0% {
+		-webkit-transform: rotate(0deg);
+	}
 
-@keyframes spin {
- 	0% { transform: rotate(0deg); }
-  	100% { transform: rotate(360deg); }
+	100% {
+		-webkit-transform: rotate(360deg); 
+	}
+}
+
+@keyframes spin { 
+	0% {
+		transform: rotate(0deg);
+	}
+	
+	100% {
+		transform: rotate(360deg); 
+	}
 }
 
 header input { /* SAVE button */
@@ -131,7 +142,7 @@ header input { /* SAVE button */
 	font-weight: 500;
 	border: none;
 	cursor: pointer;
-}  
+}
 
 /* General */
 .middle {
@@ -139,12 +150,12 @@ header input { /* SAVE button */
 }
 
 .noselect {
-  -webkit-touch-callout: none; /* iOS Safari */
-    -webkit-user-select: none; /* Safari */
-     -khtml-user-select: none; /* Konqueror HTML */
-       -moz-user-select: none; /* Old versions of Firefox */
-        -ms-user-select: none; /* Internet Explorer/Edge */
-            user-select: none; /* Non-prefixed version, currently
+	-webkit-touch-callout: none; /* iOS Safari */
+	-webkit-user-select: none; /* Safari */
+	-khtml-user-select: none; /* Konqueror HTML */
+	-moz-user-select: none; /* Old versions of Firefox */
+	-ms-user-select: none; /* Internet Explorer/Edge */
+	user-select: none; /* Non-prefixed version, currently
                                   supported by Chrome, Edge, Opera and Firefox */
 }
 
@@ -168,9 +179,8 @@ header input { /* SAVE button */
 }
 
 /* #dropBoxWrapper { */
-	/* width: 100%; */
+/* width: 100%; */
 /* } */
-
 #illustrationsContainer div {
 	text-align: center;
 }
@@ -185,7 +195,7 @@ header input { /* SAVE button */
 	/* height: 80%; */
 }
 
-#illustrationsContainer .arrow {	
+#illustrationsContainer .arrow {
 	/* margin-left: auto;
 	margin-right: auto; */
 	margin-top: 45%;
@@ -199,12 +209,10 @@ header input { /* SAVE button */
 }
 
 #dropBox {
- 	display: flex;
+	display: flex;
 	justify-content: center;
 	align-items: center;
-	
- 	height: 15rem;
-	
+	height: 15rem;
 	border: 2px dashed #F78536;
 	border-radius: 5px;
 }
@@ -229,7 +237,7 @@ header input { /* SAVE button */
 	cursor: pointer;
 }
 
-#dropBox .dropBoxButton img{
+#dropBox .dropBoxButton img {
 	margin-right: 10px;
 }
 
@@ -242,8 +250,8 @@ header input { /* SAVE button */
 	position: relative;
 }
 
-#dropBox #btnGoWorkbench #bgColourActive,
- #dropBox #btnGoWorkbench #bgColourInactive {
+#dropBox #btnGoWorkbench #bgColourActive, #dropBox #btnGoWorkbench #bgColourInactive
+	{
 	background-color: #F78536;
 	width: 100%;
 	height: 100%;
@@ -257,7 +265,7 @@ header input { /* SAVE button */
 	opacity: 0.6;
 }
 
-#dropBox #btnGoWorkbench .inactive:hover{
+#dropBox #btnGoWorkbench .inactive:hover {
 	cursor: default !important;
 }
 
@@ -289,46 +297,45 @@ header input { /* SAVE button */
 	width: 100%;
 	height: 100%;
 	text-align: center;
-	
 	display: grid;
 	grid-template-columns: 66% auto;
 }
 
-#dropBox #workbenchOptions{	
+#dropBox #workbenchOptions {
 	display: flex;
 	justify-content: center;
-	align-items: center;	
-	border-right: 2px dashed #F78536;	
+	align-items: center;
+	border-right: 2px dashed #F78536;
 }
 
-#dropBox #workbenchOptions #optionsWrapper {	
+#dropBox #workbenchOptions #optionsWrapper {
 	display: flex;
 	justify-content: space-between;
 	flex-direction: column;
-	
 	width: 80%;
 	height: 80%;
 }
 
 #dropBox #workbenchOptions #optionsWrapper #cardsWrapper {
-	 display: flex;
-	 justify-content: space-between;
-	 
-	 width: 100%;
-	 height: 70%;
+	display: flex;
+	justify-content: space-between;
+	width: 100%;
+	height: 70%;
 }
 
-#dropBox #workbenchOptions #presetOptionsCard{
+#dropBox #workbenchOptions #presetOptionsCard {
 	/* flex: 50%;  */
+	
 }
-#dropBox #workbenchOptions #customOptionsCard{
+
+#dropBox #workbenchOptions #customOptionsCard {
 	grid-gap: 0.5em;
 }
 
 #dropBox #workbenchOptions .optionsCard {
 	display: grid;
 	grid-template-rows: 20% auto;
- 	width: 47%;
+	width: 47%;
 	border: 2px solid white;
 	/* padding: 15% 3% 2%; */
 	padding: 2% 3% 2%;
@@ -342,7 +349,6 @@ header input { /* SAVE button */
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	
 	border: 2px solid white;
 	border-radius: 999px;
 	position: absolute;
@@ -365,29 +371,30 @@ header input { /* SAVE button */
 }
 
 .optionsCard .cardBody {
- 	display: flex;
+	display: flex;
 	justify-content: space-between;
 	flex-direction: column;
 	height: 100%;
-	
-/* 	background-color:red; */
+
+	/* 	background-color:red; */
 }
 
 #customOptionsCard .cardBody {
 	justify-content: space-around;
 }
 
-.optionsCard .cardTitle{
+.optionsCard .cardTitle {
 	text-align: left;
 	padding-right: 30px;
 	font-size: min(1.9vw, 30px);
-	margin-top: -2%; /* Cheap fix to compensate for the extra room in the span element */
-						/* which makes the text look like it's offset south too much */
+	margin-top: -2%;
+	/* Cheap fix to compensate for the extra room in the span element */
+	/* which makes the text look like it's offset south too much */
 	/*position: absolute;
 	left: 15px;
 	top: 10px; */
 	text-align: left;
-}					 
+}
 
 #workbenchOptions .optionsCard img {
 	/* height: 55%; */
@@ -406,9 +413,9 @@ header input { /* SAVE button */
 	width: 100%;
 	margin: 0 auto;
 	/* -webkit-appearance: none; */
-  	-webkit-border-radius: 0px;
-  	border-radius: 0px;
-  	height: 31px;
+	-webkit-border-radius: 0px;
+	border-radius: 0px;
+	height: 31px;
 }
 
 .optionsCard .cardBody input {
@@ -422,12 +429,12 @@ header input { /* SAVE button */
 	color: white;
 	width: 100%;
 	height: 25px;
-	/* margin-left: 5px; */
 	font-family: 'Baloo Thambi 2', cursive;
 }
 
 .optionsCard .cardBody input[type=text], .optionsCard .cardBody select {
 	border-radius: 3px;
+	outline: none;
 }
 
 .optionsCard .cardBody select option {
@@ -446,11 +453,11 @@ header input { /* SAVE button */
 }
 
 .optionsCard .cardBody .dimensions div {
-/* 	display: grid;
+	/* 	display: grid;
 	margin-bottom: 0.6em;
     grid-template-columns: 8vw auto; */
-    text-align: left;
-    margin-top: 0.5em;
+	text-align: left;
+	margin-top: 0.5em;
 }
 
 #dropBox #workbenchOptions .dropBoxButton {
@@ -469,8 +476,9 @@ header input { /* SAVE button */
 	justify-content: center;
 	flex-direction: column;
 	width: 100%;
-    box-sizing: border-box;
-    overflow: hidden; /* Required for truncating the file name in case its too long */
+	box-sizing: border-box;
+	overflow: hidden;
+	/* Required for truncating the file name in case its too long */
 }
 
 #dropBox #filePreview img {
@@ -478,16 +486,16 @@ header input { /* SAVE button */
 	margin-bottom: 7%;
 }
 
-#dropBox #filePreview > span {
-	display:inline-block;
+#dropBox #filePreview>span {
+	display: inline-block;
 	text-overflow: ellipsis;
 	width: 100%;
 	white-space: nowrap;
 	overflow: hidden;
 }
 
-#dropBox #filePreview #removeFileWrapper{
-	text-align: right; 
+#dropBox #filePreview #removeFileWrapper {
+	text-align: right;
 	width: 100%;
 	margin-bottom: 6%;
 	margin-top: -5%;
@@ -495,19 +503,17 @@ header input { /* SAVE button */
 
 #removeFileWrapper #removeFile {
 	display: inline-block;
-	
-	background-color: red;	
-	border-radius: 5px;	
-	cursor: pointer;	
-	
-	padding: 0 0.3rem ;
+	background-color: red;
+	border-radius: 5px;
+	cursor: pointer;
+	padding: 0 0.3rem;
 	font-size: 0.5rem;
 }
 
 /* Workbench */
 #workspaceMain {
 	display: grid;
-	grid-template-columns: min(14%, 160px) auto;
+	grid-template-columns: min(12%, 160px) auto;
 	grid-template-rows: auto;
 	/* grid-column-gap: 12px; */
 	grid-column-gap: 16px;
@@ -548,6 +554,28 @@ aside, main {
 
 #scroll #overlaidPages {
 	display: none;
+}
+
+/* width */
+::-webkit-scrollbar {
+	width: 10px;	
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+	background-color: rgba(255, 255, 255, 0.15);
+	border-radius: 4px;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+	background-color: rgba(255, 255, 255, 0.2);
+	border-radius: 4px;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+	background-color: rgba(255, 255, 255, 0.25);
 }
 
 /* Actual Workbench Section
@@ -654,6 +682,7 @@ aside, main {
 	font-size: 18px;
 	border: none;
 	outline: none;
+	cursor: pointer;
 }
 
 #workspace #controlsOverlay #bottomControls img {
@@ -668,83 +697,74 @@ aside, main {
 	body, html {
 		font-size: calc(12px + 0.8vh)
 	}
-	
 	header {
 		grid-template-columns: 1fr 1fr 1fr;
 		grid-gap: 20px;
-	}	
-	
+	}
 	header .logo {
 		display: flex;
-		font-size: 1.6rem;		
+		font-size: 1.6rem;
 		align-self: center;
 	}
-	
 	header #headerMid div {
 		height: 100%;
 	}
-	
-	header #headerMid select {		
-		height: 85%;	
+	header #headerMid select {
+		height: 85%;
 	}
-	
 	header input {
 		height: 100%;
 		padding-top: 0;
 		padding-bottom: 0;
 	}
-	
 	#workspaceMain {
-		grid-template-columns:  100%;
-    	grid-template-rows: auto 16% ;
-    	grid-template-areas: "main"
-    						 "aside";
-    	grid-gap: 2vh;
+		grid-template-columns: 100%;
+		grid-template-rows: auto 16%;
+		grid-template-areas: "main" "aside";
+		grid-gap: 2vh;
 	}
-	
-	#workbench aside{
+	#workbench aside {
 		grid-area: aside;
 		width: 100%;
 	}
-	
-	#workbench main{
+	#workbench main {
 		grid-area: main;
 	}
-	
 	#workbench #scroll {
 		overflow-y: hidden;
-    	overflow-x: scroll;
-    	height: 100%;
-    	width: 100%;
-    	padding-right: 0;
+		overflow-x: scroll;
+		height: 100%;
+		width: 100%;
+		padding-right: 0;
+		padding-bottom: 5px;
 	}
-	
-	#scroll #pagesImages{
+	#scroll #pagesImages {
 		height: 100%;
 		width: max-content;
 	}
-	
-	#scroll .scrollPageContainer{
+	#scroll .scrollPageContainer {
 		float: left;
-    	height: 100%;    	
-    	width: auto;
-    	margin-bottom: 0;
-    	display: block;
-	}	
-	
-	#scroll img{
+		height: 100%;
+		width: auto;
+		margin-bottom: 0;
+		display: block;
+	}
+	#scroll img {
 		width: auto;
 		height: 100%;
 	}
-	
 	#workspace #controlsOverlay {
 		padding-left: 10px;
 		padding-right: 10px;
 	}
-	
 	#workspace #controlsOverlay #bottomControls {
 		width: calc(100% - 20px);
-	}	
+	}
+	
+	/* width */
+	::-webkit-scrollbar {
+		height: 8px;
+	}
 }
 
 /* Phone and smaller ------------------------------- */
@@ -752,27 +772,28 @@ aside, main {
 	body, html {
 		font-size: calc(12px + 1.2vh)
 	}
-	
 	#mainContainer {
 		grid-template-rows: 25px auto;
 	}
-	
+
 	/* header {
 		background-color: green;
 	} */
-	
 	header .logo {
 		font-size: 0.9rem;
 	}
-	
+
 	/* header #headerMid {
 		background-color: brown;
 	} */
-	
 	header #headerMid select {
 		width: 90%;
 		height: 75%;
-		font-size: 0.5rem;		
+		font-size: 0.5rem;
+	}
+	
+	header #headerMid select option {
+		padding: 5px;
 	}
 	
 	header #btnSave {
@@ -780,152 +801,122 @@ aside, main {
 		height: 75%;
 		align-self: center;
 	}
-	
 	#dropBox {
 		/* height: 22rem; */
 		height: auto;
-		overflow: auto;
-	}	
-	
+		/* overflow: auto; */
+	}
 	#dropBox #message {
 		margin-top: 3em;
 		margin-bottom: 3em;
 	}
-		
-	#dropBox #fileUploadedScreen{
+	#dropBox #fileUploadedScreen {
 		grid-template-columns: 100%;
 		grid-template-rows: 5.5rem auto;
 	}
-	
-	#fileUploadedScreen #workbenchOptions{
+	#fileUploadedScreen #workbenchOptions {
 		grid-row: 2;
 		border: none;
 		border-top: 2px dashed #F78536;
+		box-sizing: border-box;
+		padding-top: 1.1em;
+		padding-bottom: 1.1em;
 	}
-	
-	#fileUploadedScreen #filePreview{
+	#fileUploadedScreen #filePreview {
 		grid-row: 1;
 		padding-left: 6%;
 		padding-right: 6%;
 	}
-	
-	#dropBox #workbenchOptions #optionsWrapper{
+	#dropBox #workbenchOptions #optionsWrapper {
 		width: 88%;
 		height: 100%;
-		margin-top: 1.1em;
-		margin-bottom: 1.1em;
 	}
-	
-	#dropBox #workbenchOptions #optionsWrapper #cardsWrapper{
+	#dropBox #workbenchOptions #optionsWrapper #cardsWrapper {
 		flex-direction: column;
-		height: 88%;		
+		height: 88%;
 	}
-	
-	#dropBox #workbenchOptions .optionsCard{
+	#dropBox #workbenchOptions .optionsCard {
 		width: 100%;
 		height: 11em;
 		padding-bottom: 4%;
 		margin-bottom: 0.9em;
 	}
-	
-	#dropBox #filePreview img{
+	#dropBox #filePreview img {
 		display: none;
 	}
-	
 	#dropBox #filePreview {
 		font-size: 1.1rem;
 	}
-	
 	#dropBox .dropBoxButton {
 		font-size: 1.5rem;
 	}
-	
 	.optionsCard .cardTitle {
 		font-size: 1.2em;
 	}
-	
-	.optionsCard .cardBody select{
+	.optionsCard .cardBody select {
 		height: 38px;
 	}
-	
 	.optionsCard .cardBody input[type=text] {
 		height: 30px;
 	}
-	
-	.optionsCard .cardBody label, 
-	.optionsCard .cardBody select, 
-	.optionsCard .cardBody input[type=text]{
+	.optionsCard .cardBody label, .optionsCard .cardBody select,
+		.optionsCard .cardBody input[type=text] {
 		font-size: 0.9em;
 	}
-	
 	.optionsCard .cardBody .dimensions {
 		margin-top: -11%;
 	}
-	
-	.optionsCard .cardBody .dimensions div:first-child{
+	.optionsCard .cardBody .dimensions div:first-child {
 		padding-bottom: 10px;
 	}
-	
 	#illustrationsContainer {
 		grid-template-columns: 100%;
 		grid-template-rows: 12rem 7rem 12rem 7rem 12rem;
-		font-size: inherit;	
-		    margin-top: 1.8rem;
+		font-size: inherit;
+		margin-top: 1.8rem;
 	}
-	
-	#illustrationsContainer .illustration{
+	#illustrationsContainer .illustration {
 		margin: auto;
 	}
-	
-	#illustrationsContainer .illustration div{
+	#illustrationsContainer .illustration div {
 		width: 94%;
 		margin: auto;
 	}
-	
 	.illustration img {
-		height: auto;		
+		height: auto;
 	}
-		
 	#illustrationsContainer .arrow {
-		display: flex;		
+		display: flex;
 		margin: 0;
 		padding: 0;
 	}
-	
 	#illustrationsContainer .arrow img {
 		transform: scaleX(-1) rotate(90deg); /* scaleX(-1) flips the image */
 		width: 16%;
 		margin: auto;
 		padding: 0;
-	}	
-	
+	}
 	#workspace #controlsOverlay {
 		font-size: 0.5rem;
 	}
-	
 	#workspace #bottomControls {
 		grid-template-columns: 2fr 1.6fr 2fr;
 	}
-	
 	#workspace #bottomControls button {
 		width: 12vw;
 	}
-	
 	#workspace #bottomControls button:first-child {
 		margin-right: 5px;
-	} 
-	
+	}
 	#workspace #controlsOverlay {
 		font-size: 0.7rem;
 	}
-	
 	#workspace #controlsOverlay #bottomControls {
 		font-size: 0.6rem;
 	}
-	
 	#workspace #controlsOverlay #bottomControls .static {
 		display: none;
-	} 
+	}
 }
 
 /* ---------------------------------------------------- */
