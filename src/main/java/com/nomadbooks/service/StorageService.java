@@ -1,25 +1,28 @@
 package com.nomadbooks.service;
 
-import org.springframework.core.io.Resource;
+import java.io.IOException;
+
 import org.springframework.web.multipart.MultipartFile;
 
-import java.nio.file.Path;
-import java.util.stream.Stream;
+import com.nomadbooks.model.PdfDocument;
 
 public interface StorageService {
 
-	void init();
+	/* void init(); */
 
-	String store(MultipartFile file);
+	/* String store(MultipartFile file); */
 	
-	boolean delete(String fileName);
+//	boolean delete(String fileName);
 
-	Stream<Path> loadAll();
-
-	Path load(String filename);
-
-	Resource loadAsResource(String filename);
-
-	void deleteAll();
-
+//	Stream<Path> loadAll();
+//
+//	Path load(String filename);
+//
+//	Resource loadAsResource(String filename);
+//
+//	void deleteAll();
+	
+	void store(MultipartFile document) throws IOException;
+	
+	PdfDocument load();
 }

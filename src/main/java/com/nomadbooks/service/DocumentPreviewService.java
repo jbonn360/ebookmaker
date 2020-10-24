@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
+import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.SeeThroughImageWrapper;
 import com.nomadbooks.utils.Utils;
 
@@ -36,9 +37,9 @@ public class DocumentPreviewService {
 		overlaidPagesImage = null;
 	}
 
-	public List<String> getDocumentPagesImageData(File file, float imagePpi, @Nullable Integer pageFrom,
+	public List<String> getDocumentPagesImageData(PdfDocument document, float imagePpi, @Nullable Integer pageFrom,
 			@Nullable Integer pageTo, boolean newBook, boolean createPagePlaceholder) throws IOException {
-		final PDDocument pdDocument = PDDocument.load(file);
+		final PDDocument pdDocument = PDDocument.load(document.getBytearray());
 		final PDFRenderer renderer = new PDFRenderer(pdDocument);
 
 		final List<BufferedImage> imagesList = new ArrayList<BufferedImage>();

@@ -7,14 +7,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
-import org.apache.pdfbox.contentstream.operator.Operator;
-import org.apache.pdfbox.cos.COSBase;
-import org.apache.pdfbox.cos.COSDictionary;
-import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -24,11 +18,11 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.util.Matrix;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import com.nomadbooks.model.BookPage;
 import com.nomadbooks.model.CroppedPage;
+import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.ScreenSize;
 import com.nomadbooks.model.ViewPort;
 import com.nomadbooks.model.WorkbenchData;
@@ -36,7 +30,7 @@ import com.nomadbooks.utils.Utils;
 
 @Service
 public class DocumentProcessingService {
-	private Resource document;
+	private PdfDocument document;
 	private final Utils utils;
 
 	@Autowired
@@ -44,16 +38,17 @@ public class DocumentProcessingService {
 		this.utils = utils;
 	}
 	
-	public void setDocument(Resource document) {
+	public void setDocument(PdfDocument document) {
 		this.document = document;
 	}
 	
-	public Resource getDocument() {
+	public PdfDocument getDocument() {
 		return this.document;
 	}
 
 	public byte[] processDocument(WorkbenchData data) throws IOException {
-		final PDDocument source = PDDocument.load(document.getInputStream());
+		//final PDDocument source = PDDocument.load(document.getInputStream());
+		final PDDocument source = PDDocument.load(document.getBytearray());
 
 		final List<PDPage> pages = new ArrayList<PDPage>();
 		source.getDocumentCatalog().getPages().forEach(pages::add);
@@ -122,7 +117,7 @@ public class DocumentProcessingService {
 		return byteArrayOutputStream.toByteArray();
 	}
 	
-	public String getDocumentNameForDownload(String originalFileName, String deviceId) {
+	public String getDocumentNameForDownload(String deviceId) {
 		String deviceName = null;
 
 		if (deviceId != null) {
@@ -136,7 +131,7 @@ public class DocumentProcessingService {
 				deviceName = deviceFullName;
 		}
 
-		return utils.getFilenameForDownload(originalFileName, deviceName);
+		return utils.getFilenameForDownload(document.getPdftitle(), deviceName);
 	}
 
 	private PDFormXObject importAsXObject(PDDocument target, PDPage page) throws IOException {

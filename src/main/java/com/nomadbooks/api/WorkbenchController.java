@@ -16,9 +16,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.view.RedirectView;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itextpdf.text.DocumentException;
+import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.service.DocumentPreviewService;
 import com.nomadbooks.service.DocumentProcessingService;
@@ -39,13 +41,17 @@ public class WorkbenchController {
 	}
 
 	@GetMapping("/workbench")
-	public String loadWorkbench(String file, float width, float height, ModelMap modelMap) throws IOException {
-		final Resource document = storageService.loadAsResource(file);
+	public String loadWorkbench(float width, float height, ModelMap modelMap) throws IOException {
+		final PdfDocument document = storageService.load();
+		
+		// if doc is null go to home page
+		if(document == null)
+			return "redirect:/";
+
 		documentService.setDocument(document);
 
-		final List<String> pagesImageData = previewService
-				.getDocumentPagesImageData(documentService.getDocument().getFile(), 16, null, null, true, true);
-		// final String overlaidPagesImageData = previewService.overlayPageImages();
+		final List<String> pagesImageData = previewService.getDocumentPagesImageData(document, 16, null, null, true,
+				true);
 		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPreviewLoadingImage();
 
 		modelMap.addAttribute("pages", pagesImageData);
@@ -60,7 +66,7 @@ public class WorkbenchController {
 			ModelMap modelMap) throws IOException {
 		// return documentService.getDocumentPagesImageData(32, pageFrom, pageTo,
 		// false);
-		return previewService.getDocumentPagesImageData(documentService.getDocument().getFile(), 64, pageFrom, pageTo,
+		return previewService.getDocumentPagesImageData(documentService.getDocument(), 64, pageFrom, pageTo,
 				false, false);
 	}
 
@@ -82,11 +88,9 @@ public class WorkbenchController {
 		final byte[] processedBookData = documentService.processDocument(workbenchData);
 
 		final String deviceId = request.getSession().getAttribute("device").toString();
-		final String originalFileName = request.getSession().getAttribute("fileName").toString();
 
-		final String documentName = documentService.getDocumentNameForDownload(originalFileName, deviceId);
+		final String documentName = documentService.getDocumentNameForDownload(deviceId);
 
-		// https://stackoverflow.com/questions/35680932/download-a-file-from-spring-boot-rest-service
 		HttpHeaders header = new HttpHeaders();
 		header.add(HttpHeaders.CONTENT_TYPE, "application/download"); // can also set to pdf
 		header.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + documentName);
