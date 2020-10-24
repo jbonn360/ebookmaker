@@ -10,6 +10,9 @@ body, html {
 	padding: 0 !important;
 	font-size: calc(20px + 0.5vw);
 	box-sizing: border-box;
+}
+
+body {
 	overflow-x: hidden;
 }
 
@@ -564,13 +567,13 @@ aside, main {
 /* Track */
 ::-webkit-scrollbar-track {
 	background-color: rgba(255, 255, 255, 0.3);
-	border-radius: 7px;
+	border-radius: 3px;
 }
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-	background-color: rgba(255, 255, 255, 0.6);
-	border-radius: 7px;
+	background-color: rgba(255, 255, 255, 0.5);
+	border-radius: 3px;
 }
 
 /* Handle on hover */
@@ -761,9 +764,31 @@ aside, main {
 		width: calc(100% - 20px);
 	}
 	
-	/* width */
+		/* (Vertical Width) */
 	::-webkit-scrollbar {
+		width: 0;
+	}
+	
+	/* (Vertical Width) */
+	#workbench::-webkit-scrollbar {
 		height: 8px;
+	}
+
+	/* Track */
+	#workbench::-webkit-scrollbar-track {
+		background-color: rgba(255, 255, 255, 0.3);
+		border-radius: 3px;
+	}
+	
+	/* Handle */
+	#workbench::-webkit-scrollbar-thumb {
+		background-color: rgba(255, 255, 255, 0.5);
+		border-radius: 3px;
+	}
+	
+	/* Handle on hover */
+	#workbench::-webkit-scrollbar-thumb:hover {
+		background-color: rgba(255, 255, 255, 0.7);
 	}
 }
 
