@@ -18,6 +18,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.nomadbooks.exception.StorageFileNotFoundException;
 import com.nomadbooks.model.ScreenSize;
+import com.nomadbooks.model.SessionData;
+import com.nomadbooks.repository.SessionDataRepository;
 import com.nomadbooks.service.DeviceInfoService;
 import com.nomadbooks.service.MemoryStorageService;
 import com.nomadbooks.service.StorageService;
@@ -29,12 +31,16 @@ public class FileUploadController {
 	private StorageService storageService;
 	private final DeviceInfoService deviceService;
 	private final Utils utils;
+	
+	private final SessionDataRepository sessionDataRepo;
 
 	@Autowired
-	public FileUploadController(StorageService storageService, DeviceInfoService deviceService, Utils utils) {
+	public FileUploadController(StorageService storageService, DeviceInfoService deviceService, Utils utils, SessionDataRepository sessionDataRepo) {
 		this.storageService = storageService;
 		this.deviceService = deviceService;
 		this.utils = utils;
+		
+		this.sessionDataRepo = sessionDataRepo;
 	}
 
 	@GetMapping("/")
@@ -63,6 +69,8 @@ public class FileUploadController {
 			width = deviceSize.getWidth();
 			height = deviceSize.getHeight();
 		}
+		
+		sessionDataRepo.save(new SessionData(device));
 
 		// saving session
 		request.getSession().setAttribute("device", deviceInfo);
