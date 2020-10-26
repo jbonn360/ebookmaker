@@ -70,7 +70,7 @@ public class FileUploadController {
 			height = deviceSize.getHeight();
 		}
 		
-		sessionDataRepo.save(new SessionData(device));
+		//sessionDataRepo.save(new SessionData(device));
 
 		// saving session
 		request.getSession().setAttribute("device", deviceInfo);

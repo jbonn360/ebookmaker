@@ -1,5 +1,8 @@
 package com.nomadbooks.model;
 
+import java.sql.Timestamp;
+import java.util.List;
+
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -13,22 +16,18 @@ public class SessionData {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
 	
-	private String deviceName;
+	private Device device;
+	
+	private int bookPages;	
+	private double bookSizeKb;
+	
+	private Timestamp uploadStartTime;	
+	private Timestamp workbenchOpenTime;
+	
+	private List<DownloadData> downloadData;
 	
 	public SessionData() {
 
-	}
-
-	public SessionData(String deviceName) {
-		this.deviceName = deviceName;
-	}
-
-	public Integer getId() {
-		return id;
-	}
-
-	public String getDeviceName() {
-		return deviceName;
 	}
 
 }
