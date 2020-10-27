@@ -7,7 +7,7 @@ import com.nomadbooks.model.SessionData;
 
 @Repository
 public interface SessionDataRepository extends CrudRepository<SessionData, Integer> {
-//	SessionData findById(int id);
-//	
-//	int addSessionData(SessionData data);
+	/* SessionData findById(int id); */
+	
+	/* int addSessionData(SessionData data); */
 }

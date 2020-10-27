@@ -1,8 +1,11 @@
 package com.nomadbooks.api;
 
 import java.io.IOException;
+import java.sql.Timestamp;
+import java.util.Calendar;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,9 +20,13 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.nomadbooks.exception.StorageFileNotFoundException;
+import com.nomadbooks.model.Device;
+import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.ScreenSize;
+import com.nomadbooks.model.Session;
 import com.nomadbooks.model.SessionData;
 import com.nomadbooks.repository.SessionDataRepository;
+import com.nomadbooks.service.AnalyticsService;
 import com.nomadbooks.service.DeviceInfoService;
 import com.nomadbooks.service.MemoryStorageService;
 import com.nomadbooks.service.StorageService;
@@ -31,20 +38,23 @@ public class FileUploadController {
 	private StorageService storageService;
 	private final DeviceInfoService deviceService;
 	private final Utils utils;
-	
-	private final SessionDataRepository sessionDataRepo;
+
+	private final AnalyticsService analyticsService;
 
 	@Autowired
-	public FileUploadController(StorageService storageService, DeviceInfoService deviceService, Utils utils, SessionDataRepository sessionDataRepo) {
+	public FileUploadController(StorageService storageService, DeviceInfoService deviceService, Utils utils,
+			AnalyticsService analyticsService) {
 		this.storageService = storageService;
 		this.deviceService = deviceService;
 		this.utils = utils;
-		
-		this.sessionDataRepo = sessionDataRepo;
+
+		this.analyticsService = analyticsService;
 	}
 
 	@GetMapping("/")
-	public String loadHomePage() throws IOException {
+	public String loadHomePage(HttpSession session) throws IOException {
+		analyticsService.getOrCreateSessionIdIfNotExist(session);
+
 		return "home";
 	}
 
@@ -62,19 +72,23 @@ public class FileUploadController {
 			// check for invalid device name
 			if (utils.getDeviceFullName(device) == null)
 				return ResponseEntity.badRequest().build();
-			
+
 			deviceInfo = device;
-			
+
 			final ScreenSize deviceSize = deviceService.getScreenSizeForDevice(device);
 			width = deviceSize.getWidth();
 			height = deviceSize.getHeight();
 		}
-		
-		//sessionDataRepo.save(new SessionData(device));
 
-		// saving session
+		// saving session data
 		request.getSession().setAttribute("device", deviceInfo);
 
+		PdfDocument document = storageService.load();
+		int sessionId = analyticsService.getOrCreateSessionIdIfNotExist(request.getSession());
+		analyticsService.addUploadSessionData(sessionId, new Timestamp(System.currentTimeMillis()), 
+				document.getPages(), document.getFileSize(), deviceInfo);
+		
+		// redirecting to workbench
 		final String workbenchUrl = String.format("/workbench?width=%.2f&height=%.2f", width, height);
 
 		final JSONObject json = new JSONObject();
