@@ -50,7 +50,7 @@ public class WorkbenchController {
 
 		documentService.setDocument(document);
 
-		final List<String> pagesImageData = previewService.getDocumentPagesImageData(document, 16, null, null, true,
+		final List<String> pagesImageData = previewService.getDocumentPagesImageData(document, 32, null, null, true,
 				true);
 		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPreviewLoadingImage();
 
@@ -64,9 +64,9 @@ public class WorkbenchController {
 	@ResponseBody
 	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
 			ModelMap modelMap) throws IOException {
-		// return documentService.getDocumentPagesImageData(32, pageFrom, pageTo,
+		// return documentService.getDocumentPagesImageData(32, pageFrom, pageTo, 
 		// false);
-		return previewService.getDocumentPagesImageData(documentService.getDocument(), 64, pageFrom, pageTo,
+		return previewService.getDocumentPagesImageData(documentService.getDocument(), 32, pageFrom, pageTo,
 				false, false);
 	}
 

@@ -14,6 +14,7 @@ import com.nomadbooks.service.StorageService;
 public class NomadBooksApplication {
 
 	public static void main(String[] args) {
+		//System.out.println(System.getProperty("java.version"));
 		SpringApplication.run(NomadBooksApplication.class, args);
 	}
 
