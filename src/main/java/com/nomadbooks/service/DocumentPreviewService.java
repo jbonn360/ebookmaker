@@ -26,14 +26,19 @@ import com.nomadbooks.utils.Utils;
 
 @Service
 public class DocumentPreviewService {
-	private List<BufferedImage> pageImages;
+	// private List<BufferedImage> pageImages;
+	private List<String> pageImages;
+
 	private String overlaidPagesImage;
 	private final Utils utils;
 
 	@Autowired
 	public DocumentPreviewService(Utils utils) throws IOException {
 		this.utils = utils;
-		pageImages = new ArrayList<BufferedImage>();
+
+		// pageImages = new ArrayList<BufferedImage>();
+		pageImages = new ArrayList();
+
 		overlaidPagesImage = null;
 	}
 
@@ -42,7 +47,7 @@ public class DocumentPreviewService {
 		final PDDocument pdDocument = PDDocument.load(document.getBytearray());
 		final PDFRenderer renderer = new PDFRenderer(pdDocument);
 
-		final List<BufferedImage> imagesList = new ArrayList<BufferedImage>();
+		// final List<BufferedImage> imagesList = new ArrayList<BufferedImage>();
 		final List<String> result = new ArrayList<String>();
 
 		if (newBook && (pageTo != null || pageFrom != null))
@@ -95,17 +100,22 @@ public class DocumentPreviewService {
 				ImageIO.write(image, "png", baos);
 				result.add(utils.generateImageDataPng(baos));
 				baos.reset();
-				imagesList.add(image);
+				// imagesList.add(image);
 			}
 		} finally {
 			pdDocument.close();
 		}
 
 		// saving the image data in memory so we don't have to redo the processing
-		if (newBook)
-			pageImages = new ArrayList<BufferedImage>(imagesList); // if this is a new book, overwrite pages data
-		else
-			pageImages = utils.replaceSegmentInList(pageImages, imagesList, from); // else just replace the segment
+		if (newBook) {
+			// pageImages = new ArrayList<BufferedImage>(imagesList); // if this is a new
+			// book, overwrite pages data
+			pageImages = result;
+		} else {
+			// pageImages = utils.replaceSegmentInList(pageImages, imagesList, from); //
+			// else just replace the segment
+			pageImages = utils.replaceSegmentInList(pageImages, result, from);
+		}
 
 		return result;
 	}
@@ -114,9 +124,15 @@ public class DocumentPreviewService {
 		int width = 0;
 		int height = 0;
 
+		BufferedImage curImage = null;
 		for (int i = 0; i < pageImages.size(); i++) {
-			width = Math.max(width, pageImages.get(i).getWidth());
-			height = Math.max(height, pageImages.get(i).getHeight());
+			try {
+				curImage = utils.getImageFromBase64(pageImages.get(i));
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+			width = Math.max(width, curImage.getWidth());
+			height = Math.max(height, curImage.getHeight());
 		}
 
 		final BufferedImage previewLoadingImage = utils.createPagePreviewLoadingImage(width, height,
@@ -133,7 +149,7 @@ public class DocumentPreviewService {
 		return result;
 	}
 
-	public String overlayPageImages() throws IOException {
+	public String overlayPageImages() {
 		BufferedImage overlaid = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = overlaid.createGraphics();
 
@@ -144,13 +160,12 @@ public class DocumentPreviewService {
 		SeeThroughImageWrapper currentPageImageWrapper = null;
 
 		for (int i = 0; i < pageImages.size(); i++) {
-//			try {
-			// currentPageImage = utils.getImageFromBase64(pageImages.get(i));
-			currentPageImage = pageImages.get(i);
-//			} catch (IOException e) {
-//				// log exception
-//				throw e;
-//			}
+			try {
+				currentPageImage = utils.getImageFromBase64(pageImages.get(i));
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 
 			// System.out.println(i + ": " + currentPageImage.getWidth());
 
@@ -201,6 +216,8 @@ public class DocumentPreviewService {
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 			ImageIO.write(backgroundImage, "png", baos);
 			overlaidPagesImage = utils.generateImageDataPng(baos);
+		} catch (IOException e) {
+			e.printStackTrace();
 		}
 
 		return overlaidPagesImage;

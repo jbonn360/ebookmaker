@@ -131,7 +131,7 @@ public class Utils {
 		return downloadFileName;
 	}
 
-	public List<BufferedImage> replaceSegmentInList(List<BufferedImage> original, List<BufferedImage> segment, int startIndex) {
+	public List<String> replaceSegmentInList(List<String> original, List<String> segment, int startIndex) {
 		if (original.isEmpty())
 			return segment;
 
@@ -139,10 +139,10 @@ public class Utils {
 			throw new InvalidParameterException("Can't add stuff with first index greater than the original list.");
 
 		final int originalSize = original.size();
-		final List<BufferedImage> segmentA = original.subList(0, startIndex);
-		final List<BufferedImage> segmentB = original.subList(startIndex + segment.size(), originalSize);
+		final List<String> segmentA = original.subList(0, startIndex);
+		final List<String> segmentB = original.subList(startIndex + segment.size(), originalSize);
 
-		final List<BufferedImage> result = new ArrayList<BufferedImage>();
+		final List<String> result = new ArrayList<>();
 		result.addAll(segmentA);
 		result.addAll(segment);
 		result.addAll(segmentB);

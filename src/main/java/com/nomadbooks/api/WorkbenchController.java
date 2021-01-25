@@ -50,7 +50,7 @@ public class WorkbenchController {
 
 		documentService.setDocument(document);
 
-		final List<String> pagesImageData = previewService.getDocumentPagesImageData(document, 32, null, null, true,
+		final List<String> pagesImageData = previewService.getDocumentPagesImageData(document, 16, null, null, true,
 				true);
 		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPreviewLoadingImage();
 
