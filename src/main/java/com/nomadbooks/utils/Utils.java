@@ -17,6 +17,7 @@ import java.util.UUID;
 import javax.imageio.ImageIO;
 
 import org.apache.commons.io.FilenameUtils;
+import org.apache.pdfbox.pdmodel.PDPage;
 import org.springframework.lang.NonNull;
 
 import com.nomadbooks.model.ScreenSize;
@@ -130,25 +131,26 @@ public class Utils {
 
 		return downloadFileName;
 	}
+	
+	public BufferedImage placePreviewLoadingImageOnCanvas(short imagePpi, PDPage pdfPage, BufferedImage previewLoadingImg) {
+		// 72 pdf units = 1 inch
+		final float scale = imagePpi / 72f;
 
-	public List<String> replaceSegmentInList(List<String> original, List<String> segment, int startIndex) {
-		if (original.isEmpty())
-			return segment;
+		//final PDPage curPage = pdDocument.getPage(i);
 
-		if (startIndex > original.size() + 1)
-			throw new InvalidParameterException("Can't add stuff with first index greater than the original list.");
+		int widthPx = -1;
+		int heightPx = -1;
 
-		final int originalSize = original.size();
-		final List<String> segmentA = original.subList(0, startIndex);
-		final List<String> segmentB = original.subList(startIndex + segment.size(), originalSize);
+		// switch the measurements if 90 or 270 angle
+		if (pdfPage.getRotation() % 360 == 90 || pdfPage.getRotation() % 360 == 270) {
+			widthPx = (int) Math.floor(pdfPage.getCropBox().getHeight() * scale);
+			heightPx = (int) Math.floor(pdfPage.getCropBox().getWidth() * scale);
+		} else {
+			widthPx = (int) Math.floor(pdfPage.getCropBox().getWidth() * scale);
+			heightPx = (int) Math.floor(pdfPage.getCropBox().getHeight() * scale);
+		}
 
-		final List<String> result = new ArrayList<>();
-		result.addAll(segmentA);
-		result.addAll(segment);
-		result.addAll(segmentB);
-
-		return result;
-
+		return createPagePreviewLoadingImage(widthPx, heightPx, previewLoadingImg);
 	}
 	
 	public BufferedImage getPreviewLoadingImage() {

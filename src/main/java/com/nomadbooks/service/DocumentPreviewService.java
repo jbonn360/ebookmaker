@@ -20,6 +20,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
+import com.nomadbooks.model.ImageCacheList;
+import com.nomadbooks.model.ImageWrapper;
 import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.SeeThroughImageWrapper;
 import com.nomadbooks.utils.Utils;
@@ -27,7 +29,8 @@ import com.nomadbooks.utils.Utils;
 @Service
 public class DocumentPreviewService {
 	// private List<BufferedImage> pageImages;
-	private List<String> pageImages;
+	//private List<String> pageImages;
+	private ImageCacheList pageImages;
 
 	private String overlaidPagesImage;
 	private final Utils utils;
@@ -37,19 +40,18 @@ public class DocumentPreviewService {
 		this.utils = utils;
 
 		// pageImages = new ArrayList<BufferedImage>();
-		pageImages = new ArrayList();
+		//pageImages = new ArrayList();
+		//pageImages = new ImageCacheList();
 
 		overlaidPagesImage = null;
 	}
 
-	public List<String> getDocumentPagesImageData(PdfDocument document, float imagePpi, @Nullable Integer pageFrom,
+	public List<String> getDocumentPagesImageData(PdfDocument document, short imagePpi, @Nullable Integer pageFrom,
 			@Nullable Integer pageTo, boolean newBook, boolean createPagePlaceholder) throws IOException {
 		final PDDocument pdDocument = PDDocument.load(document.getBytearray());
 		final PDFRenderer renderer = new PDFRenderer(pdDocument);
-
-		// final List<BufferedImage> imagesList = new ArrayList<BufferedImage>();
-		final List<String> result = new ArrayList<String>();
-
+		
+		// validations
 		if (newBook && (pageTo != null || pageFrom != null))
 			throw new InvalidParameterException("Cannot specify page range for a new book");
 
@@ -66,6 +68,10 @@ public class DocumentPreviewService {
 		if (to < 0 || to > pdDocument.getNumberOfPages())
 			throw new InvalidParameterException(
 					"Invalid 'pageTo' value: " + pageTo + ", total pages is: " + pdDocument.getNumberOfPages());
+		
+		
+		// loading the images
+		final List<String> result = new ArrayList<String>();
 
 		BufferedImage previewLoadingImg = null;
 
@@ -75,26 +81,10 @@ public class DocumentPreviewService {
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 			BufferedImage image = null;
 			for (int i = from; i < to; i++) {
-				if (createPagePlaceholder) {
-					// 72 pdf units = 1 inch
-					final float scale = imagePpi / 72f;
-
-					final PDPage curPage = pdDocument.getPage(i);
-
-					int widthPx = -1;
-					int heightPx = -1;
-
-					// switch the measurements if 90 or 270 angle
-					if (curPage.getRotation() % 360 == 90 || curPage.getRotation() % 360 == 270) {
-						widthPx = (int) Math.floor(curPage.getCropBox().getHeight() * scale);
-						heightPx = (int) Math.floor(curPage.getCropBox().getWidth() * scale);
-					} else {
-						widthPx = (int) Math.floor(curPage.getCropBox().getWidth() * scale);
-						heightPx = (int) Math.floor(curPage.getCropBox().getHeight() * scale);
-					}
-
-					image = utils.createPagePreviewLoadingImage(widthPx, heightPx, previewLoadingImg);
-				} else
+				
+				if (createPagePlaceholder)
+					image = utils.placePreviewLoadingImageOnCanvas(imagePpi, pdDocument.getPage(i), previewLoadingImg);
+				else
 					image = renderer.renderImageWithDPI(i, imagePpi);
 
 				ImageIO.write(image, "png", baos);
@@ -110,11 +100,15 @@ public class DocumentPreviewService {
 		if (newBook) {
 			// pageImages = new ArrayList<BufferedImage>(imagesList); // if this is a new
 			// book, overwrite pages data
-			pageImages = result;
+			//pageImages = result;
+			
+			pageImages = new ImageCacheList(result, imagePpi, createPagePlaceholder);
 		} else {
 			// pageImages = utils.replaceSegmentInList(pageImages, imagesList, from); //
 			// else just replace the segment
-			pageImages = utils.replaceSegmentInList(pageImages, result, from);
+			//pageImages = utils.replaceSegmentInList(pageImages, result, from);
+			
+			pageImages.updateSegment(result, from, imagePpi, createPagePlaceholder);
 		}
 
 		return result;
@@ -125,9 +119,9 @@ public class DocumentPreviewService {
 		int height = 0;
 
 		BufferedImage curImage = null;
-		for (int i = 0; i < pageImages.size(); i++) {
+		for (int i = 0; i < pageImages.getSize(); i++) {
 			try {
-				curImage = utils.getImageFromBase64(pageImages.get(i));
+				curImage = utils.getImageFromBase64(pageImages.getImageData(i));
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
@@ -159,9 +153,9 @@ public class DocumentPreviewService {
 		BufferedImage currentPageImage = null;
 		SeeThroughImageWrapper currentPageImageWrapper = null;
 
-		for (int i = 0; i < pageImages.size(); i++) {
+		for (int i = 0; i < pageImages.getSize(); i++) {
 			try {
-				currentPageImage = utils.getImageFromBase64(pageImages.get(i));
+				currentPageImage = utils.getImageFromBase64(pageImages.getImageData(i));
 			} catch (IOException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
