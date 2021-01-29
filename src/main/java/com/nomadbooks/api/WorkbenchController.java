@@ -74,7 +74,7 @@ public class WorkbenchController {
 	// or else the images won't be clear
 	@GetMapping("/getClearOverlaid")
 	@ResponseBody
-	public String getClearOverlaidPagess(ModelMap modelMap) throws IOException {
+	public String getClearOverlaidPages(ModelMap modelMap) throws IOException {
 		return previewService.overlayPageImages();
 	}
 
