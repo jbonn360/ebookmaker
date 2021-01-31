@@ -71,47 +71,59 @@ public class DocumentPreviewService {
 		
 		
 		// loading the images
-		final List<String> result = new ArrayList<String>();
-
-		BufferedImage previewLoadingImg = null;
-
-		if (createPagePlaceholder)
-			previewLoadingImg = utils.getPreviewLoadingImage();
+		//final List<String> result = new ArrayList<String>();
+		if(pageImages == null)
+			pageImages = new ImageCacheList(to + 1);
 
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 			BufferedImage image = null;
 			for (int i = from; i < to; i++) {
+				final ImageWrapper curImageData = pageImages.getImageData(i);
+
+				if(curImageData != null) {
+					boolean imageExists = (curImageData.getImage() != null && !curImageData.getImage().isEmpty());
+					boolean ppiMatches = (curImageData.getPpi() >= imagePpi);
+					boolean placeholderMatches = (createPagePlaceholder == curImageData.isLoadPlaceholder());
+					
+					// if we have a cached copy of the image that has a ppi greater than or equal to that requested
+					if(imageExists && ppiMatches && placeholderMatches)
+						continue;					
+				}
 				
 				if (createPagePlaceholder)
-					image = utils.placePreviewLoadingImageOnCanvas(imagePpi, pdDocument.getPage(i), previewLoadingImg);
+					image = utils.placePreviewLoadingImageOnCanvas(imagePpi, pdDocument.getPage(i), utils.getPreviewLoadingImage());
 				else
 					image = renderer.renderImageWithDPI(i, imagePpi);
-
+				
+				
 				ImageIO.write(image, "png", baos);
-				result.add(utils.generateImageDataPng(baos));
 				baos.reset();
-				// imagesList.add(image);
+				pageImages.setImageData(i, utils.generateImageDataPng(baos), imagePpi, createPagePlaceholder);
+				
+				
 			}
 		} finally {
 			pdDocument.close();
 		}
+		
+		return pageImages.getImageDataSegment(from, to);
 
 		// saving the image data in memory so we don't have to redo the processing
-		if (newBook) {
+		//if (newBook) {
 			// pageImages = new ArrayList<BufferedImage>(imagesList); // if this is a new
 			// book, overwrite pages data
 			//pageImages = result;
 			
-			pageImages = new ImageCacheList(result, imagePpi, createPagePlaceholder);
-		} else {
+		//	pageImages = new ImageCacheList(result, imagePpi, createPagePlaceholder);
+		//} else {
 			// pageImages = utils.replaceSegmentInList(pageImages, imagesList, from); //
 			// else just replace the segment
 			//pageImages = utils.replaceSegmentInList(pageImages, result, from);
 			
-			pageImages.updateSegment(result, from, imagePpi, createPagePlaceholder);
-		}
+		//	pageImages.updateSegment(result, from, imagePpi, createPagePlaceholder);
+		//}
 
-		return result;
+		//return result;
 	}
 
 	public String createOverlaidPreviewLoadingImage() {
@@ -121,7 +133,7 @@ public class DocumentPreviewService {
 		BufferedImage curImage = null;
 		for (int i = 0; i < pageImages.getSize(); i++) {
 			try {
-				curImage = utils.getImageFromBase64(pageImages.getImageData(i));
+				curImage = utils.getImageFromBase64(pageImages.getImage(i));
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
@@ -155,7 +167,7 @@ public class DocumentPreviewService {
 
 		for (int i = 0; i < pageImages.getSize(); i++) {
 			try {
-				currentPageImage = utils.getImageFromBase64(pageImages.getImageData(i));
+				currentPageImage = utils.getImageFromBase64(pageImages.getImage(i));
 			} catch (IOException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
