@@ -2,11 +2,11 @@ package com.nomadbooks.api;
 
 import java.io.IOException;
 import java.sql.Timestamp;
-import java.util.Calendar;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
+import org.apache.pdfbox.pdmodel.PDDocument;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -20,12 +20,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.nomadbooks.exception.StorageFileNotFoundException;
-import com.nomadbooks.model.Device;
 import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.ScreenSize;
-import com.nomadbooks.model.Session;
-import com.nomadbooks.model.SessionData;
-import com.nomadbooks.repository.SessionDataRepository;
 import com.nomadbooks.service.AnalyticsService;
 import com.nomadbooks.service.DeviceInfoService;
 import com.nomadbooks.service.MemoryStorageService;
@@ -82,6 +78,8 @@ public class FileUploadController {
 
 		// saving session data
 		request.getSession().setAttribute("device", deviceInfo);
+		request.getSession().setAttribute("isNewBook", true);
+		request.getSession().setAttribute("pdDocument", PDDocument.load(storageService.load().getBytearray()));
 
 		PdfDocument document = storageService.load();
 		int sessionId = analyticsService.getOrCreateSessionIdIfNotExist(request.getSession());

@@ -46,13 +46,13 @@ public class DocumentPreviewService {
 		overlaidPagesImage = null;
 	}
 
-	public List<String> getDocumentPagesImageData(PdfDocument document, short imagePpi, @Nullable Integer pageFrom,
-			@Nullable Integer pageTo, boolean newBook, boolean createPagePlaceholder) throws IOException {
-		final PDDocument pdDocument = PDDocument.load(document.getBytearray());
+	public List<String> getDocumentPagesImageData(PDDocument pdDocument,/* PdfDocument document, */ short imagePpi, @Nullable Integer pageFrom,
+			@Nullable Integer pageTo, boolean isNewBook, boolean createPagePlaceholder) throws IOException {
+		//final PDDocument pdDocument = PDDocument.load(document.getBytearray());
 		final PDFRenderer renderer = new PDFRenderer(pdDocument);
 
 		// validations
-		if (newBook && (pageTo != null || pageFrom != null))
+		if (isNewBook && (pageTo != null || pageFrom != null))
 			throw new InvalidParameterException("Cannot specify page range for a new book");
 
 		final int from = (pageFrom == null) ? 0 : (pageFrom - 1);
@@ -71,7 +71,7 @@ public class DocumentPreviewService {
 
 		// loading the images
 		// final List<String> result = new ArrayList<String>();
-		if (documentPagePreviews == null || newBook)
+		if (documentPagePreviews == null || isNewBook)
 			documentPagePreviews = new ImageCacheList(pdDocument.getNumberOfPages());
 
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
@@ -104,7 +104,7 @@ public class DocumentPreviewService {
 				baos.reset();
 			}
 		} finally {
-			pdDocument.close();
+			//pdDocument.close();
 		}
 
 		return documentPagePreviews.getImageDataSegment(from, to);

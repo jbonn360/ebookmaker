@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.pdfbox.pdmodel.PDDocument;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -16,7 +17,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.view.RedirectView;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itextpdf.text.DocumentException;
@@ -25,23 +25,26 @@ import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.service.DocumentPreviewService;
 import com.nomadbooks.service.DocumentProcessingService;
 import com.nomadbooks.service.StorageService;
+import com.nomadbooks.utils.Utils;
 
 @Controller
 public class WorkbenchController {
 	private final StorageService storageService;
 	private final DocumentProcessingService documentService;
 	private final DocumentPreviewService previewService;
+	private final Utils utils;
 
 	@Autowired
 	public WorkbenchController(StorageService storageService, DocumentProcessingService documentService,
-			DocumentPreviewService previewService) {
+			DocumentPreviewService previewService, Utils utils) {
 		this.storageService = storageService;
 		this.documentService = documentService;
 		this.previewService = previewService;
+		this.utils = utils;
 	}
 
 	@GetMapping("/workbench")
-	public String loadWorkbench(float width, float height, ModelMap modelMap) throws IOException {
+	public String loadWorkbench(float width, float height, ModelMap modelMap, HttpServletRequest request) throws IOException {
 		final PdfDocument document = storageService.load();
 
 		// if doc is null go to home page
@@ -51,9 +54,14 @@ public class WorkbenchController {
 		documentService.setDocument(document);
 
 		final short ppi = 16;
-		final List<String> pagesImageData = previewService.getDocumentPagesImageData(document, ppi, null, null, true,
+		final boolean isNewBook = utils.getBooleanSessionAttributeValue(request.getSession(), "isNewBook");		
+		final PDDocument pdDocument = (PDDocument) request.getSession().getAttribute("pdDocument");
+		final List<String> pagesImageData = previewService
+				.getDocumentPagesImageData(/* document, */pdDocument, ppi, null, null, isNewBook,
 				true);
 		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPreviewLoadingImage();
+		
+		request.getSession().setAttribute("isNewBook", false);
 
 		modelMap.addAttribute("pages", pagesImageData);
 		modelMap.addAttribute("overlaid", overlaidPagesPreviewLoadingData);
@@ -64,11 +72,11 @@ public class WorkbenchController {
 	@GetMapping("/getClearPages")
 	@ResponseBody
 	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
-			ModelMap modelMap) throws IOException {
-		// return documentService.getDocumentPagesImageData(32, pageFrom, pageTo,
-		// false);
+			ModelMap modelMap, HttpServletRequest request) throws IOException {
 		final short ppi = 32;
-		return previewService.getDocumentPagesImageData(documentService.getDocument(), ppi, pageFrom, pageTo, false,
+		final PDDocument pdDocument = (PDDocument) request.getSession().getAttribute("pdDocument");
+		
+		return previewService.getDocumentPagesImageData(pdDocument, ppi, pageFrom, pageTo, false,
 				false);
 	}
 
