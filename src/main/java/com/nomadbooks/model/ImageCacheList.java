@@ -10,11 +10,13 @@ public class ImageCacheList {
 	private List<ImageWrapper> images;
 	
 	public ImageCacheList(int size) {
-		images = new ArrayList<ImageWrapper>(size);
+		//images = new ArrayList<ImageWrapper>(size);
+		initImageList(size);
 	}
 
 	public ImageCacheList(List<String> imageData, short ppi, boolean areLoadPlaceholders) {
-		images = new ArrayList<ImageWrapper>();
+		//images = new ArrayList<ImageWrapper>();
+		initImageList(imageData.size());
 		
 		if(imageData.size() > 5000)
 			throw new InvalidParameterException(String.format("Book size limit is 5000 pages. Found %d pages.", imageData.size()));
@@ -50,7 +52,7 @@ public class ImageCacheList {
 	}
 	
 	public List<String> getImageDataSegment(int from, int to){
-		final List<String> result = new ArrayList<String>(to - from);
+		final List<String> result = new ArrayList<String>(to - from + 1);
 		
 		for(int i = from; i <= to; i++) 
 			result.add(images.get(i).getImage());
@@ -68,5 +70,12 @@ public class ImageCacheList {
 	
 	public int getSize() {
 		return images.size();
+	}
+	
+	public void initImageList(int size) {
+		images = new ArrayList<ImageWrapper>(size);
+		
+		for(int i = 0; i < size; i++) 
+			images.add(null);
 	}
 }

@@ -29,8 +29,8 @@ import com.nomadbooks.utils.Utils;
 @Service
 public class DocumentPreviewService {
 	// private List<BufferedImage> pageImages;
-	//private List<String> pageImages;
-	private ImageCacheList pageImages;
+	// private List<String> pageImages;
+	private ImageCacheList documentPagePreviews;
 
 	private String overlaidPagesImage;
 	private final Utils utils;
@@ -40,8 +40,8 @@ public class DocumentPreviewService {
 		this.utils = utils;
 
 		// pageImages = new ArrayList<BufferedImage>();
-		//pageImages = new ArrayList();
-		//pageImages = new ImageCacheList();
+		// pageImages = new ArrayList();
+		// pageImages = new ImageCacheList();
 
 		overlaidPagesImage = null;
 	}
@@ -50,13 +50,13 @@ public class DocumentPreviewService {
 			@Nullable Integer pageTo, boolean newBook, boolean createPagePlaceholder) throws IOException {
 		final PDDocument pdDocument = PDDocument.load(document.getBytearray());
 		final PDFRenderer renderer = new PDFRenderer(pdDocument);
-		
+
 		// validations
 		if (newBook && (pageTo != null || pageFrom != null))
 			throw new InvalidParameterException("Cannot specify page range for a new book");
 
 		final int from = (pageFrom == null) ? 0 : (pageFrom - 1);
-		final int to = (pageTo == null) ? pdDocument.getNumberOfPages() : pageTo;
+		final int to = (pageTo == null) ? pdDocument.getNumberOfPages() - 1 : pageTo - 1;
 
 		if (to < from)
 			throw new InvalidParameterException("'pageTo' value cannot be less than 'pageFrom'");
@@ -68,62 +68,63 @@ public class DocumentPreviewService {
 		if (to < 0 || to > pdDocument.getNumberOfPages())
 			throw new InvalidParameterException(
 					"Invalid 'pageTo' value: " + pageTo + ", total pages is: " + pdDocument.getNumberOfPages());
-		
-		
+
 		// loading the images
-		//final List<String> result = new ArrayList<String>();
-		if(pageImages == null)
-			pageImages = new ImageCacheList(to + 1);
+		// final List<String> result = new ArrayList<String>();
+		if (documentPagePreviews == null || newBook)
+			documentPagePreviews = new ImageCacheList(pdDocument.getNumberOfPages());
 
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 			BufferedImage image = null;
-			for (int i = from; i < to; i++) {
-				final ImageWrapper curImageData = pageImages.getImageData(i);
+			final BufferedImage previewLoadingImage = utils.getPreviewLoadingImage();
 
-				if(curImageData != null) {
+			for (int i = from; i <= to; i++) {
+				final ImageWrapper curImageData = documentPagePreviews.getImageData(i);
+
+				if (curImageData != null) {
 					boolean imageExists = (curImageData.getImage() != null && !curImageData.getImage().isEmpty());
 					boolean ppiMatches = (curImageData.getPpi() >= imagePpi);
-					boolean placeholderMatches = (createPagePlaceholder == curImageData.isLoadPlaceholder());
-					
-					// if we have a cached copy of the image that has a ppi greater than or equal to that requested
-					if(imageExists && ppiMatches && placeholderMatches)
-						continue;					
+					boolean placeholderMatches = ((createPagePlaceholder == curImageData.isLoadPlaceholder())
+							|| createPagePlaceholder && !curImageData.isLoadPlaceholder());
+
+					// if we have a cached copy of the image that has a ppi greater than or equal to
+					// that requested
+					if (imageExists && ppiMatches && placeholderMatches)
+						continue;
 				}
-				
+
 				if (createPagePlaceholder)
-					image = utils.placePreviewLoadingImageOnCanvas(imagePpi, pdDocument.getPage(i), utils.getPreviewLoadingImage());
+					image = utils.placePreviewLoadingImageOnCanvas(imagePpi, pdDocument.getPage(i),
+							previewLoadingImage);
 				else
 					image = renderer.renderImageWithDPI(i, imagePpi);
-				
-				
+
 				ImageIO.write(image, "png", baos);
+				documentPagePreviews.setImageData(i, utils.generateImageDataPng(baos), imagePpi, createPagePlaceholder);
 				baos.reset();
-				pageImages.setImageData(i, utils.generateImageDataPng(baos), imagePpi, createPagePlaceholder);
-				
-				
 			}
 		} finally {
 			pdDocument.close();
 		}
-		
-		return pageImages.getImageDataSegment(from, to);
+
+		return documentPagePreviews.getImageDataSegment(from, to);
 
 		// saving the image data in memory so we don't have to redo the processing
-		//if (newBook) {
-			// pageImages = new ArrayList<BufferedImage>(imagesList); // if this is a new
-			// book, overwrite pages data
-			//pageImages = result;
-			
-		//	pageImages = new ImageCacheList(result, imagePpi, createPagePlaceholder);
-		//} else {
-			// pageImages = utils.replaceSegmentInList(pageImages, imagesList, from); //
-			// else just replace the segment
-			//pageImages = utils.replaceSegmentInList(pageImages, result, from);
-			
-		//	pageImages.updateSegment(result, from, imagePpi, createPagePlaceholder);
-		//}
+		// if (newBook) {
+		// pageImages = new ArrayList<BufferedImage>(imagesList); // if this is a new
+		// book, overwrite pages data
+		// pageImages = result;
 
-		//return result;
+		// pageImages = new ImageCacheList(result, imagePpi, createPagePlaceholder);
+		// } else {
+		// pageImages = utils.replaceSegmentInList(pageImages, imagesList, from); //
+		// else just replace the segment
+		// pageImages = utils.replaceSegmentInList(pageImages, result, from);
+
+		// pageImages.updateSegment(result, from, imagePpi, createPagePlaceholder);
+		// }
+
+		// return result;
 	}
 
 	public String createOverlaidPreviewLoadingImage() {
@@ -131,9 +132,9 @@ public class DocumentPreviewService {
 		int height = 0;
 
 		BufferedImage curImage = null;
-		for (int i = 0; i < pageImages.getSize(); i++) {
+		for (int i = 0; i < documentPagePreviews.getSize(); i++) {
 			try {
-				curImage = utils.getImageFromBase64(pageImages.getImage(i));
+				curImage = utils.getImageFromBase64(documentPagePreviews.getImage(i));
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
@@ -165,9 +166,9 @@ public class DocumentPreviewService {
 		BufferedImage currentPageImage = null;
 		SeeThroughImageWrapper currentPageImageWrapper = null;
 
-		for (int i = 0; i < pageImages.getSize(); i++) {
+		for (int i = 0; i < documentPagePreviews.getSize(); i++) {
 			try {
-				currentPageImage = utils.getImageFromBase64(pageImages.getImage(i));
+				currentPageImage = utils.getImageFromBase64(documentPagePreviews.getImage(i));
 			} catch (IOException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
