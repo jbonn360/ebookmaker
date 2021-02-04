@@ -5,27 +5,25 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.security.InvalidParameterException;
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.imageio.ImageIO;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
 import com.nomadbooks.model.ImageCacheList;
 import com.nomadbooks.model.ImageWrapper;
-import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.SeeThroughImageWrapper;
 import com.nomadbooks.utils.Utils;
 
+@Scope("session")
 @Service
 public class DocumentPreviewService {
 	// private List<BufferedImage> pageImages;

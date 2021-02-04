@@ -9,6 +9,7 @@ import javax.servlet.http.HttpSession;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -28,17 +29,19 @@ import com.nomadbooks.service.MemoryStorageService;
 import com.nomadbooks.service.StorageService;
 import com.nomadbooks.utils.Utils;
 
+//@Scope("session")
 @Controller
 //@RestController
 public class FileUploadController {
-	private StorageService storageService;
+	//private StorageService storageService;
+	private MemoryStorageService storageService;
 	private final DeviceInfoService deviceService;
 	private final Utils utils;
 
 	private final AnalyticsService analyticsService;
 
 	@Autowired
-	public FileUploadController(StorageService storageService, DeviceInfoService deviceService, Utils utils,
+	public FileUploadController(MemoryStorageService storageService, DeviceInfoService deviceService, Utils utils,
 			AnalyticsService analyticsService) {
 		this.storageService = storageService;
 		this.deviceService = deviceService;
@@ -58,7 +61,7 @@ public class FileUploadController {
 	@PostMapping("/upload")
 	public ResponseEntity<Object> handleFileUpload(@RequestParam("file") MultipartFile file, String device, float width,
 			float height, HttpServletRequest request) throws IOException {
-		storageService = new MemoryStorageService(request.getSession());
+		//storageService = new MemoryStorageService(/* request.getSession() */);
 		storageService.store(file);
 
 		String deviceInfo = null;
