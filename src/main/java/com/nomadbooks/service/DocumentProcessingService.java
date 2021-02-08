@@ -31,8 +31,7 @@ import com.nomadbooks.model.ViewPort;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.utils.Utils;
 
-@Scope("session")
-//@Scope(value=WebApplicationContext.SCOPE_REQUEST, proxyMode=ScopedProxyMode.TARGET_CLASS)
+@Scope(value="session", proxyMode = ScopedProxyMode.TARGET_CLASS)
 @Service
 public class DocumentProcessingService {
 	private PdfDocument document;

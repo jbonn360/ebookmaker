@@ -7,7 +7,6 @@ import javax.servlet.http.HttpSession;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Scope;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -27,12 +26,11 @@ import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.service.DocumentPreviewService;
 import com.nomadbooks.service.DocumentProcessingService;
 import com.nomadbooks.service.MemoryStorageService;
+import com.nomadbooks.utils.SessionParams;
 import com.nomadbooks.utils.Utils;
 
-//@Scope("session")
 @Controller
 public class WorkbenchController {
-	//private final StorageService storageService;
 	private final MemoryStorageService storageService;
 	private final DocumentProcessingService documentService;
 	private final DocumentPreviewService previewService;
@@ -58,13 +56,15 @@ public class WorkbenchController {
 		documentService.setDocument(document);
 
 		final short ppi = 16;
-		final boolean isNewBook = utils.getBooleanSessionAttributeValue(session, "isNewBook");
-		final PDDocument pdDocument = (PDDocument) session.getAttribute("pdDocument");
-		final List<String> pagesImageData = previewService.getDocumentPagesImageData(/* document, */pdDocument, ppi,
-				null, null, isNewBook, true);
-		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPreviewLoadingImage();
+		
+		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK.value(), session);		
+		final PDDocument pdDocument = (PDDocument) session.getAttribute(SessionParams.PD_DOCUMENT.value());
+		
+		final List<String> pagesImageData = previewService.getDocumentPagesImageData(pdDocument, ppi, null, null,
+				isNewBook, true);
+		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPlaceholderImage();
 
-		session.setAttribute("isNewBook", false);
+		session.setAttribute(SessionParams.IS_NEW_BOOK.value(), false);
 
 		modelMap.addAttribute("pages", pagesImageData);
 		modelMap.addAttribute("overlaid", overlaidPagesPreviewLoadingData);
@@ -77,8 +77,6 @@ public class WorkbenchController {
 	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
 			ModelMap modelMap, final @SessionAttribute("pdDocument") PDDocument pdDocument) throws IOException {
 		final short ppi = 32;
-		// final PDDocument pdDocument = (PDDocument)
-		// request.getSession().getAttribute("pdDocument");
 
 		return previewService.getDocumentPagesImageData(pdDocument, ppi, pageFrom, pageTo, false, false);
 	}
@@ -87,7 +85,7 @@ public class WorkbenchController {
 	// or else the images won't be clear
 	@GetMapping("/getClearOverlaid")
 	@ResponseBody
-	public String getClearOverlaidPages(ModelMap modelMap) throws IOException {
+	public String getOverlaidPages(ModelMap modelMap) throws IOException {
 		return previewService.overlayPageImages();
 	}
 
@@ -100,19 +98,17 @@ public class WorkbenchController {
 		// processing the workbench data
 		final byte[] processedBookData = documentService.processDocument(workbenchData);
 
-		// final String deviceId =
-		// request.getSession().getAttribute("device").toString();
-
+		// constructing the filename
 		final String documentName = documentService.getDocumentNameForDownload(deviceId);
 
-		HttpHeaders header = new HttpHeaders();
+		final HttpHeaders header = new HttpHeaders();
 		header.add(HttpHeaders.CONTENT_TYPE, "application/download"); // can also set to pdf
 		header.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + documentName);
 		header.add("Cache-Control", "no-cache, no-store, must-revalidate");
 		header.add("Pragma", "no-cache");
 		header.add("Expires", "0");
 
-		ByteArrayResource resource = new ByteArrayResource(processedBookData);
+		final ByteArrayResource resource = new ByteArrayResource(processedBookData);
 
 		return ResponseEntity.ok().headers(header).contentLength(processedBookData.length).body(resource);
 	}

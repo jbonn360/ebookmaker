@@ -26,7 +26,7 @@ import com.nomadbooks.model.SeeThroughImageWrapper;
 
 public class Utils {
 	
-	public boolean getBooleanSessionAttributeValue(HttpSession session, String attributeName) {
+	public boolean getBooleanSessionAttributeValue(String attributeName, HttpSession session) {
 		boolean isNewBook = false;
 		if(session.getAttribute(attributeName) != null)
 			isNewBook = Boolean.parseBoolean(session.getAttribute(attributeName).toString());

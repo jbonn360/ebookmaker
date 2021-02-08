@@ -15,6 +15,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -23,11 +24,9 @@ import com.nomadbooks.model.ImageWrapper;
 import com.nomadbooks.model.SeeThroughImageWrapper;
 import com.nomadbooks.utils.Utils;
 
-@Scope("session")
+@Scope(value="session", proxyMode = ScopedProxyMode.TARGET_CLASS)
 @Service
 public class DocumentPreviewService {
-	// private List<BufferedImage> pageImages;
-	// private List<String> pageImages;
 	private ImageCacheList documentPagePreviews;
 
 	private String overlaidPagesImage;
@@ -37,16 +36,11 @@ public class DocumentPreviewService {
 	public DocumentPreviewService(Utils utils) throws IOException {
 		this.utils = utils;
 
-		// pageImages = new ArrayList<BufferedImage>();
-		// pageImages = new ArrayList();
-		// pageImages = new ImageCacheList();
-
 		overlaidPagesImage = null;
 	}
 
-	public List<String> getDocumentPagesImageData(PDDocument pdDocument,/* PdfDocument document, */ short imagePpi, @Nullable Integer pageFrom,
+	public List<String> getDocumentPagesImageData(PDDocument pdDocument, short imagePpi, @Nullable Integer pageFrom,
 			@Nullable Integer pageTo, boolean isNewBook, boolean createPagePlaceholder) throws IOException {
-		//final PDDocument pdDocument = PDDocument.load(document.getBytearray());
 		final PDFRenderer renderer = new PDFRenderer(pdDocument);
 
 		// validations
@@ -67,11 +61,11 @@ public class DocumentPreviewService {
 			throw new InvalidParameterException(
 					"Invalid 'pageTo' value: " + pageTo + ", total pages is: " + pdDocument.getNumberOfPages());
 
-		// loading the images
-		// final List<String> result = new ArrayList<String>();
+		//checking if this is a new book
 		if (documentPagePreviews == null || isNewBook)
 			documentPagePreviews = new ImageCacheList(pdDocument.getNumberOfPages());
 
+		// loading the images
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 			BufferedImage image = null;
 			final BufferedImage previewLoadingImage = utils.getPreviewLoadingImage();
@@ -106,26 +100,13 @@ public class DocumentPreviewService {
 		}
 
 		return documentPagePreviews.getImageDataSegment(from, to);
-
-		// saving the image data in memory so we don't have to redo the processing
-		// if (newBook) {
-		// pageImages = new ArrayList<BufferedImage>(imagesList); // if this is a new
-		// book, overwrite pages data
-		// pageImages = result;
-
-		// pageImages = new ImageCacheList(result, imagePpi, createPagePlaceholder);
-		// } else {
-		// pageImages = utils.replaceSegmentInList(pageImages, imagesList, from); //
-		// else just replace the segment
-		// pageImages = utils.replaceSegmentInList(pageImages, result, from);
-
-		// pageImages.updateSegment(result, from, imagePpi, createPagePlaceholder);
-		// }
-
-		// return result;
 	}
 
-	public String createOverlaidPreviewLoadingImage() {
+	// creates the placeholder for the 'overlaid' workbench mode
+	public String createOverlaidPlaceholderImage() {
+		if(documentPagePreviews == null || documentPagePreviews.getSize() < 1)
+			return null;
+		
 		int width = 0;
 		int height = 0;
 
@@ -154,7 +135,11 @@ public class DocumentPreviewService {
 		return result;
 	}
 
+	// overlays the actual preview images
 	public String overlayPageImages() {
+		if(documentPagePreviews == null || documentPagePreviews.getSize() < 1)
+			return null;
+		
 		BufferedImage overlaid = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = overlaid.createGraphics();
 
@@ -168,11 +153,8 @@ public class DocumentPreviewService {
 			try {
 				currentPageImage = utils.getImageFromBase64(documentPagePreviews.getImage(i));
 			} catch (IOException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
-
-			// System.out.println(i + ": " + currentPageImage.getWidth());
 
 			// resize canvas if current width/height are bigger than current max
 			if ((currentPageImage.getWidth() > overlaid.getWidth())
@@ -226,7 +208,6 @@ public class DocumentPreviewService {
 		}
 
 		return overlaidPagesImage;
-		// return result;
 	}
 
 }

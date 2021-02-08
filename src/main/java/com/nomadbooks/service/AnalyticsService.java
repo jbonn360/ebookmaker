@@ -13,6 +13,7 @@ import com.nomadbooks.model.SessionData;
 import com.nomadbooks.repository.DeviceRepository;
 import com.nomadbooks.repository.SessionDataRepository;
 import com.nomadbooks.repository.SessionRepository;
+import com.nomadbooks.utils.SessionParams;
 
 @Service
 public class AnalyticsService {
@@ -44,19 +45,16 @@ public class AnalyticsService {
 
 		SessionData sessionData = new SessionData(device, pages, bookSizeKb, uploadTime, session);
 		sessionDataRepo.save(sessionData);
-
-		//session.addSessionData(sessionData);
-		//sessionRepo.save(session);
 	}
 
 	public int getOrCreateSessionIdIfNotExist(HttpSession session) {
 		int sessionId = -1;
 
-		if (session.getAttribute("sessionId") == null) {
+		if (session.getAttribute(SessionParams.ANALYTICS_SESSION_ID.value()) == null) {
 			sessionId = logInitialSessionObject(new Timestamp(System.currentTimeMillis()));
-			session.setAttribute("sessionId", sessionId);
+			session.setAttribute(SessionParams.ANALYTICS_SESSION_ID.value(), sessionId);
 		} else
-			sessionId = (int) session.getAttribute("sessionId");
+			sessionId = (int) session.getAttribute(SessionParams.ANALYTICS_SESSION_ID.value());
 
 		return sessionId;
 	}
