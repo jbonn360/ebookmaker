@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import javax.imageio.ImageIO;
+import javax.servlet.http.HttpSession;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -24,6 +25,14 @@ import com.nomadbooks.model.ScreenSize;
 import com.nomadbooks.model.SeeThroughImageWrapper;
 
 public class Utils {
+	
+	public boolean getBooleanSessionAttributeValue(String attributeName, HttpSession session) {
+		boolean isNewBook = false;
+		if(session.getAttribute(attributeName) != null)
+			isNewBook = Boolean.parseBoolean(session.getAttribute(attributeName).toString());
+		
+		return isNewBook;
+	}
 
 	public String generateImageDataJpg(@NonNull final ByteArrayOutputStream baos) throws IOException {
 		final String formatPart = "data:image/jpg;base64,";
