@@ -35,7 +35,7 @@ public class AnalyticsService {
 		return sessionRepo.save(session).getId();
 	}
 
-	public void addUploadSessionData(int sessionId, Timestamp uploadTime, int pages, long bookSizeKb,
+	public void addUploadSessionData(int sessionId, Timestamp uploadTime, int pages, long bookSizeBytes,
 			String deviceName) {
 		Session session = sessionRepo.findById(sessionId).get();
 
@@ -43,7 +43,7 @@ public class AnalyticsService {
 		if(device == null)
 			device = deviceRepo.save(new Device(deviceName));
 
-		SessionData sessionData = new SessionData(device, pages, bookSizeKb, uploadTime, session);
+		SessionData sessionData = new SessionData(device, pages, bookSizeBytes, uploadTime, session);
 		sessionDataRepo.save(sessionData);
 	}
 

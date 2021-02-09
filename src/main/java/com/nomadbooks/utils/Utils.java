@@ -18,6 +18,7 @@ import javax.imageio.ImageIO;
 import javax.servlet.http.HttpSession;
 
 import org.apache.commons.io.FilenameUtils;
+import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.springframework.lang.NonNull;
 
@@ -197,5 +198,13 @@ public class Utils {
 		graphics.drawImage(previewLoadingImg, previewImgX, previewImgY, previewImgWidth, previewImgHeight, null);
 
 		return result;
+	}
+	
+	public void reopenDocument(PDDocument document) throws IOException {
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		document.save(out);
+		document.close();
+		ByteArrayInputStream in = new ByteArrayInputStream(out.toByteArray());
+		document = PDDocument.load(in);
 	}
 }

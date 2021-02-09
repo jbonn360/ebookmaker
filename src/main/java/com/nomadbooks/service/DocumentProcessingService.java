@@ -21,7 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.stereotype.Service;
-import org.springframework.web.context.WebApplicationContext;
 
 import com.nomadbooks.model.BookPage;
 import com.nomadbooks.model.CroppedPage;
@@ -31,28 +30,32 @@ import com.nomadbooks.model.ViewPort;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.utils.Utils;
 
-@Scope(value="session", proxyMode = ScopedProxyMode.TARGET_CLASS)
+@Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
 @Service
 public class DocumentProcessingService {
-	private PdfDocument document;
+	//private PdfDocument document;
+	private PDDocument document;
 	private final Utils utils;
 
 	@Autowired
 	public DocumentProcessingService(Utils utils) throws IOException {
 		this.utils = utils;
 	}
-	
-	public void setDocument(PdfDocument document) {
+
+	public void setDocument(PDDocument document) {
 		this.document = document;
 	}
-	
-	public PdfDocument getDocument() {
+
+	public PDDocument getDocument() {
 		return this.document;
 	}
 
 	public byte[] processDocument(WorkbenchData data) throws IOException {
-		//final PDDocument source = PDDocument.load(document.getInputStream());
-		final PDDocument source = PDDocument.load(document.getBytearray());
+		// final PDDocument source = PDDocument.load(document.getInputStream());
+		final PDDocument source = document;
+
+		if (source.getDocument().isClosed())
+			utils.reopenDocument(source);
 
 		final List<PDPage> pages = new ArrayList<PDPage>();
 		source.getDocumentCatalog().getPages().forEach(pages::add);
@@ -61,29 +64,29 @@ public class DocumentProcessingService {
 
 		final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
 		final PDDocument target = new PDDocument();
-		
+
 		PDPageContentStream contentStream = null;
-		
+
 		// set the white 'background' page size equal to device screen size
-		PDPage backgroundPage = null;	
+		PDPage backgroundPage = null;
 		PDPage curPdfPage = null;
-		
-		List<CroppedPage> currentCrops = data.getPages().get(data.getOverlaidObjectIndex()).getCrops();		
+
+		List<CroppedPage> currentCrops = data.getPages().get(data.getOverlaidObjectIndex()).getCrops();
 
 		try {
 			for (int i = 0; i < pages.size(); i++) {
-				curPdfPage = pages.get(i);					
-				
+				curPdfPage = pages.get(i);
+
 				if (!data.getWorkbenchMode().equals("Overlaid"))
-					currentCrops = data.getPages().get(i).getCrops();	
+					currentCrops = data.getPages().get(i).getCrops();
 
 				for (int j = 0; j < currentCrops.size(); j++) {
 					backgroundPage = new PDPage(new PDRectangle(screenSize.getWidth(), screenSize.getHeight()));
 					backgroundPage.setResources(new PDResources());
 
-					target.addPage(backgroundPage);					
-					
-					//System.out.println("Page " + (i + 1));
+					target.addPage(backgroundPage);
+
+					// System.out.println("Page " + (i + 1));
 					final PDFormXObject contentPage = importAsXObject(target, curPdfPage);
 
 					backgroundPage.getResources().add(contentPage, "X");
@@ -93,10 +96,10 @@ public class DocumentProcessingService {
 
 					// the width of the current page housing the page contents
 					float contentPageWidth = 0;
-					float contentPageHeight = 0;				
-					
+					float contentPageHeight = 0;
+
 					// switch the measurements if 90 or 270 angle
-					if(curPdfPage.getRotation()%360 == 90 || curPdfPage.getRotation()%360 == 270 ) {
+					if (curPdfPage.getRotation() % 360 == 90 || curPdfPage.getRotation() % 360 == 270) {
 						contentPageWidth = contentPage.getBBox().getHeight();
 						contentPageHeight = contentPage.getBBox().getWidth();
 					} else {
@@ -107,7 +110,7 @@ public class DocumentProcessingService {
 					performTransformations(data.getViewPort(), data.getPages().get(i), currentCrops.get(j),
 							screenSize.getWidth(), screenSize.getHeight(), contentStream, contentPageWidth,
 							contentPageHeight);
-					
+
 					contentStream.drawForm(contentPage);
 					contentStream.close();
 				}
@@ -120,8 +123,8 @@ public class DocumentProcessingService {
 
 		return byteArrayOutputStream.toByteArray();
 	}
-	
-	public String getDocumentNameForDownload(String deviceId) {
+
+	public String getDocumentNameForDownload(final String deviceId, final String fileName) {
 		String deviceName = null;
 
 		if (deviceId != null) {
@@ -135,16 +138,17 @@ public class DocumentProcessingService {
 				deviceName = deviceFullName;
 		}
 
-		return utils.getFilenameForDownload(document.getPdftitle(), deviceName);
+		// return utils.getFilenameForDownload(document.getPdftitle(), deviceName);
+		return utils.getFilenameForDownload(fileName, deviceName);
 	}
 
 	private PDFormXObject importAsXObject(PDDocument target, PDPage page) throws IOException {
 		final InputStream is = page.getContents();
 		if (is != null) {
 			final PDFormXObject xobject = new PDFormXObject(target);
-			
+
 			// check if pdf page has a rotation value and rotate it if so
-			if (page.getRotation() != 0) 
+			if (page.getRotation() != 0)
 				xobject.setMatrix(buildPdfPageManipulationsMatrix(page));
 
 			OutputStream os = xobject.getStream().createOutputStream();
@@ -156,7 +160,7 @@ public class DocumentProcessingService {
 			}
 
 			xobject.setResources(page.getResources());
-			xobject.setBBox(page.getCropBox());		
+			xobject.setBBox(page.getCropBox());
 
 			return xobject;
 		}
@@ -165,27 +169,27 @@ public class DocumentProcessingService {
 
 	// builds a matrix reflecting any pdf page manipulations present in the document
 	private AffineTransform buildPdfPageManipulationsMatrix(PDPage page) {
-		final AffineTransform at = new AffineTransform();			
+		final AffineTransform at = new AffineTransform();
 
 		// apply any pdf page rotation
 		float width = page.getCropBox().getWidth();
 		float height = page.getCropBox().getHeight();
 		float centerX = width / 2;
-		float centerY = height / 2;		
+		float centerY = height / 2;
 		at.translate(centerX, centerY);
 		at.rotate(Math.toRadians(-page.getRotation()));
 		at.translate(-centerX, -centerY);
-		
+
 		// realign to source on bottom left corner if rotation was done
-		float heightWidthDiffHalf = (height - width) / 2;			
-		if (page.getRotation()%360 == 90) 
-			at.translate(heightWidthDiffHalf, heightWidthDiffHalf);			
-		else if (page.getRotation()%360 == 270)
-			at.translate(-heightWidthDiffHalf, -heightWidthDiffHalf);			
-		
+		float heightWidthDiffHalf = (height - width) / 2;
+		if (page.getRotation() % 360 == 90)
+			at.translate(heightWidthDiffHalf, heightWidthDiffHalf);
+		else if (page.getRotation() % 360 == 270)
+			at.translate(-heightWidthDiffHalf, -heightWidthDiffHalf);
+
 		// cater for any offset cropbox (not at source)
 		float lowerLeftX = page.getCropBox().getLowerLeftX();
-		float lowerLeftY = page.getCropBox().getLowerLeftY();		
+		float lowerLeftY = page.getCropBox().getLowerLeftY();
 		at.translate(-lowerLeftX, -lowerLeftY);
 
 		return at;
@@ -213,7 +217,7 @@ public class DocumentProcessingService {
 				workbenchScalingFactor); // get top left of page as page height is set to 0
 
 		// --------------------------------------------------------------------------------
-		
+
 		// set matrix position and go back to source
 		contentStream.transform(Matrix.getTranslateInstance(translateX, translateY));
 		contentStream.transform(Matrix.getTranslateInstance(-translateX, -translateY));

@@ -32,7 +32,7 @@ import com.nomadbooks.utils.Utils;
 @Controller
 public class FileUploadController {
 	// private StorageService storageService;
-	private MemoryStorageService storageService;
+	// private MemoryStorageService storageService;
 	private final DeviceInfoService deviceService;
 	private final AnalyticsService analyticsService;
 	private final Utils utils;
@@ -40,7 +40,7 @@ public class FileUploadController {
 	@Autowired
 	public FileUploadController(MemoryStorageService storageService, DeviceInfoService deviceService, Utils utils,
 			AnalyticsService analyticsService) {
-		this.storageService = storageService;
+		// this.storageService = storageService;
 		this.deviceService = deviceService;
 		this.utils = utils;
 
@@ -58,7 +58,7 @@ public class FileUploadController {
 	@PostMapping("/upload")
 	public ResponseEntity<Object> handleFileUpload(@RequestParam("file") MultipartFile file, String device, float width,
 			float height, HttpServletRequest request) throws IOException {
-		storageService.store(file);
+		// storageService.store(file);
 
 		String deviceInfo = null;
 		if (device.equals("custom")) {
@@ -75,16 +75,20 @@ public class FileUploadController {
 			height = deviceSize.getHeight();
 		}
 
+		final PDDocument document = PDDocument.load(file.getBytes());
+
 		// saving session data
 		request.getSession().setAttribute(SessionParams.DEVICE_INFO.value(), deviceInfo);
+		request.getSession().setAttribute(SessionParams.DOCUMENT_FILE_NAME.value(), file.getOriginalFilename());
 		request.getSession().setAttribute(SessionParams.IS_NEW_BOOK.value(), true);
-		request.getSession().setAttribute(SessionParams.PD_DOCUMENT.value(),
-				PDDocument.load(storageService.load().getBytearray()));
+		request.getSession().setAttribute(SessionParams.PD_DOCUMENT.value(), document);
+		// request.getSession().setAttribute(SessionParams.PD_DOCUMENT.value(),
+		// PDDocument.load(storageService.load().getBytearray()));
 
-		PdfDocument document = storageService.load();
-		int sessionId = analyticsService.getOrCreateSessionIdIfNotExist(request.getSession());
-		analyticsService.addUploadSessionData(sessionId, new Timestamp(System.currentTimeMillis()), document.getPages(),
-				document.getFileSize(), deviceInfo);
+		// PdfDocument document = storageService.load();
+		final int sessionId = analyticsService.getOrCreateSessionIdIfNotExist(request.getSession());
+		analyticsService.addUploadSessionData(sessionId, new Timestamp(System.currentTimeMillis()),
+				document.getNumberOfPages(), file.getSize(), deviceInfo);
 
 		// redirecting to workbench
 		final String workbenchUrl = String.format("/workbench?width=%.2f&height=%.2f", width, height);

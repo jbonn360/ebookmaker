@@ -47,19 +47,20 @@ public class WorkbenchController {
 
 	@GetMapping("/workbench")
 	public String loadWorkbench(float width, float height, ModelMap modelMap, HttpSession session) throws IOException {
-		final PdfDocument document = storageService.load();
+		// final PdfDocument document = storageService.load();
+		final PDDocument pdDocument = (PDDocument) session.getAttribute(SessionParams.PD_DOCUMENT.value());
 
 		// if doc is null go to home page
-		if (document == null)
+		if (pdDocument == null)
 			return "redirect:/";
 
-		documentService.setDocument(document);
+		// documentService.setDocument(document);
+		documentService.setDocument(pdDocument);
 
 		final short ppi = 16;
-		
-		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK.value(), session);		
-		final PDDocument pdDocument = (PDDocument) session.getAttribute(SessionParams.PD_DOCUMENT.value());
-		
+
+		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK.value(), session);
+
 		final List<String> pagesImageData = previewService.getDocumentPagesImageData(pdDocument, ppi, null, null,
 				isNewBook, true);
 		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPlaceholderImage();
@@ -90,8 +91,10 @@ public class WorkbenchController {
 	}
 
 	@PostMapping("/download")
-	public ResponseEntity<Resource> downloadBook(@RequestParam("workbenchData") String dataString,
-			final @SessionAttribute("device") String deviceId) throws IOException, DocumentException {
+	public ResponseEntity<Resource> downloadBook(final @RequestParam("workbenchData") String dataString,
+			final @SessionAttribute("device") String deviceId,
+			final @SessionAttribute("documentFileName") String originalFileName) throws IOException, DocumentException {
+
 		// parsing the json string
 		final WorkbenchData workbenchData = new ObjectMapper().readValue(dataString, WorkbenchData.class);
 
@@ -99,7 +102,7 @@ public class WorkbenchController {
 		final byte[] processedBookData = documentService.processDocument(workbenchData);
 
 		// constructing the filename
-		final String documentName = documentService.getDocumentNameForDownload(deviceId);
+		final String documentName = documentService.getDocumentNameForDownload(deviceId, originalFileName);
 
 		final HttpHeaders header = new HttpHeaders();
 		header.add(HttpHeaders.CONTENT_TYPE, "application/download"); // can also set to pdf
