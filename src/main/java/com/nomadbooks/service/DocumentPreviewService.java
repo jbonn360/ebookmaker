@@ -150,6 +150,7 @@ public class DocumentPreviewService {
 		SeeThroughImageWrapper currentPageImageWrapper = null;
 
 		for (int i = 0; i < documentPagePreviews.getSize(); i++) {
+		//for (int i = 0; i < 88; i++) {
 			try {
 				currentPageImage = utils.getImageFromBase64(documentPagePreviews.getImage(i));
 			} catch (IOException e) {

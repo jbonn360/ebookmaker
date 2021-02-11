@@ -136,6 +136,7 @@ $(function() {
 	function getClearPagesOverlaid() {
 		// getting clear pages image for the overlaid workbench mode
 		$.get('/getClearOverlaid', function(data) {
+			
 			WORKBENCH_DATA[OVERLAID_OBJECT_INDEX].image.src = data;
 			refreshCurrentPage();
 			$('#overlaidPages img').attr('src', data);
