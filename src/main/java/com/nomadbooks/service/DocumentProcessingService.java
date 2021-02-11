@@ -34,6 +34,7 @@ import com.nomadbooks.utils.Utils;
 @Service
 public class DocumentProcessingService {
 	//private PdfDocument document;
+	private byte[] documentBytes;
 	private PDDocument document;
 	private final Utils utils;
 
@@ -42,20 +43,21 @@ public class DocumentProcessingService {
 		this.utils = utils;
 	}
 
-	public void setDocument(PDDocument document) {
-		this.document = document;
+	public void loadDocument(byte[] documentBytes) throws IOException {
+		//this.document = document;
+		this.documentBytes = documentBytes;
+		this.document = PDDocument.load(documentBytes);
 	}
 
-	public PDDocument getDocument() {
+	public PDDocument getDocument() throws IOException {
+		if(this.document.getDocument().isClosed())
+			loadDocument(documentBytes);
+		
 		return this.document;
 	}
 
 	public byte[] processDocument(WorkbenchData data) throws IOException {
-		// final PDDocument source = PDDocument.load(document.getInputStream());
-		final PDDocument source = document;
-
-		if (source.getDocument().isClosed())
-			utils.reopenDocument(source);
+		final PDDocument source = getDocument();
 
 		final List<PDPage> pages = new ArrayList<PDPage>();
 		source.getDocumentCatalog().getPages().forEach(pages::add);

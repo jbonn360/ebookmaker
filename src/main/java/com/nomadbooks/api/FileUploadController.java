@@ -6,7 +6,6 @@ import java.sql.Timestamp;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
-import org.apache.pdfbox.pdmodel.PDDocument;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -24,23 +23,22 @@ import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.ScreenSize;
 import com.nomadbooks.service.AnalyticsService;
 import com.nomadbooks.service.DeviceInfoService;
-import com.nomadbooks.service.MemoryStorageService;
+import com.nomadbooks.service.DocumentProcessingService;
 import com.nomadbooks.utils.SessionParams;
 import com.nomadbooks.utils.Utils;
 
 //@RestController
 @Controller
 public class FileUploadController {
-	// private StorageService storageService;
-	// private MemoryStorageService storageService;
+	private final DocumentProcessingService documentService;
 	private final DeviceInfoService deviceService;
 	private final AnalyticsService analyticsService;
 	private final Utils utils;
 
 	@Autowired
-	public FileUploadController(MemoryStorageService storageService, DeviceInfoService deviceService, Utils utils,
+	public FileUploadController(DocumentProcessingService documentService, DeviceInfoService deviceService, Utils utils,
 			AnalyticsService analyticsService) {
-		// this.storageService = storageService;
+		this.documentService = documentService;
 		this.deviceService = deviceService;
 		this.utils = utils;
 
@@ -58,8 +56,6 @@ public class FileUploadController {
 	@PostMapping("/upload")
 	public ResponseEntity<Object> handleFileUpload(@RequestParam("file") MultipartFile file, String device, float width,
 			float height, HttpServletRequest request) throws IOException {
-		// storageService.store(file);
-
 		String deviceInfo = null;
 		if (device.equals("custom")) {
 			deviceInfo = deviceService.produceCustomDeviceName(width, height, "px"); // todo: get unit from UI
@@ -75,20 +71,19 @@ public class FileUploadController {
 			height = deviceSize.getHeight();
 		}
 
-		final PDDocument document = PDDocument.load(file.getBytes());
+		documentService.loadDocument(file.getBytes());
+		final PdfDocument pdfDocument = new PdfDocument(file.getBytes(), file.getOriginalFilename(), file.getSize(),
+				documentService.getDocument().getNumberOfPages());
 
 		// saving session data
+		request.getSession().setAttribute(SessionParams.PDF_DOCUMENT.value(), pdfDocument);
 		request.getSession().setAttribute(SessionParams.DEVICE_INFO.value(), deviceInfo);
-		request.getSession().setAttribute(SessionParams.DOCUMENT_FILE_NAME.value(), file.getOriginalFilename());
 		request.getSession().setAttribute(SessionParams.IS_NEW_BOOK.value(), true);
-		request.getSession().setAttribute(SessionParams.PD_DOCUMENT.value(), document);
-		// request.getSession().setAttribute(SessionParams.PD_DOCUMENT.value(),
-		// PDDocument.load(storageService.load().getBytearray()));
 
 		// PdfDocument document = storageService.load();
 		final int sessionId = analyticsService.getOrCreateSessionIdIfNotExist(request.getSession());
 		analyticsService.addUploadSessionData(sessionId, new Timestamp(System.currentTimeMillis()),
-				document.getNumberOfPages(), file.getSize(), deviceInfo);
+				documentService.getDocument().getNumberOfPages(), file.getSize(), deviceInfo);
 
 		// redirecting to workbench
 		final String workbenchUrl = String.format("/workbench?width=%.2f&height=%.2f", width, height);

@@ -136,15 +136,10 @@ $(function() {
 	function getClearPagesOverlaid() {
 		// getting clear pages image for the overlaid workbench mode
 		$.get('/getClearOverlaid', function(data) {
-			console.log('1');
 			WORKBENCH_DATA[OVERLAID_OBJECT_INDEX].image.src = data;
-			console.log('2');
 			refreshCurrentPage();
-			console.log('3');
 			$('#overlaidPages img').attr('src', data);
-			console.log('4');
 			$('#loadSpinner').css('visibility', 'hidden');
-			console.log('5');
 		});
 	}
 

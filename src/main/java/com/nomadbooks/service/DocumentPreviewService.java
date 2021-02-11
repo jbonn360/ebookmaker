@@ -28,8 +28,8 @@ import com.nomadbooks.utils.Utils;
 @Service
 public class DocumentPreviewService {
 	private ImageCacheList documentPagePreviews;
-
 	private String overlaidPagesImage;
+	
 	private final Utils utils;
 
 	@Autowired
