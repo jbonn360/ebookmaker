@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.servlet.http.HttpSession;
 
-import org.apache.pdfbox.pdmodel.PDDocument;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -25,21 +24,18 @@ import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.service.DocumentPreviewService;
 import com.nomadbooks.service.DocumentProcessingService;
-import com.nomadbooks.service.MemoryStorageService;
 import com.nomadbooks.utils.SessionParams;
 import com.nomadbooks.utils.Utils;
 
 @Controller
 public class WorkbenchController {
-	private final MemoryStorageService storageService;
 	private final DocumentProcessingService documentService;
 	private final DocumentPreviewService previewService;
 	private final Utils utils;
 
 	@Autowired
-	public WorkbenchController(MemoryStorageService storageService, DocumentProcessingService documentService,
+	public WorkbenchController(DocumentProcessingService documentService,
 			DocumentPreviewService previewService, Utils utils) {
-		this.storageService = storageService;
 		this.documentService = documentService;
 		this.previewService = previewService;
 		this.utils = utils;
@@ -47,22 +43,18 @@ public class WorkbenchController {
 
 	@GetMapping("/workbench")
 	public String loadWorkbench(float width, float height, ModelMap modelMap, HttpSession session) throws IOException {
-		// final PdfDocument document = storageService.load();
-		final PDDocument pdDocument = (PDDocument) session.getAttribute(SessionParams.PD_DOCUMENT.value());
+		final PdfDocument pdfDocument = (PdfDocument) session.getAttribute(SessionParams.PDF_DOCUMENT.value());
 
 		// if doc is null go to home page
-		if (pdDocument == null)
+		if (pdfDocument == null)
 			return "redirect:/";
-
-		// documentService.setDocument(document);
-		documentService.setDocument(pdDocument);
 
 		final short ppi = 16;
 
 		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK.value(), session);
 
-		final List<String> pagesImageData = previewService.getDocumentPagesImageData(pdDocument, ppi, null, null,
-				isNewBook, true);
+		final List<String> pagesImageData = previewService.getDocumentPagesImageData(documentService.getDocument(), ppi,
+				null, null, isNewBook, true);
 		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPlaceholderImage();
 
 		session.setAttribute(SessionParams.IS_NEW_BOOK.value(), false);
@@ -76,10 +68,11 @@ public class WorkbenchController {
 	@GetMapping("/getClearPages")
 	@ResponseBody
 	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
-			ModelMap modelMap, final @SessionAttribute("pdDocument") PDDocument pdDocument) throws IOException {
+			ModelMap modelMap) throws IOException {
 		final short ppi = 32;
 
-		return previewService.getDocumentPagesImageData(pdDocument, ppi, pageFrom, pageTo, false, false);
+		return previewService.getDocumentPagesImageData(documentService.getDocument(), ppi, pageFrom, pageTo, false,
+				false);
 	}
 
 	// this should be called after getClearPageImages() above
@@ -93,7 +86,7 @@ public class WorkbenchController {
 	@PostMapping("/download")
 	public ResponseEntity<Resource> downloadBook(final @RequestParam("workbenchData") String dataString,
 			final @SessionAttribute("device") String deviceId,
-			final @SessionAttribute("documentFileName") String originalFileName) throws IOException, DocumentException {
+			final @SessionAttribute("pdfDocument") PdfDocument pdfDocument) throws IOException, DocumentException {
 
 		// parsing the json string
 		final WorkbenchData workbenchData = new ObjectMapper().readValue(dataString, WorkbenchData.class);
@@ -102,7 +95,7 @@ public class WorkbenchController {
 		final byte[] processedBookData = documentService.processDocument(workbenchData);
 
 		// constructing the filename
-		final String documentName = documentService.getDocumentNameForDownload(deviceId, originalFileName);
+		final String documentName = documentService.getDocumentNameForDownload(deviceId, pdfDocument.getFileName());
 
 		final HttpHeaders header = new HttpHeaders();
 		header.add(HttpHeaders.CONTENT_TYPE, "application/download"); // can also set to pdf

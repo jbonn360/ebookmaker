@@ -1,11 +1,10 @@
 package com.nomadbooks.utils;
 
 public enum SessionParams {
-	DEVICE_INFO("device"),
-	DOCUMENT_FILE_NAME("documentFileName"),
+	PDF_DOCUMENT("pdfDocument"),
+	DEVICE_INFO("device"),	
 	IS_NEW_BOOK("isNewBook"),
-	PD_DOCUMENT("pdDocument"),
-	ANALYTICS_SESSION_ID("sessionId"),
+	ANALYTICS_SESSION_ID("sessionId"),	
 	;
 	
 	private String value;

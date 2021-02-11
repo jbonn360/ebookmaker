@@ -2,13 +2,13 @@ package com.nomadbooks.model;
 
 public class PdfDocument {
 	private byte[] bytearray;
-    private String pdftitle;   
+    private String fileName;   
     private long fileSize;
     private int pages;
     
-	public PdfDocument(byte[] bytearray, String pdftitle, long fileSize, int pages) {
+	public PdfDocument(byte[] bytearray, String fileName, long fileSize, int pages) {
 		this.bytearray = bytearray;
-		this.pdftitle = pdftitle;
+		this.fileName = fileName;
 		this.fileSize = fileSize;
 		this.pages = pages;
 	}
@@ -17,8 +17,8 @@ public class PdfDocument {
 		return bytearray;
 	}
 	
-	public String getPdftitle() {
-		return pdftitle;
+	public String getFileName() {
+		return fileName;
 	}
 	
 	public long getFileSize() {
