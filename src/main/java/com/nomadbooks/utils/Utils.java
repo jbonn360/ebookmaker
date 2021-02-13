@@ -2,6 +2,7 @@ package com.nomadbooks.utils;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -76,7 +77,8 @@ public class Utils {
 
 			// the lower these numbers, the more liberal/tolerant we'll be with
 			// replacing 'dirty white' pixels (greys)
-			if (r > 200 && g > 200 && b > 200) {
+			//if (r > 200 && g > 200 && b > 200) {
+			if (r > 170 && g > 170 && b > 170) {
 				a = 0;
 				pixelsChanged++;
 			}
@@ -203,5 +205,25 @@ public class Utils {
 		document.close();
 		ByteArrayInputStream in = new ByteArrayInputStream(out.toByteArray());
 		document = PDDocument.load(in);
+	}
+	
+	public BufferedImage resize(BufferedImage img, int newW, int newH) { 
+	    //Image tmp = img.getScaledInstance(newW, newH, Image.SCALE_FAST);
+		//Image tmp = img.getScaledInstance(newW, newH, Image.SCALE_SMOOTH);
+		final Image image = img.getScaledInstance(newW, newH, Image.SCALE_DEFAULT);
+	    final BufferedImage result = new BufferedImage(newW, newH, BufferedImage.TYPE_INT_ARGB);
+
+	    Graphics2D g2d = result.createGraphics();
+	    g2d.drawImage(image, 0, 0, null);
+	    g2d.dispose();
+
+	    return result;
+	} 
+	
+	//(maxHeight / currentPageImage.getHeight()) * currentPageImage.getWidth();
+	public int getScaledValue(int curValue, int curValueAdj, int newValueAdj) {
+		final float scaleFactor = (float) newValueAdj / (float) curValueAdj;
+		
+		return (int)(scaleFactor * curValue);
 	}
 }

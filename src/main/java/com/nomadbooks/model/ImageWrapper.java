@@ -3,11 +3,15 @@ package com.nomadbooks.model;
 public class ImageWrapper {
 	private String image;
 	private short ppi;
+	private int width;
+	private int height;
 	private boolean isLoadPlaceholder;
 	
-	public ImageWrapper(String image, short ppi, boolean isLoadPlaceholder) {
+	public ImageWrapper(String image, short ppi, int width, int height, boolean isLoadPlaceholder) {
 		this.image = image;
 		this.ppi = ppi;
+		this.width = width;
+		this.height = height;
 		this.isLoadPlaceholder = isLoadPlaceholder;
 	}
 	
@@ -29,6 +33,23 @@ public class ImageWrapper {
 	public void setLoadPlaceholder(boolean isLoadPlaceholder) {
 		this.isLoadPlaceholder = isLoadPlaceholder;
 	}
+
+	public int getWidth() {
+		return width;
+	}
+
+	public void setWidth(int width) {
+		this.width = width;
+	}
+
+	public int getHeight() {
+		return height;
+	}
+
+	public void setHeight(int height) {
+		this.height = height;
+	}
+	
 	
 	
 }
