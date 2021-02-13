@@ -24,12 +24,12 @@ import com.nomadbooks.model.ImageWrapper;
 import com.nomadbooks.model.SeeThroughImageWrapper;
 import com.nomadbooks.utils.Utils;
 
-@Scope(value="session", proxyMode = ScopedProxyMode.TARGET_CLASS)
+@Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
 @Service
 public class DocumentPreviewService {
 	private ImageCacheList documentPagePreviews;
 	private String overlaidPagesImage;
-	
+
 	private final Utils utils;
 
 	@Autowired
@@ -61,9 +61,9 @@ public class DocumentPreviewService {
 			throw new InvalidParameterException(
 					"Invalid 'pageTo' value: " + pageTo + ", total pages is: " + pdDocument.getNumberOfPages());
 
-		//checking if this is a new book
+		// checking if this is a new book
 		if (documentPagePreviews == null || isNewBook)
-			documentPagePreviews = new ImageCacheList(pdDocument.getNumberOfPages());
+			documentPagePreviews = new ImageCacheList(pdDocument.getNumberOfPages(), utils);
 
 		// loading the images
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
@@ -92,11 +92,12 @@ public class DocumentPreviewService {
 					image = renderer.renderImageWithDPI(i, imagePpi);
 
 				ImageIO.write(image, "png", baos);
-				documentPagePreviews.setImageData(i, utils.generateImageDataPng(baos), imagePpi, createPagePlaceholder);
+				documentPagePreviews.setImageData(i, utils.generateImageDataPng(baos), imagePpi, image.getWidth(),
+						image.getHeight(), createPagePlaceholder);
 				baos.reset();
 			}
 		} finally {
-			//pdDocument.close();
+			// pdDocument.close();
 		}
 
 		return documentPagePreviews.getImageDataSegment(from, to);
@@ -104,9 +105,9 @@ public class DocumentPreviewService {
 
 	// creates the placeholder for the 'overlaid' workbench mode
 	public String createOverlaidPlaceholderImage() {
-		if(documentPagePreviews == null || documentPagePreviews.getSize() < 1)
+		if (documentPagePreviews == null || documentPagePreviews.getSize() < 1)
 			return null;
-		
+
 		int width = 0;
 		int height = 0;
 
@@ -136,12 +137,9 @@ public class DocumentPreviewService {
 	}
 
 	// overlays the actual preview images
-	public String overlayPageImages() {
-		if(documentPagePreviews == null || documentPagePreviews.getSize() < 1)
+	public String overlayPageImages() throws IOException {
+		if (documentPagePreviews == null || documentPagePreviews.getSize() < 1)
 			return null;
-		
-		BufferedImage overlaid = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = overlaid.createGraphics();
 
 		final AlphaComposite acOpaque = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f);
 		final AlphaComposite acAlmostTransparent = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.1f);
@@ -149,32 +147,29 @@ public class DocumentPreviewService {
 		BufferedImage currentPageImage = null;
 		SeeThroughImageWrapper currentPageImageWrapper = null;
 
+		// getting max width & height		
+		final int canvasHeight = documentPagePreviews.getMostFrequentPageHeight();
+		final int canvasWidth = documentPagePreviews.getMaxPageWidthScaled(canvasHeight);
+		
+		//final int canvasHeight = documentPagePreviews.getMaxHeight();
+		//final int canvasWidth = documentPagePreviews.getMaxWidth();
+
+		// setting the canvas size
+		BufferedImage overlaid = new BufferedImage(canvasWidth, canvasHeight, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = overlaid.createGraphics();
+
+		// adding the images
+		int scaledWidth = 0;
 		for (int i = 0; i < documentPagePreviews.getSize(); i++) {
-		//for (int i = 0; i < 88; i++) {
-			try {
-				currentPageImage = utils.getImageFromBase64(documentPagePreviews.getImage(i));
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
+			currentPageImage = utils.getImageFromBase64(documentPagePreviews.getImage(i));
 
-			// resize canvas if current width/height are bigger than current max
-			if ((currentPageImage.getWidth() > overlaid.getWidth())
-					|| (currentPageImage.getHeight() > overlaid.getHeight())) {
-				final int newWidth = Math.max(currentPageImage.getWidth(), overlaid.getWidth());
-				final int newHeight = Math.max(currentPageImage.getHeight(), overlaid.getHeight());
-
-				// take a copy of the progress so far
-				final BufferedImage oldCanvas = overlaid;
-
-				// set the image to a new image with new width/height
-				overlaid = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_ARGB);
-
-				// recreate the graphics object with new params
-				g = overlaid.createGraphics();
-
-				// draw all the progress we had made on the new canvas
-				g.drawImage(oldCanvas, 0, 0, null);
-			}
+			// scaledWidth = (maxHeight / currentPageImage.getHeight()) *
+			// currentPageImage.getWidth();
+			scaledWidth = utils.getScaledValue(currentPageImage.getWidth(), currentPageImage.getHeight(), canvasHeight);
+			
+			// if page height is equal to canvas height, we don't need to resize
+			if(currentPageImage.getHeight() != overlaid.getHeight())
+				currentPageImage = utils.resize(currentPageImage, scaledWidth, canvasHeight);
 
 			// try to make white page background transparent
 			currentPageImageWrapper = utils.makeWhiteTransparent(currentPageImage);
