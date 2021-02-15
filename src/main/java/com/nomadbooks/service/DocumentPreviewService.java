@@ -150,9 +150,6 @@ public class DocumentPreviewService {
 		// getting max width & height		
 		final int canvasHeight = documentPagePreviews.getMostFrequentPageHeight();
 		final int canvasWidth = documentPagePreviews.getMaxPageWidthScaled(canvasHeight);
-		
-		//final int canvasHeight = documentPagePreviews.getMaxHeight();
-		//final int canvasWidth = documentPagePreviews.getMaxWidth();
 
 		// setting the canvas size
 		BufferedImage overlaid = new BufferedImage(canvasWidth, canvasHeight, BufferedImage.TYPE_INT_ARGB);
