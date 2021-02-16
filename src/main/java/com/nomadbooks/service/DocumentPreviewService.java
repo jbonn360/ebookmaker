@@ -107,20 +107,9 @@ public class DocumentPreviewService {
 	public String createOverlaidPlaceholderImage() {
 		if (documentPagePreviews == null || documentPagePreviews.getSize() < 1)
 			return null;
-
-		int width = 0;
-		int height = 0;
-
-		BufferedImage curImage = null;
-		for (int i = 0; i < documentPagePreviews.getSize(); i++) {
-			try {
-				curImage = utils.getImageFromBase64(documentPagePreviews.getImage(i));
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-			width = Math.max(width, curImage.getWidth());
-			height = Math.max(height, curImage.getHeight());
-		}
+		
+		final int height = documentPagePreviews.getMostFrequentPageHeight();
+		final int width = documentPagePreviews.getMaxPageWidthScaled(height);
 
 		final BufferedImage previewLoadingImage = utils.createPagePreviewLoadingImage(width, height,
 				utils.getPreviewLoadingImage());
