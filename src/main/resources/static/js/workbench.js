@@ -75,17 +75,11 @@ $(function() {
 
 	stage.findOne(pageLayerSelector).draw();
 	stage.findOne(anchorLayerSelector).draw();
-	
-	//
-	applyFirefoxScrollBarImageContainerFix();
 
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 
 	// windows resize
-	
-	//window.onresize = applyFirefoxScrollBarImageContainerFix;
 	//window.onresize = resizeStage;
-	window.addEventListener('resize', applyFirefoxScrollBarImageContainerFix, true);
 	window.addEventListener('resize', resizeStage, true);
 
 	function loadPageImagesDetailed(chunkSize) {
@@ -286,42 +280,6 @@ $(function() {
 	}
 
 	// --------------------------------------------------- JS INIT --------------------------------------------------------------
-
-	function applyFirefoxScrollBarImageContainerFix() {
-	console.log('hit');
-		if (navigator.userAgent.search("Firefox") >= 0) {
-			var scrollBarImages = $(".scrollPageContainer img");
-
-			// if scrollbar is at the bottom
-			//if (cssWidth == "auto") {
-				//var width = 0;	
-				
-				var height = 0;
-				var ratio = 0;
-				
-				for (var i = 0; i < scrollBarImages.length; i++) {
-					//console.log($(".scrollPageContainer #page" + i).css("width"));
-					//console.log(scrollBarImages[i].width);
-					//width = $(".scrollPageContainer #page" + i).css("width");
-					
-					//console.log($(".scrollPageContainer #page" + i).height());
-					//console.log(parseInt($(".scrollPageContainer #page" + i).css("height")));
-					
-					height = parseInt($(".scrollPageContainer #page" + i).css("height"));
-					//height = $(".scrollPageContainer #page" + i).height();
-					
-					ratio = scrollBarImages[i].naturalHeight / scrollBarImages[i].naturalWidth;
-					
-					//console.log(height);
-					//console.log(ratio);
-					//console.log(height * ratio);
-					
-					$(".scrollPageContainer #page" + i).css("width", height * ratio);
-				}
-			//}
-
-		}
-	}
 
 	function initScrollBar() {
 		$("#page0").parent().css("background-color", ORANGE_COLOUR);

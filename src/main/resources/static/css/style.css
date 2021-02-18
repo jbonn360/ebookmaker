@@ -758,12 +758,18 @@ body, html {
 		height: 100%;
 		width: auto;
 		margin-bottom: 0;
-		display: block;
+		display: flex;
+		/* display: block; */
 	}
 	#scroll img {
 		width: auto;
 		height: 100%;
 	}
+	
+	@supports (-moz-appearance:none) {
+    	#scroll .scrollPageContainer { height: calc(2vh * 6); } 
+	}
+	
 	#workspace #controlsOverlay {
 		padding-left: 10px;
 		padding-right: 10px;
