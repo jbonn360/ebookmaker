@@ -513,6 +513,31 @@ header input { /* SAVE button */
 	font-size: 0.5rem;
 }
 
+#promoContainer {
+	background-color: aqua;
+	border-color: orange;
+	border-width: 3px;
+	border-style: solid;
+	display: flex;
+	flex-direction: column;	
+	margin-top: 1.2rem;
+}
+
+#promoContainer #promoRow {
+	display: flex;
+	flex-direction: row;	
+}
+
+#promoContainer #promoText {
+	width: 38.197%;
+	background-color: yellow;
+}
+
+#promoContainer #promoImage {
+	width: 61.803%;
+	background-color: red;
+}
+
 /* Workbench */
 #workspaceMain {
 	display: grid;
