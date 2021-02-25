@@ -178,7 +178,8 @@ header input { /* SAVE button */
 	/* height: 100%; */
 	/* height: 14vw; */
 	font-size: 0.9rem;
-	margin-top: 1.2rem;
+	/* margin-top: 1.2rem; */
+	margin-top: 2rem;
 }
 
 /* #dropBoxWrapper { */
@@ -514,28 +515,45 @@ header input { /* SAVE button */
 }
 
 #promoContainer {
-	background-color: aqua;
-	border-color: orange;
-	border-width: 3px;
-	border-style: solid;
+	/* background-color: aqua; */
+	/* border-color: orange; */
+	/* border-width: 3px;
+	border-style: solid; */
 	display: flex;
 	flex-direction: column;	
-	margin-top: 1.2rem;
+	margin-top: 4rem;
+	font-size: 1rem;
 }
 
 #promoContainer #promoRow {
 	display: flex;
-	flex-direction: row;	
+	flex-direction: row;
+	margin-bottom: 4.5rem;	
 }
 
 #promoContainer #promoText {
 	width: 38.197%;
-	background-color: yellow;
+	/* background-color: yellow; */
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
 }
 
 #promoContainer #promoImage {
 	width: 61.803%;
-	background-color: red;
+	/* background-color: red; */
+	display: flex;
+	justify-content: center;
+}
+
+#promoContainer #promoText span {
+	width: 70%;
+	text-align: center;
+}
+
+#promoContainer #promoImage img {
+	width: 80%;
 }
 
 /* Workbench */

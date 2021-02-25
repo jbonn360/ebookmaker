@@ -31,130 +31,139 @@
 			<a href="/" class="logo">eBookMaker.io</a>
 		</header>
 		<main>
-		<div id="homeContentContainer">
-			<!-- <div id="dropBoxWrapper"> -->
-			<div id="dropBox" class="noselect">
-				<div id="message">
-					<span>eBook Maker lets you turn scanned pdf documents into
-						eBooks that fit comfortably on your eReader device of choice.</span> <br />
-					<br /> <span>Simply drop your document into this area or
-						use the button below to start.</span> <br /> <br />
-					<div class="dropBoxButton hoverResponsiveBtn">
-						<img src="/img/Upload.svg" /><span>Select File</span>
+			<div id="homeContentContainer">
+				<!-- <div id="dropBoxWrapper"> -->
+				<div id="dropBox" class="noselect">
+					<div id="message">
+						<span>eBook Maker lets you turn scanned pdf documents into
+							eBooks that fit comfortably on your eReader device of choice.</span> <br />
+						<br /> <span>Simply drop your document into this area or
+							use the button below to start.</span> <br /> <br />
+						<div class="dropBoxButton hoverResponsiveBtn">
+							<img src="/img/Upload.svg" /><span>Select File</span>
+						</div>
+						<br />
+						<div id="errorMessage"></div>
 					</div>
-					<br />
-					<div id="errorMessage"></div>
+
 				</div>
-
-			</div>
-			<div id="template-preview" style="display: none;">
-				<div class="dz-preview dz-file-preview well" id="fileUploadedScreen">
-					<div id="workbenchOptions">
-						<div id="optionsWrapper">
-							<div id="cardsWrapper">
-								<div id="presetOptionsCard"
-									onclick="selectCard('presetOptionsCard')" class="optionsCard">
-									<div class="customRadio">
-										<div class="radioSelected"></div>
-									</div>
-									<span class="cardTitle">Target Device</span>
-									<div class="cardBody">
-										<img src="/img/DefaultDevice.svg"></img> <select id="device">
-											<option value="kindlepw2018">Kindle Paperwhite
-												(2018)</option>
-											<option value="kindle2019">Kindle (2019)</option>
-										</select>
-									</div>
-								</div>
-								<div id="customOptionsCard"
-									onclick="selectCard('customOptionsCard')" class="optionsCard">
-									<div class="customRadio">
-										<div class="radioSelected" style="display: none;"></div>
-									</div>
-									<span class="cardTitle">Custom Display Size</span>
-									<div class="cardBody">
-
-										<div class="dimensions">
-											<div>
-												<label for="width">Width (px)</label> <input id="width"
-													type="text" />
-											</div>
-											<div>
-												<label for="height">Height (px)</label> <input id="height"
-													type="text" />
-											</div>
+				<div id="template-preview" style="display: none;">
+					<div class="dz-preview dz-file-preview well"
+						id="fileUploadedScreen">
+						<div id="workbenchOptions">
+							<div id="optionsWrapper">
+								<div id="cardsWrapper">
+									<div id="presetOptionsCard"
+										onclick="selectCard('presetOptionsCard')" class="optionsCard">
+										<div class="customRadio">
+											<div class="radioSelected"></div>
 										</div>
+										<span class="cardTitle">Target Device</span>
+										<div class="cardBody">
+											<img src="/img/DefaultDevice.svg"></img> <select id="device">
+												<option value="kindlepw2018">Kindle Paperwhite
+													(2018)</option>
+												<option value="kindle2019">Kindle (2019)</option>
+											</select>
+										</div>
+									</div>
+									<div id="customOptionsCard"
+										onclick="selectCard('customOptionsCard')" class="optionsCard">
+										<div class="customRadio">
+											<div class="radioSelected" style="display: none;"></div>
+										</div>
+										<span class="cardTitle">Custom Display Size</span>
+										<div class="cardBody">
 
+											<div class="dimensions">
+												<div>
+													<label for="width">Width (px)</label> <input id="width"
+														type="text" />
+												</div>
+												<div>
+													<label for="height">Height (px)</label> <input id="height"
+														type="text" />
+												</div>
+											</div>
+
+										</div>
 									</div>
 								</div>
+								<div id="btnGoWorkbench" class="dropBoxButton"
+									onclick="uploadFile()">
+									<div id="bgColourInactive"></div>
+									<div id="bgColourActive" class="hoverResponsiveBtn"></div>
+									<span>Go To Workbench</span>
+								</div>
 							</div>
-							<div id="btnGoWorkbench" class="dropBoxButton"
-								onclick="uploadFile()">
-								<div id="bgColourInactive"></div>
-								<div id="bgColourActive" class="hoverResponsiveBtn"></div>
-								<span>Go To Workbench</span>
-							</div>
-						</div>
 
-					</div>
-					<div id="filePreview">
-						<div id="removeFileWrapper">
-							<span id="removeFile" data-dz-remove>X</span>
 						</div>
-						<img data-dz-thumbnail src="img/FilePreview.svg" /> <span
-							data-dz-name></span>
+						<div id="filePreview">
+							<div id="removeFileWrapper">
+								<span id="removeFile" data-dz-remove>X</span>
+							</div>
+							<img data-dz-thumbnail src="img/FilePreview.svg" /> <span
+								data-dz-name></span>
+						</div>
+					</div>
+				</div>
+				<!-- </div> -->
+				<div id="illustrationsContainer">
+					<div class="illustration">
+						<div>
+							<img src="/img/Step1.svg" /><br /> <span>Upload Your
+								Book</span>
+						</div>
+					</div>
+					<div class="arrow">
+						<img src="/img/Arrow.svg" />
+					</div>
+					<div class="illustration">
+						<div>
+							<img src="/img/Step2.svg" /><br /> <span>Tweak it at the
+								Workbench</span>
+						</div>
+					</div>
+					<div class="arrow">
+						<img src="/img/Arrow.svg" />
+					</div>
+					<div class="illustration">
+						<div>
+							<img src="/img/Step3.svg" /><br /> <span>Download &
+								Enjoy</span>
+						</div>
+					</div>
+				</div>
+				<div id="promoContainer">
+					<div id="promoRow">
+						<div id="promoImage">
+							<img src="/img/Responsive.svg" />
+						</div>
+						<div id="promoText">
+							<span>Crop, resize, and rotate any PDF document to fit
+								your favourite eReader Device.</span>
+						</div>
+					</div>
+					<div id="promoRow">
+						<div id="promoText">
+							<span>Compatible with any platform that can run a web
+								browser.</span>
+						</div>
+						<div id="promoImage">
+							<img src="/img/Responsive.svg" />
+						</div>
+					</div>
+					<div id="promoRow">
+						<div id="promoImage">
+							<img src="/img/Responsive.svg" />
+						</div>
+						<div id="promoText">
+							<span>Cropped-out data is simply hidden and never
+								discarded.</span>
+						</div>
 					</div>
 				</div>
 			</div>
-			<!-- </div> -->
-			<div id="illustrationsContainer">
-				<div class="illustration">
-					<div>
-						<img src="/img/Step1.svg" /><br /> <span>Upload Your Book</span>
-					</div>
-				</div>
-				<div class="arrow">
-					<img src="/img/Arrow.svg" />
-				</div>
-				<div class="illustration">
-					<div>
-						<img src="/img/Step2.svg" /><br /> <span>Tweak it at the
-							Workbench</span>
-					</div>
-				</div>
-				<div class="arrow">
-					<img src="/img/Arrow.svg" />
-				</div>
-				<div class="illustration">
-					<div>
-						<img src="/img/Step3.svg" /><br /> <span>Download & Enjoy</span>
-					</div>
-				</div>
-			</div>
-			<div id="promoContainer">
-				<div id="promoRow">
-					<div id="promoText">
-						<span>Crop, resize, and rotate any PDF document to fit your
-							favourite eReader Device.</span>
-					</div>
-					<div id="promoImage"><span>image</span></div>
-				</div>
-				<div id="promoRow">
-					<div id="promoImage"><span>image</span></div>
-					<div id="promoText">
-						<span>Compatible with any platform that can run a web
-							browser.</span>
-					</div>
-				</div>
-				<div id="promoRow">
-					<div id="promoText">
-						<span>Cropped-out data is simply hidden and never
-							discarded.</span>
-					</div>
-					<div id="promoImage"><span>image</span></div>
-				</div>
-			</div>
-		</div>
 		</main>
 	</div>
 </body>
