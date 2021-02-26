@@ -177,7 +177,8 @@ header input { /* SAVE button */
 	grid-template-columns: 24% auto 24% auto 24%;
 	/* height: 100%; */
 	/* height: 14vw; */
-	font-size: 0.9rem;
+	/* font-size: 0.9rem; */
+	font-size: 0.7rem;
 	/* margin-top: 1.2rem; */
 	margin-top: 2rem;
 }
@@ -515,20 +516,23 @@ header input { /* SAVE button */
 }
 
 #promoContainer {
-	/* background-color: aqua; */
-	/* border-color: orange; */
-	/* border-width: 3px;
-	border-style: solid; */
 	display: flex;
 	flex-direction: column;	
-	margin-top: 4rem;
+	margin-top: 3rem;
 	font-size: 1rem;
+/* 	padding-left: 1.5rem;
+	padding-right: 1.5rem; */
 }
 
 #promoContainer #promoRow {
 	display: flex;
 	flex-direction: row;
-	margin-bottom: 4.5rem;	
+	justify-content: flex-start;
+	margin-bottom: 4rem;	
+}
+
+#promoContainer #promoRow .right{
+	justify-content: flex-end;
 }
 
 #promoContainer #promoText {
@@ -541,19 +545,24 @@ header input { /* SAVE button */
 }
 
 #promoContainer #promoImage {
-	width: 61.803%;
+	/* width: 61.803%; */
 	/* background-color: red; */
+	width: 50%;
 	display: flex;
 	justify-content: center;
 }
 
+#promoContainer #promoSeperator {
+	width: 10%;
+}
+
 #promoContainer #promoText span {
-	width: 70%;
+	width: 85%;
 	text-align: center;
 }
 
 #promoContainer #promoImage img {
-	width: 80%;
+	width: 90%;
 }
 
 /* Workbench */
