@@ -520,18 +520,16 @@ header input { /* SAVE button */
 	flex-direction: column;	
 	margin-top: 3rem;
 	font-size: 1rem;
-/* 	padding-left: 1.5rem;
-	padding-right: 1.5rem; */
 }
 
 #promoContainer #promoRow {
 	display: flex;
-	flex-direction: row;
 	justify-content: flex-start;
+	flex-direction: row;
 	margin-bottom: 4rem;	
 }
 
-#promoContainer #promoRow .right{
+#promoContainer #promoRow:nth-child(2){
 	justify-content: flex-end;
 }
 
