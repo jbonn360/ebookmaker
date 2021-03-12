@@ -180,7 +180,7 @@ header input { /* SAVE button */
 	/* font-size: 0.9rem; */
 	font-size: 0.7rem;
 	/* margin-top: 1.2rem; */
-	margin-top: 2rem;
+	margin-top: 4rem;
 }
 
 /* #dropBoxWrapper { */
@@ -518,7 +518,8 @@ header input { /* SAVE button */
 #promoContainer {
 	display: flex;
 	flex-direction: column;	
-	margin-top: 3rem;
+	/* margin-top: 3rem; */
+	margin-top: 6rem;
 	font-size: 1rem;
 }
 
