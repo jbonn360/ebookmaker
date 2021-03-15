@@ -523,18 +523,18 @@ header input { /* SAVE button */
 	font-size: 1rem;
 }
 
-#promoContainer #promoRow {
+#promoContainer .promoRow {
 	display: flex;
 	justify-content: flex-start;
 	flex-direction: row;
 	margin-bottom: 4rem;	
 }
 
-#promoContainer #promoRow:nth-child(2){
+#promoContainer .promoRow:nth-child(2){
 	justify-content: flex-end;
 }
 
-#promoContainer #promoText {
+#promoContainer .promoText {
 	width: 38.197%;
 	/* background-color: yellow; */
 	display: flex;
@@ -543,7 +543,12 @@ header input { /* SAVE button */
 	align-items: center;
 }
 
-#promoContainer #promoImage {
+#promoContainer .promoText .promoDesc {
+	font-size: 0.75rem; 
+	margin-top: 0.5rem;
+}
+
+#promoContainer .promoImage {
 	/* width: 61.803%; */
 	/* background-color: red; */
 	width: 50%;
@@ -551,16 +556,12 @@ header input { /* SAVE button */
 	justify-content: center;
 }
 
-#promoContainer #promoSeperator {
-	width: 10%;
-}
-
-#promoContainer #promoText span {
+#promoContainer .promoText span {
 	width: 85%;
 	text-align: center;
 }
 
-#promoContainer #promoImage img {
+#promoContainer .promoImage img {
 	width: 90%;
 }
 
