@@ -110,13 +110,14 @@ header #headerMid #loadSpinner {
 }
 
 /* Safari */
-@-webkit-keyframes spin {
+@-webkit-keyframes spin { 	
 	0% {
 		-webkit-transform: rotate(0deg);
 	}
 
-	100% {
-		-webkit-transform: rotate(360deg); 
+	100%
+	{
+		-webkit-transform: rotate(360deg);
 	}
 }
 
@@ -124,9 +125,9 @@ header #headerMid #loadSpinner {
 	0% {
 		transform: rotate(0deg);
 	}
-	
+
 	100% {
-		transform: rotate(360deg); 
+		transform: rotate(360deg);
 	}
 }
 
@@ -172,7 +173,7 @@ header input { /* SAVE button */
 	color: white;
 }
 
-#illustrationsContainer {
+#workflowContainer {
 	display: grid;
 	grid-template-columns: 24% auto 24% auto 24%;
 	/* height: 100%; */
@@ -186,29 +187,29 @@ header input { /* SAVE button */
 /* #dropBoxWrapper { */
 /* width: 100%; */
 /* } */
-#illustrationsContainer div {
+#workflowContainer div {
 	text-align: center;
 }
 
-.illustration div {
+.workflowStep div {
 	height: 100%;
 }
 
-.illustration img {
+.workflowStep img {
 	width: 80%;
 	margin-bottom: 5px;
 	/* height: 80%; */
 }
 
-#illustrationsContainer .arrow {
+#workflowContainer .arrow {
 	/* margin-left: auto;
 	margin-right: auto; */
 	margin-top: 45%;
 }
 
-#illustrationsContainer .arrow img {
+#workflowContainer .arrow img {
 	width: 100%;
-	opacity: 0.8;
+	/* opacity: 0.8; */
 	padding-left: 28%;
 	padding-right: 28%;
 }
@@ -328,10 +329,9 @@ header input { /* SAVE button */
 	height: 70%;
 }
 
-#dropBox #workbenchOptions #presetOptionsCard {
-	/* flex: 50%;  */
+/* #dropBox #workbenchOptions #presetOptionsCard {
 	
-}
+} */
 
 #dropBox #workbenchOptions #customOptionsCard {
 	grid-gap: 0.5em;
@@ -408,7 +408,7 @@ header input { /* SAVE button */
 }
 
 .optionsCard .cardBody select {
- 	background-color: transparent;
+	background-color: transparent;
 	color: white;
 	border: 2px solid white;
 	padding: 0;
@@ -517,8 +517,7 @@ header input { /* SAVE button */
 
 #promoContainer {
 	display: flex;
-	flex-direction: column;	
-	/* margin-top: 3rem; */
+	flex-direction: column;
 	margin-top: 6rem;
 	font-size: 1rem;
 }
@@ -527,10 +526,10 @@ header input { /* SAVE button */
 	display: flex;
 	justify-content: flex-start;
 	flex-direction: row;
-	margin-bottom: 4rem;	
+	margin-bottom: 4rem;
 }
 
-#promoContainer .promoRow:nth-child(2){
+#promoContainer .promoRow:nth-child(2) {
 	justify-content: flex-end;
 }
 
@@ -544,7 +543,7 @@ header input { /* SAVE button */
 }
 
 #promoContainer .promoText .promoDesc {
-	font-size: 0.75rem; 
+	font-size: 0.75rem;
 	margin-top: 0.5rem;
 }
 
@@ -563,6 +562,28 @@ header input { /* SAVE button */
 
 #promoContainer .promoImage img {
 	width: 90%;
+}
+
+@media ( max-width : 425px) {
+	#promoContainer {
+		margin-top: 8rem;
+	}
+	
+	#promoContainer .promoRow {
+		flex-direction: column;
+		justify-content: flex-start;
+	}
+	#promoContainer .promoRow:nth-child(2) {
+		flex-direction: column-reverse;
+		justify-content: flex-end;
+	}
+	#promoContainer .promoText, #promoContainer .promoImage {
+		width: 100%;
+	}
+	
+	#promoContainer .promoText {
+		margin-top: 0.5rem;
+	}
 }
 
 /* Workbench */
@@ -613,7 +634,7 @@ aside, main {
 
 /* width */
 #scroll::-webkit-scrollbar {
-	width: 15px;	
+	width: 15px;
 }
 
 /* Track */
@@ -634,7 +655,6 @@ aside, main {
 }
 
 /* Custom Scrollbar for Mozilla */
-
 body, html {
 	scrollbar-color: #C1C1C1 #F1F1F1;
 }
@@ -818,19 +838,22 @@ body, html {
 		height: 100%;
 	}
 	
-	@supports (-moz-appearance:none) {
-    	#scroll .scrollPageContainer { height: calc(2vh * 6); } 
+	@supports (-moz-appearance:none) { 
+		#scroll .scrollPageContainer { 
+			height:calc(2vh * 6);
+		}
 	}
-	
+
 	#workspace #controlsOverlay {
 		padding-left: 10px;
 		padding-right: 10px;
 	}
+	
 	#workspace #controlsOverlay #bottomControls {
 		width: calc(100% - 20px);
 	}
 	
-		/* (Vertical Width) */
+	/* (Vertical Width) */
 	::-webkit-scrollbar {
 		width: 0;
 	}
@@ -839,7 +862,7 @@ body, html {
 	#workbench::-webkit-scrollbar {
 		height: 8px;
 	}
-
+	
 	/* Track */
 	#workbench::-webkit-scrollbar-track {
 		background-color: rgba(255, 255, 255, 0.3);
@@ -866,25 +889,20 @@ body, html {
 	#mainContainer {
 		grid-template-rows: 25px auto;
 	}
-	
 	header .logo {
 		font-size: 1.3rem;
 	}
-
 	#workbench header .logo {
 		font-size: 0.9rem;
 	}
-
 	header #headerMid select {
 		width: 90%;
 		height: 75%;
 		font-size: 0.5rem;
 	}
-	
 	header #headerMid select option {
 		padding: 5px;
 	}
-	
 	header #btnSave {
 		font-size: 0.6rem;
 		height: 75%;
@@ -956,28 +974,29 @@ body, html {
 	.optionsCard .cardBody .dimensions div:first-child {
 		padding-bottom: 10px;
 	}
-	#illustrationsContainer {
+	#workflowContainer {
 		grid-template-columns: 100%;
 		grid-template-rows: 12rem 7rem 12rem 7rem 12rem;
 		font-size: inherit;
-		margin-top: 1.8rem;
+		/* margin-top: 1.8rem; */
+		margin-top: 5rem;
 	}
-	#illustrationsContainer .illustration {
+	#workflowContainer .workflowStep {
 		margin: auto;
 	}
-	#illustrationsContainer .illustration div {
+	#workflowContainer .workflowStep div {
 		width: 94%;
 		margin: auto;
 	}
-	.illustration img {
+	.workflowStep img {
 		height: auto;
 	}
-	#illustrationsContainer .arrow {
+	#workflowContainer .arrow {
 		display: flex;
 		margin: 0;
 		padding: 0;
 	}
-	#illustrationsContainer .arrow img {
+	#workflowContainer .arrow img {
 		transform: scaleX(-1) rotate(90deg); /* scaleX(-1) flips the image */
 		width: 16%;
 		margin: auto;
@@ -1005,25 +1024,3 @@ body, html {
 		display: none;
 	}
 }
-
-/* ---------------------------------------------------- */
-
-/* Aspect ratio queries keep the illustrations comfortably at the bottom of the page */
-/* without needing a scroll bar when the screen is in portrait mode */
-/* @media ( max-aspect-ratio : 20/17) {
-	#homeContentContainer {
-		grid-template-rows: auto 28%;
-	}
-	#illustrationsContainer {
-		background-color: green;		
-	}
-}
-
-@media ( max-aspect-ratio : 13/17) {
-	#homeContentContainer {
-		grid-template-rows: auto 20%;
-	}
-	#illustrationsContainer {
-		background-color: yellow;		
-	}
-} */
