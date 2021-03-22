@@ -173,6 +173,13 @@ header input { /* SAVE button */
 	color: white;
 }
 
+#feedbackButton {
+	background-color: yellow;
+	position: fixed;
+	bottom: 0;
+	right: 20px;
+}
+
 #workflowContainer {
 	display: grid;
 	grid-template-columns: 24% auto 24% auto 24%;
