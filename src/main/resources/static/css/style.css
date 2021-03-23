@@ -176,7 +176,7 @@ header input { /* SAVE button */
 #feedbackButton {
 	background-color: yellow;
 	position: fixed;
-	bottom: 0;
+	bottom: -5px;
 	right: 20px;
 }
 
