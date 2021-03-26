@@ -30,15 +30,19 @@
 			<img src="/img/noun_feedback_2044720.svg" /><span>Submit Feedback</span>
 		</div>
 		<div id="feedbackBody">
+		
 			<label>Email Address:</label><br/>
 			<input type='email' id='txtEmail'><br/>
+			
 			
 			<div>
 				<label>Message:</label><br/>
 				<textarea id='txtMessage' rows='6'></textarea>	
 			</div>
-						
-			<button>Submit</button>
+					
+			<div id="btnFbSubmit" class="orangeButton">
+				<span>Submit</span>
+			</div>			
 		</div>
 	</div>
 	
@@ -57,7 +61,7 @@
 							eBooks that fit comfortably on your eReader device of choice.</span> <br />
 						<br /> <span>Simply drop your document into this area or
 							use the button below to start.</span> <br /> <br />
-						<div class="dropBoxButton hoverResponsiveBtn">
+						<div class="dropBoxButton orangeButton">
 							<img src="/img/Upload.svg" /><span>Select File</span>
 						</div>
 						<br />
@@ -107,10 +111,10 @@
 										</div>
 									</div>
 								</div>
-								<div id="btnGoWorkbench" class="dropBoxButton"
+								<div id="btnGoWorkbench" class="dropBoxButton orangeButton"
 									onclick="uploadFile()">
 									<div id="bgColourInactive"></div>
-									<div id="bgColourActive" class="hoverResponsiveBtn"></div>
+									<div id="bgColourActive" class="orangeButton"></div>
 									<span>Go To Workbench</span>
 								</div>
 							</div>

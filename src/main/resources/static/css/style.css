@@ -175,7 +175,7 @@ header input { /* SAVE button */
 
 #feedbackBox {
 	position: fixed;
-	bottom: -12rem; /* Must be equal to (negative) #feedbackBody height */
+	bottom: -14rem; /* Must be equal to (negative) #feedbackBody height */
 	right: 20px;
 	width: 10rem;
 	font-size: 0.7rem;
@@ -185,23 +185,16 @@ header input { /* SAVE button */
 #feedbackBox #feedbackBody {
 	/* background-color: white; */
 	background-color: rgba(18, 45, 66, 1);
-	height: 12rem;
+	height: 14rem;
 	border: 2px solid #F78536;
 	border-bottom: none;
 	border-top: none;
 	color: white;
+	padding: 8px;
 }
 
 #feedbackBox #feedbackBody > div {
-	margin-top: 4px;
-}
-
-#feedbackBox #feedbackBody > button {
-	margin-top: 10px;
-}
-
-#feedbackBox > div {
-	padding: 5px;
+	margin-top: 0.4rem;
 }
 
 #feedbackBox #feedbackHeader {
@@ -219,6 +212,7 @@ header input { /* SAVE button */
 	color: white;
 	cursor: pointer;
 	font-size: 0.7rem;
+	padding: 4px;
 }
 
 #feedbackBox #feedbackHeader img {
@@ -228,10 +222,22 @@ header input { /* SAVE button */
 
 #feedbackBox input, textarea {
 	width: 100%;
+	font-size: 0.5rem;
 }
 
 #feedbackBox textarea {
-	height: 7rem;
+	height: 8rem;
+}
+
+#feedbackBox #feedbackBody #btnFbSubmit {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-items: center;
+	padding: 0 1rem;
+	margin-top: 1rem;
+	width: 80%;
+	height: 1rem;
 }
 
 #workflowContainer {
@@ -290,28 +296,31 @@ header input { /* SAVE button */
 	/* padding: 2rem 0 2rem; */
 }
 
-#dropBox .dropBoxButton {
+#dropBox .dropBoxButton {	
+	margin-top: 2%;	
+	font-size: 1.2rem;
+}
+
+.orangeButton {
 	display: inline-flex;
-	align-items: center;
 	margin: auto;
-	margin-top: 2%;
-	padding: 0 2rem;
+	align-items: center;
 	background-color: #F78536;
 	color: white;
 	border: none;
 	border-radius: 7px;
-	font-size: 1.2rem;
 	font-family: inherit;
 	cursor: pointer;
+	padding: 0 2rem;
+}
+
+.orangeButton:hover {
+	background-color: #E67D34 !important;
 }
 
 #dropBox .dropBoxButton img {
 	margin-right: 0.4rem;
 	height: 1.2rem;
-}
-
-#dropBox .hoverResponsiveBtn:hover {
-	background-color: #E67D34 !important;
 }
 
 #dropBox #btnGoWorkbench {
