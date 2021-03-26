@@ -25,9 +25,23 @@
 
 </head>
 <body>
-	<div id="feedbackButton" onclick="showHideFeedbackBox()">
-		<span>Submit Feedback</span>
+	<div id="feedbackBox">
+		<div id="feedbackHeader">
+			<img src="/img/noun_feedback_2044720.svg" /><span>Submit Feedback</span>
+		</div>
+		<div id="feedbackBody">
+			<label>Email Address:</label><br/>
+			<input type='email' id='txtEmail'><br/>
+			
+			<div>
+				<label>Message:</label><br/>
+				<textarea id='txtMessage' rows='6'></textarea>	
+			</div>
+						
+			<button>Submit</button>
+		</div>
 	</div>
+	
 	<div id='mainContainer' class='middle'>
 		<header>
 			<!-- <div class="logo">NomadBooks.io</div> -->
