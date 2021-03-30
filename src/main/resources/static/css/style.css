@@ -175,7 +175,7 @@ header input { /* SAVE button */
 
 #feedbackBox {
 	position: fixed;
-	bottom: -14rem; /* Must be equal to (negative) #feedbackBody height */
+	bottom: -14rem; /* <--------------------   **Must be equal to (negative) #feedbackBody height */
 	right: 20px;
 	width: 10rem;
 	font-size: 0.7rem;
@@ -185,7 +185,7 @@ header input { /* SAVE button */
 #feedbackBox #feedbackBody {
 	/* background-color: white; */
 	background-color: rgba(18, 45, 66, 1);
-	height: 14rem;
+	height: 14rem;	/* <---------------------   **Must be equal to (positive) #feedbackBox bottom */
 	border: 2px solid #F78536;
 	border-bottom: none;
 	border-top: none;

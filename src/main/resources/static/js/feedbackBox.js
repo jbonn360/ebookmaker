@@ -1,27 +1,42 @@
 $(function() {
-	//window.addEventListener('resize', positionFeedbackBox, true);
+	window.addEventListener('resize', positionFeedbackBox, true);
 	
 	var feedbackBox = $('#feedbackBox');
 	var feedbackHeader = $('#feedbackBox #feedbackHeader');		
 	var feedbackBody = $('#feedbackBox #feedbackBody');
+	var closedBottomHeight = (- feedbackBody.outerHeight());
+	var open = false;
 	
 	
 	feedbackHeader.click(function() {
-		if(parseInt(feedbackBox.css('bottom')) < 0){
-			feedbackBox.animate({bottom: '0px'},'fast', null);
+		if(!open){					
+			feedbackBox.animate({bottom: '0'},'fast', null);
+			open = true;
 		}else{
-			feedbackBox.animate({bottom: - feedbackBody.outerHeight()},'fast', null);
+			feedbackBox.animate({bottom: closedBottomHeight},'fast', null);
+			open = false;
 		}	
 	});
 	
-/*	function positionFeedbackBox() {
-		//var bottom = (feedbackBox.outerHeight() - feedbackHeader.outerHeight()) * -1;
-		var bottom = feedbackBody.outerHeight() * -1; 
-	
-		console.log(feedbackBox.outerHeight());
-		console.log(feedbackHeader.outerHeight());
-		console.log(bottom);
+	function positionFeedbackBox() {		
+		closedBottomHeight = (- feedbackBody.outerHeight());
 		
-		feedbackBox.css('bottom', bottom);
-	}*/
+		console.log(feedbackBox.css('bottom'));
+	
+		if(!open){
+			feedbackBox.css('bottom', closedBottomHeight);
+		}
+		
+	}
+	
+	$('#btnFbSubmit').click(function() {
+		var email = $('#txtFbEmail').val();
+		var message = $('#txtFbMessage').val();
+		
+		$.post('/feedback', {email: email, message: message}, function(data){
+			if(data == true){
+				console.log('Thanks for your feedback!');
+			}			
+		}, 'json');
+	});
 });
