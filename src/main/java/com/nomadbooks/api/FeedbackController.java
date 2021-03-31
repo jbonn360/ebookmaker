@@ -1,26 +1,41 @@
 package com.nomadbooks.api;
 
+import java.sql.Timestamp;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.nomadbooks.model.FeedbackSubmission;
 import com.nomadbooks.service.FeedbackService;
+import com.nomadbooks.utils.Utils;
 
 @Controller
 public class FeedbackController {
 	private final FeedbackService feedbackService;
-	
+	private final Utils utils;
+
 	@Autowired
-	public FeedbackController(FeedbackService feedbackService) {
+	public FeedbackController(FeedbackService feedbackService, Utils utils) {
 		this.feedbackService = feedbackService;
+		this.utils = utils;
 	}
 
 	@PostMapping(path = "/feedback")
-	public boolean submitFeedback(@RequestParam("email") String email, @RequestParam("message") String message) {
-		feedbackService.processFeedback(new FeedbackSubmission(email, message));
+	@ResponseBody
+	public boolean submitFeedback(@RequestParam("email") String email, @RequestParam("message") String message,
+			HttpServletRequest request) {
+		final String ipAddress = utils.getClientIp(request);
 		
-		return true;
+		if(!ipAddress.isEmpty()) {
+			final Timestamp now = new Timestamp(System.currentTimeMillis());
+			return feedbackService.processFeedback(new FeedbackSubmission(email, message, now), ipAddress);			
+		}
+		else
+			return false;
 	}
 }

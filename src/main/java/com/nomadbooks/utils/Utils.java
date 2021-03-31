@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import javax.imageio.ImageIO;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
 import org.apache.commons.io.FilenameUtils;
@@ -225,5 +226,18 @@ public class Utils {
 		final float scaleFactor = (float) newValueAdj / (float) curValueAdj;
 		
 		return (int)(scaleFactor * curValue);
+	}
+	
+	public String getClientIp(HttpServletRequest request) {
+		String remoteAddr = "";
+
+        if (request != null) {
+            remoteAddr = request.getHeader("X-FORWARDED-FOR");
+            if (remoteAddr == null || "".equals(remoteAddr)) {
+                remoteAddr = request.getRemoteAddr();
+            }
+        }
+        
+        return remoteAddr;
 	}
 }
