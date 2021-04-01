@@ -14,10 +14,10 @@ import org.springframework.stereotype.Component;
 public class FeedbackSpamFilter {
 	private final Hashtable<String, FeedbackSpamFilterData> ipData;
 
-	@Value("${app.feedback-spam-filter.reset.mins}")
+	@Value("${app.feedback.spam-filter.reset.mins}")
 	private Integer FILTER_RESET_PERIOD_MINS;
 
-	@Value("${app.feedback-spam-filter.submissions-per-reset}")
+	@Value("${app.feedback.spam-filter.reset.submissions}")
 	private Integer SUBMISSIONS_ALLOWED;
 
 	public FeedbackSpamFilter() {
