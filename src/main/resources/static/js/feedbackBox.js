@@ -4,9 +4,8 @@ $(function() {
 	var feedbackBox = $('#feedbackBox');
 	var feedbackHeader = $('#feedbackBox #feedbackHeader');		
 	var feedbackBody = $('#feedbackBox #feedbackBody');
-	var closedBottomHeight = (- feedbackBody.outerHeight());
+	var closedBottomHeight = (-feedbackBody.outerHeight());
 	var open = false;
-	
 	
 	feedbackHeader.click(function() {
 		if(!open){					
@@ -19,14 +18,11 @@ $(function() {
 	});
 	
 	function positionFeedbackBox() {		
-		closedBottomHeight = (- feedbackBody.outerHeight());
-		
-		console.log(feedbackBox.css('bottom'));
+		closedBottomHeight = (-feedbackBody.outerHeight());
 	
 		if(!open){
 			feedbackBox.css('bottom', closedBottomHeight);
-		}
-		
+		}		
 	}
 	
 	$('#btnFbSubmit').click(function() {

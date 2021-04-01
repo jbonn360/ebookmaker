@@ -29,18 +29,14 @@ public class FeedbackSpamFilter {
 	}
 	
 	public boolean isSpam(@NotBlank String ip) {	
-		if(ipData.contains(ip)) {
+		if(ipData.containsKey(ip)) {
 			final FeedbackSpamFilterData data = ipData.get(ip);
 			
-			if(data.getFirstSubmissionTime().plus(threshold).isBefore(Instant.now()))
-				return true;
-			else 
-				if(data.getSubmissionsCount() < submissionsAllowed)
+			// if allotted time period still has not passed
+			if(data.getFirstSubmissionTime().plus(threshold).isAfter(Instant.now()))
+				if(data.getSubmissionsCount() >= submissionsAllowed)
 					return true;
 		}
-			
-		
-		
 		
 		return false;	
 	}
