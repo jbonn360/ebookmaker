@@ -1,26 +1,56 @@
 $(function() {
 	window.addEventListener('resize', positionFeedbackBox, true);
 	
+	var screenWidth = $(window).width();
+	
 	var feedbackBox = $('#feedbackBox');
 	var feedbackHeader = $('#feedbackBox #feedbackHeader');		
 	var feedbackBody = $('#feedbackBox #feedbackBody');
 	var closedBottomHeight = (-feedbackBody.outerHeight());
-	var open = false;
+	var shown = false;
 	
 	feedbackHeader.click(function() {
-		if(!open){					
-			feedbackBox.animate({bottom: '0'},'fast', null);
-			open = true;
+		if(!shown){					
+			showFeedbackBox(screenWidth);
 		}else{
-			feedbackBox.animate({bottom: closedBottomHeight},'fast', null);
-			open = false;
+			hideFeedbackBox(screenWidth);
 		}	
 	});
+	
+	function showFeedbackBox(screenWidth){
+		if(screenWidth <= 425){
+			feedbackBox.css('top', '0');
+			feedbackBox.css('left', '0');
+			feedbackBox.css('bottom', '0');
+			feedbackBox.css('width', '100%');
+			feedbackBox.css('height', '100%');
+			feedbackBody.css('height', '100%');
+			
+		}else{
+			feedbackBox.animate({bottom: '0'},'fast', null);
+		}
+		
+		shown = true;
+	}
+	
+	function hideFeedbackBox(screenWidth){		
+		if(screenWidth <= 425){
+			/*feedbackBox.css('right', closedBottomHeight);
+			feedbackBox.css('bottom', closedBottomHeight);*/
+			feedbackBox.removeAttr('style');
+			feedbackBody.removeAttr('style');
+		}else{			
+			closedBottomHeight = (-feedbackBody.outerHeight());
+			feedbackBox.animate({bottom: closedBottomHeight},'fast', null);
+		}
+		
+		shown = false;
+	}
 	
 	function positionFeedbackBox() {		
 		closedBottomHeight = (-feedbackBody.outerHeight());
 	
-		if(!open){
+		if(!shown){
 			feedbackBox.css('bottom', closedBottomHeight);
 		}		
 	}

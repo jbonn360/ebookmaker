@@ -176,9 +176,11 @@ header input { /* SAVE button */
 #feedbackBox {
 	position: fixed;
 	bottom: -14rem; /* <--------------------   **Must be equal to (negative) #feedbackBody height */
-	right: 20px;
+	/* right: 80px; */
+	right: 6%;
 	width: 10rem;
 	font-size: 0.7rem;
+	z-index: 20;
 	/* border: 3px solid green; */
 }
 
@@ -847,6 +849,12 @@ body, html {
 
 /* ----------------------------------- Responsiveness ---------------------------------------- */
 
+@media( min-width: 1800px){
+	#feedbackBox{
+		right: 10%;
+	}
+}
+
 /* Tablet ----------------------------------------- */
 @media ( max-width : 768px) {
 	body, html {
@@ -1025,11 +1033,11 @@ body, html {
 		font-size: 1.1rem;
 	}
 	#dropBox .dropBoxButton {
-		font-size: 1.5rem;
+		font-size: 1.1rem;
 		padding: 0 1.5rem;
 	}
 	#dropBox .dropBoxButton img {
-		height: 1.5rem;
+		height: 1.3rem;
 	}
 	
 	.optionsCard .cardTitle {
@@ -1098,6 +1106,27 @@ body, html {
 		font-size: 0.6rem;
 	}
 	#workspace #controlsOverlay #bottomControls .static {
+		display: none;
+	}
+	
+	#feedbackBox {
+		width: 3rem;
+	}
+	
+	#feedbackBox #feedbackBody {
+		border-bottom: 2px solid #F78536;
+	}
+	
+	#feedbackBox #feedbackHeader {
+		height: 2rem;
+	}
+	
+	#feedbackBox #feedbackHeader img {
+		margin-right: 0;
+		height: 1.2rem;
+	}
+	
+	#feedbackBox #feedbackHeader span{
 		display: none;
 	}
 }
