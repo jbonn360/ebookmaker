@@ -175,7 +175,7 @@ header input { /* SAVE button */
 
 #feedbackBox {
 	position: fixed;
-	bottom: -14rem; /* <--------------------   **Must be equal to (negative) #feedbackBody height */
+	bottom: -15rem; /* <--------------------   **Must be equal to (negative) #feedbackBody height */
 	/* right: 80px; */
 	right: 6%;
 	width: 10rem;
@@ -187,7 +187,7 @@ header input { /* SAVE button */
 #feedbackBox #feedbackBody {
 	/* background-color: white; */
 	background-color: rgba(18, 45, 66, 1);
-	height: 14rem;	/* <---------------------   **Must be equal to (positive) #feedbackBox bottom */
+	height: 15rem;	/* <---------------------   **Must be equal to (positive) #feedbackBox bottom */
 	border: 2px solid #F78536;
 	border-bottom: none;
 	border-top: none;
@@ -1114,7 +1114,7 @@ body, html {
 	}
 	
 	#feedbackBox #feedbackBody {
-		border-bottom: 2px solid #F78536;
+		border-bottom: 2px solid #F78536;		
 	}
 	
 	#feedbackBox #feedbackHeader {
