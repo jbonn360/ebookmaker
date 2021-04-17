@@ -31,3 +31,13 @@ function uploadFile() {
 	var dropZoneObj = Dropzone.forElement("#dropBox");
 	dropZoneObj.processQueue();
 }
+
+function addNewsLetterContact(){
+	var email = $("#txtNewsLetterEmail");
+	
+	$.post('/subscribe', {email: email}, function(data){
+			if(data == true){
+				console.log('Thanks for your feedback!');
+			}			
+	}, 'json');
+}

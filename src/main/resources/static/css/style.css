@@ -283,6 +283,21 @@ header input { /* SAVE button */
 	padding-right: 28%;
 }
 
+#newsLetterContainer {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	
+	width: 100%;
+	height: 10rem;
+}
+
+#newsLetterContainer #txtNewsLetterEmail {
+	width: 8rem;
+	margin-right: 2rem;
+}
+
 #dropBox {
 	display: flex;
 	justify-content: center;
@@ -592,7 +607,8 @@ header input { /* SAVE button */
 #promoContainer {
 	display: flex;
 	flex-direction: column;
-	margin-top: 6rem;
+	/* margin-top: 6rem; */
+	margin-top: 2rem;
 	font-size: 1rem;
 }
 
