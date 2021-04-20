@@ -33,11 +33,15 @@ function uploadFile() {
 }
 
 function addNewsLetterContact(){
-	var email = $("#txtNewsLetterEmail");
+	var email = $("#txtNewsLetterEmail").val();
+	
+	console.log(email);
 	
 	$.post('/subscribe', {email: email}, function(data){
 			if(data == true){
-				console.log('Thanks for your feedback!');
+				console.log('Subscription Added!');
+			} else{
+				console.log(data);
 			}			
 	}, 'json');
 }
