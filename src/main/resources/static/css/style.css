@@ -293,9 +293,22 @@ header input { /* SAVE button */
 	height: 10rem;
 }
 
+/* #newsLetterContainer > div{
+	height: 1.2rem;
+} */
+
+#newsLetterContainer #btnSubscribe {
+	/* height: 80%; */
+	height: 1.2rem;
+	margin: 0;
+}
+
 #newsLetterContainer #txtNewsLetterEmail {
-	width: 8rem;
+	width: 10rem;
 	margin-right: 2rem;
+	/* height: 80%; */
+	height: 1.1rem;
+	font-size: 0.7rem;
 }
 
 #dropBox {
@@ -512,18 +525,23 @@ header input { /* SAVE button */
 	height: 31px;
 }
 
-.optionsCard .cardBody input {
-	text-align: center;
-	font-size: 0.6em;
-}
-
-.optionsCard .cardBody input[type=text] {
+.whiteBorderTextBox{
 	background-color: transparent;
 	border: 2px solid white;
 	color: white;
-	width: 100%;
-	height: 25px;
 	font-family: 'Baloo Thambi 2', cursive;
+	text-align: center;
+	font-size: 0.6em;
+	border-radius: 3px;
+}
+
+/* .optionsCard .cardBody input {	
+	
+} */
+
+.optionsCard .cardBody input[type=text] {
+	width: 100%;
+	height: 25px;	
 }
 
 .optionsCard .cardBody input[type=text], .optionsCard .cardBody select {
