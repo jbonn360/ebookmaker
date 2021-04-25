@@ -1,5 +1,6 @@
 package com.nomadbooks.api;
 
+import javax.validation.constraints.Email;
 import javax.validation.constraints.NotEmpty;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +21,7 @@ public class NewsletterController {
 
 	@ResponseBody
 	@PostMapping(path = "/subscribe")
-	public boolean subscribe(@NotEmpty String email) {
-		return newsletterService.subscribeUser(email);
+	public boolean subscribe(@NotEmpty @Email String email, @NotEmpty String updateCriterion) {
+		return newsletterService.subscribeUser(email, updateCriterion);
 	}
 }

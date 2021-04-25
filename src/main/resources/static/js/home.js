@@ -33,15 +33,36 @@ function uploadFile() {
 }
 
 function addNewsLetterContact(){
-	var email = $("#txtNewsLetterEmail").val();
+	var txtEmail = $("#txtNewsLetterEmail");
+	var email = txtEmail.val();	
+	var updateCriterion = $("#newsLetterUpdateCriterion").val();
+	var emailRegex = /^\b[A-Z0-9._%-]+@[A-Z0-9.-]+\.[A-Z]{2,4}\b$/i;
 	
-	console.log(email);
-	
-	$.post('/subscribe', {email: email}, function(data){
+	if(!email || !emailRegex.test(email)){
+		txtEmail.val("Please enter a valid email.");
+		txtEmail.addClass("validationError");
+	} else{
+		$.post('/subscribe', {email: email, updateCriterion: updateCriterion}, function(data){
 			if(data == true){
-				console.log('Subscription Added!');
+				txtEmail.val("Confirmation email sent!");
+				txtEmail.addClass("validationSuccess");
 			} else{
-				console.log(data);
+				txtEmail.val("Subscription failed.");
+				txtEmail.addClass("validationError");
 			}			
-	}, 'json');
+		}, 'json');
+	}
+}
+
+function removeAnyValidationMsg(id){
+	var component = $('#' + id);
+	if(component.hasClass('validationError')){
+		component.val('');
+		component.removeClass('validationError');
+	}
+	
+	if(component.hasClass('validationSuccess')){
+		component.val('');
+		component.removeClass('validationSuccess');
+	}
 }

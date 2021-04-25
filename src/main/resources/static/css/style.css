@@ -245,12 +245,9 @@ header input { /* SAVE button */
 #workflowContainer {
 	display: grid;
 	grid-template-columns: 24% auto 24% auto 24%;
-	/* height: 100%; */
-	/* height: 14vw; */
-	/* font-size: 0.9rem; */
 	font-size: 0.7rem;
-	/* margin-top: 1.2rem; */
 	margin-top: 4rem;
+	margin-bottom: 6rem;
 }
 
 /* #dropBoxWrapper { */
@@ -284,31 +281,82 @@ header input { /* SAVE button */
 }
 
 #newsLetterContainer {
+	margin: 1rem 0 1rem;
+	/* margin: 3rem 0 6rem; */
+	font-size: 0.5rem;
+}
+
+#newsLetterContainer h3 {
+	/* margin: auto; */
+	text-align: center;
+	font-weight: 500;
+	margin-bottom: 1.2rem;
+	font-size: 1rem;
+}
+
+#newsLetterContainer #newsLetterBody {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
 	justify-content: center;
 	
-	width: 100%;
-	height: 10rem;
+	width: 100%;	
+	
+	font-size: 0.6rem;
+	
+	text-align: center;
 }
 
-/* #newsLetterContainer > div{
-	height: 1.2rem;
-} */
+#newsLetterContainer #newsLetterBody > span {
+	margin-right: 0.3rem;
+}
 
-#newsLetterContainer #btnSubscribe {
-	/* height: 80%; */
-	height: 1.2rem;
+#newsLetterContainer #newsLetterBody #newsLetterUpdateCriterion{
+	height: 1rem;
+	font-size: 0.6rem;
+	border-radius: 3px;
+	/* vertical-align: middle; */
+	margin-left: 0.1rem;
+	margin-right: 0.1rem;
+}
+
+#newsLetterContainer #newsLetterBody #btnSubscribe {
+	height: 1rem;
+	font-size: 0.5rem;
+	
 	margin: 0;
+	padding: 0 0.5rem
 }
 
-#newsLetterContainer #txtNewsLetterEmail {
-	width: 10rem;
-	margin-right: 2rem;
-	/* height: 80%; */
-	height: 1.1rem;
-	font-size: 0.7rem;
+#newsLetterContainer #newsLetterBody #txtNewsLetterEmail {
+	height: 1rem;
+	font-size: 0.5rem;
+	
+	width: 7rem;
+	margin-right: 10px;
+}
+
+.validationSuccess{
+	color: lime !important;
+}
+
+.validationError {
+	color: #ff0000 !important;
+}
+
+::placeholder {
+  color: white;
+  opacity: 0.6; /* Firefox */
+}
+
+:-ms-input-placeholder { /* Internet Explorer 10-11 */
+ color: white;
+ opacity: 0.6;
+}
+
+::-ms-input-placeholder { /* Microsoft Edge */
+ color: white;
+ opacity: 0.6;
 }
 
 #dropBox {
@@ -509,19 +557,30 @@ header input { /* SAVE button */
 	margin: auto;
 }
 
-.optionsCard .cardBody select {
+.whiteBorderDDL{
 	background-color: transparent;
 	color: white;
 	border: 2px solid white;
-	padding: 0;
-	padding-left: 3px;
-	font-family: inherit;
-	font-size: 0.6em;
-	width: 100%;
-	margin: 0 auto;
+	
+	font-family: 'Baloo Thambi 2', cursive;
+	font-size: 0.6em;	
+	
 	/* -webkit-appearance: none; */
 	-webkit-border-radius: 0px;
 	border-radius: 0px;
+}
+
+.whiteBorderDDL option {
+	background-color: rgba(18, 45, 66, 1);
+}
+
+.optionsCard .cardBody select {
+	padding: 0;
+	padding-left: 3px;
+	
+	width: 100%;
+	margin: 0 auto;
+	
 	height: 31px;
 }
 
@@ -549,8 +608,7 @@ header input { /* SAVE button */
 	outline: none;
 }
 
-.optionsCard .cardBody select option {
-	background-color: rgba(18, 45, 66, 1);
+.optionsCard .cardBody select option {	
 	padding: 0;
 }
 

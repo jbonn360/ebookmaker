@@ -7,6 +7,9 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
@@ -15,6 +18,7 @@ import java.util.UUID;
 import javax.imageio.ImageIO;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
+import javax.xml.bind.DatatypeConverter;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -239,5 +243,14 @@ public class Utils {
         }
         
         return remoteAddr;
+	}
+	
+	public String getMD5Hash(String value) throws NoSuchAlgorithmException {
+		MessageDigest md = MessageDigest.getInstance("MD5");
+		byte[] digestBytes =md.digest(value.toLowerCase().getBytes(StandardCharsets.UTF_8));
+		
+		//return new String(digestBytes, StandardCharsets.UTF_8);
+		//return Base64.getEncoder().encodeToString(digestBytes);
+		return DatatypeConverter.printHexBinary(digestBytes);
 	}
 }
