@@ -1094,47 +1094,29 @@ body, html {
 	}
 	
 	#newsLetterContainer #newsLetterBody {
-		display: flex;
 		flex-direction: column;
 		font-size: 0.75rem;
-		/* align-items: center;
-		justify-content: center;
-		
-		width: 100%;	
-		
-		font-size: 0.6rem;
-		
-		text-align: center; */
 	}
 	
 	#newsLetterContainer #newsLetterBody > span {
 		margin-bottom: 0.4rem;
 		margin-right: 0;
-		padding-left: 0.5rem;
-		padding-right: 0.5rem;
+		width: 10rem;
 	}
 	
 	#newsLetterContainer #newsLetterBody #newsLetterUpdateCriterion{
 		height: 1.5rem;
 		font-size: 0.75rem;
-/* 		margin-left: 0.1rem;
-		margin-right: 0.1rem; */
 	}
 	
 	#newsLetterContainer #newsLetterBody #btnSubscribe {
 		height: 1.5rem;
 		font-size: 0.75rem;
-		
-		/* margin: 0;
-		padding: 0 0.5rem */
 	}
 	
 	#newsLetterContainer #newsLetterBody #txtNewsLetterEmail {
 		height: 1.5rem;
 		font-size: 0.75rem;
-		
-/* 		width: 7rem;
-		margin-right: 10px; */
 	}
 	
 	#dropBox {
