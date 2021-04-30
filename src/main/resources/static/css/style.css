@@ -1089,8 +1089,14 @@ body, html {
 		align-self: center;
 	}
 	
+	#homeContentContainer { 
+		display: flex;
+		flex-direction: column;
+	}
+	
 	#newsLetterContainer {
-		margin-bottom: 2rem;
+		margin-bottom: 1rem;
+		order: 2;
 	}
 	
 	#newsLetterContainer #newsLetterBody {
@@ -1121,6 +1127,9 @@ body, html {
 	
 	#dropBox {
 		height: auto;
+		margin-bottom: 3rem;
+		margin-top: 1rem;
+		order: 1;
 	}
 	#dropBox #message {
 		margin-top: 3em;
@@ -1194,8 +1203,8 @@ body, html {
 		grid-template-columns: 100%;
 		grid-template-rows: 12rem 7rem 12rem 7rem 12rem;
 		font-size: inherit;
-		/* margin-top: 1.8rem; */
-		margin-top: 5rem;
+		order: 3;
+		margin-bottom: 3rem;
 	}
 	#workflowContainer .workflowStep {
 		margin: auto;
@@ -1259,6 +1268,10 @@ body, html {
 	
 	#feedbackBox #feedbackHeader span{
 		display: none;
+	}
+	
+	#promoContainer{
+		order: 4;
 	}
 }
 
