@@ -39,7 +39,7 @@ function addNewsLetterContact(){
 	var emailRegex = /^\b[A-Z0-9._%-]+@[A-Z0-9.-]+\.[A-Z]{2,4}\b$/i;
 	
 	if(!email || !emailRegex.test(email)){
-		txtEmail.val("Please enter a valid email.");
+		txtEmail.val("Invalid email");
 		txtEmail.addClass("validationError");
 	} else{
 		$.post('/subscribe', {email: email, updateCriterion: updateCriterion}, function(data){
@@ -47,7 +47,7 @@ function addNewsLetterContact(){
 				txtEmail.val("Confirmation email sent!");
 				txtEmail.addClass("validationSuccess");
 			} else{
-				txtEmail.val("Subscription failed.");
+				txtEmail.val("Subscription failed");
 				txtEmail.addClass("validationError");
 			}			
 		}, 'json');
