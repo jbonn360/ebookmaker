@@ -2,10 +2,13 @@ $(function() {
 	window.addEventListener('resize', debounce(rePositionFeedbackBox, 20), true);
 	
 	var screenWidth = $(window).width();
+	var mobileWidthThreshold = 425;
 	
+	var body = $('body');
 	var mainContainer = $('#mainContainer');
 	var feedbackBox = $('#feedbackBox');
-	var feedbackHeader = $('#feedbackBox #feedbackHeader');		
+	var feedbackHeader = $('#feedbackBox #feedbackHeader');	
+	var feedbackHeaderText = $('#feedbackBox #feedbackHeader span');	
 	var feedbackBody = $('#feedbackBox #feedbackBody');
 	var closedBottomHeight = (-feedbackBody.outerHeight());
 	
@@ -14,6 +17,18 @@ $(function() {
 	// For feedback form to not be scroll-through on mobile devices 
 	feedbackBody.on('touchmove', function(e){
 		e.preventDefault();
+	});
+	
+	body.on('touchmove', function(e){
+		if(shown){
+			e.preventDefault();
+		}			
+	});
+	
+	body.on('touchend', function(){
+		if(shown){
+			hideFeedbackBox();
+		}			
 	});
 	
 	feedbackHeader.click(function() {
@@ -26,15 +41,16 @@ $(function() {
 	function showFeedbackBox(){
 		screenWidth = $(window).width();
 		
-		if(screenWidth <= 425){
+		if(screenWidth <= mobileWidthThreshold){
 			var verticalMargin = (window.innerHeight - feedbackBox.height()) / 2;
 			
+			feedbackHeaderText.show();
 			feedbackBox.css('top', verticalMargin + 'px');
 			feedbackBox.css('left', '0');
-			feedbackBox.css('width', '100%');
-			mainContainer.css('filter', 'blur(10px)');
-			mainContainer.css('pointer-events', 'none');
+			feedbackBox.css('width', '100%');			
 			
+			mainContainer.css('filter', 'blur(10px)');
+			mainContainer.css('pointer-events', 'none');			
 		}else{
 			feedbackBox.animate({bottom: '0'},'fast', null);
 		}
@@ -46,26 +62,47 @@ $(function() {
 		screenWidth = $(window).width();		
 		closedBottomHeight = (-feedbackBody.outerHeight());
 		
-		if(screenWidth <= 425){
-			feedbackBox.removeAttr('style');
-			feedbackBody.removeAttr('style');	
-			mainContainer.removeAttr('style');		
+		// Add some delay so we don't activate any components like buttons 
+		// by mistake when tapping out
+		if(screenWidth <= mobileWidthThreshold){				
+			setTimeout(
+				() => {
+					feedbackHeaderText.hide();
+					feedbackBox.removeAttr('style');
+					feedbackBody.removeAttr('style');
+					mainContainer.removeAttr('style');
+					shown = false;
+				}, 60);			
 		}else{						
 			feedbackBox.animate({bottom: closedBottomHeight},'fast', null);
+			shown = false;
 		}
-				
-		shown = false;
 	}
 	
 	function rePositionFeedbackBox() {
 		if(shown){
+			screenWidth = $(window).width();	
+			
 			hideFeedbackBox();
 			
 			//Clean up, just in case
 			feedbackBox.removeAttr('style');
 			feedbackBody.removeAttr('style');	
-			mainContainer.removeAttr('style');			
-		}		
+			mainContainer.removeAttr('style');		
+			
+			/*if(screenWidth <= mobileWidthThreshold){	
+				feedbackHeaderText.hide();
+			}*/
+		}/*else{
+			if(screenWidth > mobileWidthThreshold){	
+				console.log('go');
+				feedbackHeaderText.show();
+			}else{
+				feedbackHeaderText.hide();
+			}
+		}*/
+		
+				
 		
 		closedBottomHeight = (-feedbackBody.outerHeight());	
 		feedbackBox.css('bottom', closedBottomHeight);	
