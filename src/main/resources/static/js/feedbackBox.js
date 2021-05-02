@@ -10,6 +10,7 @@ $(function() {
 	var feedbackHeader = $('#feedbackBox #feedbackHeader');	
 	var feedbackHeaderText = $('#feedbackBox #feedbackHeader span');	
 	var feedbackBody = $('#feedbackBox #feedbackBody');
+	
 	var closedBottomHeight = (-feedbackBody.outerHeight());
 	
 	var shown = false;
@@ -19,15 +20,10 @@ $(function() {
 		e.preventDefault();
 	});
 	
-	body.on('touchmove', function(e){
+	body.on('touchend', function(e){		
 		if(shown){
-			e.preventDefault();
-		}			
-	});
-	
-	body.on('touchend', function(){
-		if(shown){
-			hideFeedbackBox();
+			if($(feedbackBox).has(e.target).length < 1)			
+				setTimeout(() => hideFeedbackBox(), 100);			
 		}			
 	});
 	
@@ -47,13 +43,13 @@ $(function() {
 			feedbackHeaderText.show();
 			feedbackBox.css('top', verticalMargin + 'px');
 			feedbackBox.css('left', '0');
-			feedbackBox.css('width', '100%');			
+			feedbackBox.css('width', '100%');	
+			feedbackBox.css('bottom', 'auto');	
 			
 			mainContainer.css('filter', 'blur(10px)');
 			mainContainer.css('pointer-events', 'none');			
-		}else{
+		}else
 			feedbackBox.animate({bottom: '0'},'fast', null);
-		}
 		
 		shown = true;
 	}
@@ -62,50 +58,44 @@ $(function() {
 		screenWidth = $(window).width();		
 		closedBottomHeight = (-feedbackBody.outerHeight());
 		
+		console.log('screenWidth: ' + screenWidth);
+		
+		feedbackBox.removeAttr('style');
+		feedbackBody.removeAttr('style');
+		mainContainer.removeAttr('style');	
+		
 		// Add some delay so we don't activate any components like buttons 
 		// by mistake when tapping out
-		if(screenWidth <= mobileWidthThreshold){				
-			setTimeout(
-				() => {
-					feedbackHeaderText.hide();
-					feedbackBox.removeAttr('style');
-					feedbackBody.removeAttr('style');
-					mainContainer.removeAttr('style');
-					shown = false;
-				}, 60);			
-		}else{						
+		if(screenWidth <= mobileWidthThreshold)						
+			feedbackHeaderText.hide();	
+		else{									
+			feedbackHeaderText.show();		
+			
+			// Reset bottom to '0' before bringing it downward in case this
+			// is a direct resize from mobile mode to desktop mode 
+			feedbackBox.css('bottom', 0);			
 			feedbackBox.animate({bottom: closedBottomHeight},'fast', null);
-			shown = false;
-		}
+		}		
+		shown = false;
 	}
 	
 	function rePositionFeedbackBox() {
-		if(shown){
-			screenWidth = $(window).width();	
-			
-			hideFeedbackBox();
-			
-			//Clean up, just in case
-			feedbackBox.removeAttr('style');
-			feedbackBody.removeAttr('style');	
-			mainContainer.removeAttr('style');		
-			
-			/*if(screenWidth <= mobileWidthThreshold){	
-				feedbackHeaderText.hide();
-			}*/
-		}/*else{
-			if(screenWidth > mobileWidthThreshold){	
-				console.log('go');
-				feedbackHeaderText.show();
-			}else{
-				feedbackHeaderText.hide();
-			}
-		}*/
+		console.log('1. shown? ' + shown);
+		screenWidth = $(window).width();	
 		
-				
-		
+		if(shown)
+			hideFeedbackBox();			
+		else{
+			if(screenWidth <= mobileWidthThreshold)
+				feedbackHeaderText.hide();	
+			else
+				feedbackHeaderText.show();		
+		}
+					
 		closedBottomHeight = (-feedbackBody.outerHeight());	
 		feedbackBox.css('bottom', closedBottomHeight);	
+		
+		console.log('2. shown? ' + shown);
 	}
 	
 	function debounce(func, interval) {
