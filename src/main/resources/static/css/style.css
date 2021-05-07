@@ -181,6 +181,7 @@ header input { /* SAVE button */
 	width: 10rem;
 	font-size: 0.7rem;
 	z-index: 20;
+	background-color: lime;
 	/* border: 3px solid green; */
 }
 

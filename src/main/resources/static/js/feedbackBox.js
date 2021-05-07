@@ -1,5 +1,5 @@
 $(function() {
-	window.addEventListener('resize', debounce(rePositionFeedbackBox, 20), true);
+	/*window.addEventListener('resize', debounce(rePositionFbBoxBottom, 20), true);*/
 	
 	var screenWidth = $(window).width();
 	var mobileWidthThreshold = 425;
@@ -10,6 +10,9 @@ $(function() {
 	var feedbackHeader = $('#feedbackBox #feedbackHeader');	
 	var feedbackHeaderText = $('#feedbackBox #feedbackHeader span');	
 	var feedbackBody = $('#feedbackBox #feedbackBody');
+	
+	var txtEmail = feedbackBody.find('#txtFbEmail');
+	var txtMessage = feedbackBody.find('#txtFbMessage');
 	
 	var closedBottomHeight = (-feedbackBody.outerHeight());
 	
@@ -34,17 +37,42 @@ $(function() {
 			hideFeedbackBox();		
 	});
 	
+	feedbackBox.click(setTimeout(() => {
+		if(txtEmail.is(":focus") || txtMessage.is(":focus")){
+			txtEmail.val('click on txt');
+			toggleFbBoxPositionAbsolute(true);
+			positionFbBoxMobileShown(true);			
+		}else{
+			txtEmail.val('click on body');
+			toggleFbBoxPositionAbsolute(false);
+			positionFbBoxMobileShown(false);			
+		}			
+	}, 300));
+	
+	// this is triggered before resize due to delay
+/*	txtEmail.focus(() => {
+		//console.log('focus');
+		positionFbBoxMobileShown();
+		toggleFbBoxPositionAbsolute(true);
+		//txtEmail.val('focus');
+	});*/
+	
+	function toggleFbBoxPositionAbsolute(status){
+		if(status){
+			feedbackBox.css('position', 'absolute');
+		}else{
+			feedbackBox.css('position', 'fixed');			
+		}
+	} 
+	
 	function showFeedbackBox(){
 		screenWidth = $(window).width();
 		
 		if(screenWidth <= mobileWidthThreshold){
-			var verticalMargin = (window.innerHeight - feedbackBox.height()) / 2;
+			positionFbBoxMobileShown();	
 			
-			feedbackHeaderText.show();
-			feedbackBox.css('top', verticalMargin + 'px');
-			feedbackBox.css('left', '0');
-			feedbackBox.css('width', '100%');	
-			feedbackBox.css('bottom', 'auto');	
+			feedbackHeaderText.show();					
+			feedbackBox.css('width', '100%');				
 			
 			mainContainer.css('filter', 'blur(10px)');
 			mainContainer.css('pointer-events', 'none');			
@@ -79,13 +107,33 @@ $(function() {
 		shown = false;
 	}
 	
-	function rePositionFeedbackBox() {
-		console.log('1. shown? ' + shown);
+	function positionFbBoxMobileShown(assumeKeyboardShownIOS) {
+		var verticalMargin = (window.innerHeight - feedbackBox.height()) / 2;
+		
+		txtMessage.val('window.innerHeight: ' + window.innerHeight
+		+'\nfeedbackBox.height(): ' + feedbackBox.height()
+		+'\nverticalMargin: ' + verticalMargin);
+		txtMessage.val(txtMessage.val() + '\nPosition: ' + feedbackBox.css('position'));
+		
+		if (navigator.userAgent.match(/(iPod|iPhone)/) && assumeKeyboardShownIOS){
+			// 270 is the best assumption we can make of the virtual keyboard height
+			// home info: https://medium.com/@im_rahul/safari-and-position-fixed-978122be5f29 	
+			verticalMargin -= 270 / 2;
+		}
+										
+		feedbackBox.css('top', verticalMargin + 'px');
+		feedbackBox.css('left', '0');
+		feedbackBox.css('bottom', 'auto');
+	}
+	
+	function rePositionFbBoxBottom() {
+		//console.log('1. shown? ' + shown);
 		screenWidth = $(window).width();	
 		
-		if(shown)
-			hideFeedbackBox();			
-		else{
+		if(shown){
+			if(!txtEmail.is(":focus") && !txtMessage.is(":focus"))
+				hideFeedbackBox();
+		}else{
 			if(screenWidth <= mobileWidthThreshold)
 				feedbackHeaderText.hide();	
 			else
@@ -95,7 +143,9 @@ $(function() {
 		closedBottomHeight = (-feedbackBody.outerHeight());	
 		feedbackBox.css('bottom', closedBottomHeight);	
 		
-		console.log('2. shown? ' + shown);
+		//txtEmail.val('resize');
+		
+		//console.log('2. shown? ' + shown);
 	}
 	
 	function debounce(func, interval) {
