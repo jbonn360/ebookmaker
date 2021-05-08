@@ -1,5 +1,5 @@
 $(function() {
-	/*window.addEventListener('resize', debounce(rePositionFbBoxBottom, 20), true);*/
+	window.addEventListener('resize', debounce(rePositionFbBoxBottom, 20), true);
 	
 	var screenWidth = $(window).width();
 	var mobileWidthThreshold = 425;
@@ -37,8 +37,8 @@ $(function() {
 			hideFeedbackBox();		
 	});
 	
-	feedbackBox.click(setTimeout(() => {
-		if(txtEmail.is(":focus") || txtMessage.is(":focus")){
+	feedbackBox.click(() => {
+		/*if(txtEmail.is(":focus") || txtMessage.is(":focus")){
 			txtEmail.val('click on txt');
 			toggleFbBoxPositionAbsolute(true);
 			positionFbBoxMobileShown(true);			
@@ -46,8 +46,8 @@ $(function() {
 			txtEmail.val('click on body');
 			toggleFbBoxPositionAbsolute(false);
 			positionFbBoxMobileShown(false);			
-		}			
-	}, 300));
+		}	*/		
+	});
 	
 	// this is triggered before resize due to delay
 /*	txtEmail.focus(() => {
@@ -69,7 +69,7 @@ $(function() {
 		screenWidth = $(window).width();
 		
 		if(screenWidth <= mobileWidthThreshold){
-			positionFbBoxMobileShown();	
+			positionFbBoxMobileShown(0);	
 			
 			feedbackHeaderText.show();					
 			feedbackBox.css('width', '100%');				
@@ -107,21 +107,28 @@ $(function() {
 		shown = false;
 	}
 	
-	function positionFbBoxMobileShown(assumeKeyboardShownIOS) {
-		var verticalMargin = (window.innerHeight - feedbackBox.height()) / 2;
+	function positionFbBoxMobileShown(virtualKeyboardHeight) {
+		//var verticalMargin = (window.innerHeight - feedbackBox.height() - virtualKeyboardHeight) / 2;
+		var verticalMargin = 3;
 		
 		txtMessage.val('window.innerHeight: ' + window.innerHeight
+		+'\navailHeight: ' + window.screen.availHeight
 		+'\nfeedbackBox.height(): ' + feedbackBox.height()
 		+'\nverticalMargin: ' + verticalMargin);
 		txtMessage.val(txtMessage.val() + '\nPosition: ' + feedbackBox.css('position'));
 		
-		if (navigator.userAgent.match(/(iPod|iPhone)/) && assumeKeyboardShownIOS){
+		/*if (navigator.userAgent.match(/(iPod|iPhone)/) && assumeKeyboardShownIOS){
 			// 270 is the best assumption we can make of the virtual keyboard height
 			// home info: https://medium.com/@im_rahul/safari-and-position-fixed-978122be5f29 	
 			verticalMargin -= 270 / 2;
-		}
+		}*/	
+		
+		/*if(!txtEmail.is(":focus") && !txtMessage.is(":focus"))
+			toggleFbBoxPositionAbsolute(true);
+		else
+			toggleFbBoxPositionAbsolute(false);*/
 										
-		feedbackBox.css('top', verticalMargin + 'px');
+		feedbackBox.css('top', verticalMargin + 'rem');
 		feedbackBox.css('left', '0');
 		feedbackBox.css('bottom', 'auto');
 	}
@@ -133,19 +140,21 @@ $(function() {
 		if(shown){
 			if(!txtEmail.is(":focus") && !txtMessage.is(":focus"))
 				hideFeedbackBox();
+			else if(screenWidth <= mobileWidthThreshold)
+				positionFbBoxMobileShown(0);
 		}else{
 			if(screenWidth <= mobileWidthThreshold)
 				feedbackHeaderText.hide();	
 			else
 				feedbackHeaderText.show();		
 		}
-					
-		closedBottomHeight = (-feedbackBody.outerHeight());	
-		feedbackBox.css('bottom', closedBottomHeight);	
-		
-		//txtEmail.val('resize');
-		
-		//console.log('2. shown? ' + shown);
+				
+				
+		if(!txtEmail.is(":focus") && !txtMessage.is(":focus") && 
+			(screenWidth > mobileWidthThreshold))	{
+			closedBottomHeight = (-feedbackBody.outerHeight());	
+			feedbackBox.css('bottom', closedBottomHeight);	
+		}	
 	}
 	
 	function debounce(func, interval) {
