@@ -17,6 +17,7 @@ $(function() {
 	var closedBottomHeight = (-feedbackBody.outerHeight());
 	
 	var shown = false;
+	var clickedOnFeedbackBody = false;
 	
 	// For feedback form to not be scroll-through on mobile devices 
 	feedbackBody.on('touchmove', function(e){
@@ -37,16 +38,11 @@ $(function() {
 			hideFeedbackBox();		
 	});
 	
-	feedbackBox.click(() => {
-		/*if(txtEmail.is(":focus") || txtMessage.is(":focus")){
-			txtEmail.val('click on txt');
-			toggleFbBoxPositionAbsolute(true);
-			positionFbBoxMobileShown(true);			
-		}else{
-			txtEmail.val('click on body');
-			toggleFbBoxPositionAbsolute(false);
-			positionFbBoxMobileShown(false);			
-		}	*/		
+	feedbackBody.click((e) => {
+		if($(e.target).is("input") || $(e.target).is("textarea"))
+			clickedOnFeedbackBody = false;
+		else
+			clickedOnFeedbackBody = true;
 	});
 	
 	// this is triggered before resize due to delay
@@ -113,7 +109,10 @@ $(function() {
 		
 		if(shown){			
 			if(!txtEmail.is(":focus") && !txtMessage.is(":focus"))
-				hideFeedbackBox();						
+				if(clickedOnFeedbackBody)
+					clickedOnFeedbackBody = false;
+				else
+					hideFeedbackBox();						
 		}
 				
 		if(!txtEmail.is(":focus") && !txtMessage.is(":focus") && 
