@@ -218,7 +218,7 @@ header input { /* SAVE button */
 	padding: 4px;
 }
 
-#feedbackBox #feedbackHeader span {
+#feedbackBox #feedbackHeader #headerText {
 	margin-left: 0.2rem;;
 }
 
@@ -244,6 +244,26 @@ header input { /* SAVE button */
 	margin-top: 1rem;
 	width: 80%;
 	height: 1rem;
+}
+
+#feedbackBox #feedbackHeader #closeButton{
+	display: none;
+	position: absolute;
+	right: 0;
+	margin-right: 0.5rem;
+	padding: 0 0.2rem;
+	font-size: 0.4rem;
+	background-color: rgba(0,0,0,0.1);
+	border-radius: 0.15rem;
+	cursor: pointer;
+}
+
+#feedbackBox #feedbackHeader #closeButton:hover{
+	background-color: rgba(0,0,0,0.2);
+}
+
+#feedbackBox.shown #feedbackHeader #closeButton{
+	display: inline;
 }
 
 #workflowContainer {
@@ -1279,12 +1299,23 @@ body, html {
 		height: 1.2rem;
 	}
 	
-	#feedbackBox #feedbackHeader span{
+	#feedbackBox #feedbackHeader #headerText{
 		display: none;		
 	}
 	
-	#feedbackBox.shown #feedbackHeader span{
+	#feedbackBox.shown #feedbackHeader #headerText{
 		display: inline;		
+	}
+	
+	#feedbackBox #feedbackHeader #closeButton{
+		margin-right: 1rem;
+		font-size: 0.7rem;	
+		padding: 0 0.4rem;
+		border-radius: 0.3rem;
+	}
+	
+	#feedbackBox.shown #feedbackHeader #closeButton{
+		display: inline;
 	}
 	
 	#promoContainer{

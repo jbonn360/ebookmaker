@@ -8,7 +8,7 @@ $(function() {
 	var mainContainer = $('#mainContainer');
 	var feedbackBox = $('#feedbackBox');
 	var feedbackHeader = $('#feedbackBox #feedbackHeader');	
-	var feedbackHeaderText = $('#feedbackBox #feedbackHeader span');	
+	var feedbackHeaderText = $('#feedbackBox #feedbackHeader #headerText');	
 	var feedbackBody = $('#feedbackBox #feedbackBody');
 	
 	var txtEmail = feedbackBody.find('#txtFbEmail');
@@ -66,8 +66,7 @@ $(function() {
 	} 
 	
 	function showFeedbackBox(){
-		screenWidth = $(window).width();
-		
+		screenWidth = $(window).width();		
 		feedbackBox.addClass('shown');	
 		
 		if(screenWidth <= mobileWidthThreshold){
@@ -86,12 +85,12 @@ $(function() {
 	
 	function hideFeedbackBox(){		
 		screenWidth = $(window).width();		
-		closedBottomHeight = (-feedbackBody.outerHeight());
-		
+		closedBottomHeight = (-feedbackBody.outerHeight());		
 		feedbackBox.removeClass('shown');
-		feedbackBox.removeAttr('style');
-		feedbackBody.removeAttr('style');
+		
+		feedbackBox.removeAttr('style');		
 		mainContainer.removeAttr('style');	
+		/*feedbackBody.removeAttr('style');*/
 		
 		// Add some delay so we don't activate any components like buttons 
 		// by mistake when tapping out
