@@ -131,7 +131,7 @@ header #headerMid #loadSpinner {
 	}
 }
 
-header input { /* SAVE button */
+header .headerButton { /* SAVE button */
 	grid-area: headerRight;
 	justify-self: end;
 	align-self: end;
@@ -146,6 +146,12 @@ header input { /* SAVE button */
 	font-weight: 500;
 	border: none;
 	cursor: pointer;
+}
+
+header #btnDonate {
+	font-size: 0.7rem;
+	width: auto;
+	background-color: #ffea00;
 }
 
 /* General */
@@ -1086,7 +1092,7 @@ body, html {
 }
 
 /* Phone and smaller ------------------------------- */
-@media ( max-width : 425px) {
+@media ( max-width : 426px) {
 	body, html {
 		/* font-size: calc(12px + 1.2vh); */
 		font-size: 16px;
