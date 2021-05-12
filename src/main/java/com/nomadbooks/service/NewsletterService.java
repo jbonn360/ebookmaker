@@ -42,7 +42,8 @@ public class NewsletterService {
 	public boolean subscribeUser(@NotEmpty @Email String email, @NotEmpty String updateCriterion) {
 		final JSONObject userData = new JSONObject();
 		userData.put("email_address", email);
-		userData.put("status_if_new", MailchimpAPIConst.ADD_CONTACT_STATUS_SUBSCRIBED);
+		//userData.put("status_if_new", MailchimpAPIConst.ADD_CONTACT_STATUS_SUBSCRIBED);
+		userData.put("status_if_new", MailchimpAPIConst.ADD_CONTACT_STATUS_PENDING);
 		
 		final JSONObject mergeFieldsData = new JSONObject();
 		// UPDTCRITON = custom user field name in MailChimp
