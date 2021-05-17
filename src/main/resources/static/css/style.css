@@ -131,10 +131,15 @@ header #headerMid #loadSpinner {
 	}
 }
 
-header .headerButton { /* SAVE button */
+header #headerRight {
+	position: relative;
+	display: flex;
+	flex-direction: row;
+	justify-content: flex-end;
+}
+
+header #headerRight #btnSave {
 	grid-area: headerRight;
-	justify-self: end;
-	align-self: end;
 	width: 4em;
 	height: 2em;
 	background-color: #F78536;
@@ -145,13 +150,34 @@ header .headerButton { /* SAVE button */
 	font-size: 20px;
 	font-weight: 500;
 	border: none;
-	cursor: pointer;
+	cursor: pointer;	
 }
 
-header #btnDonate {
-	font-size: 0.7rem;
-	width: auto;
-	background-color: #ffea00;
+header #headerRight #donateForm {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: row;
+	justify-content: flex-end;
+	align-items: flex-end;
+	margin: 0;
+	padding-bottom: 2px;
+}
+
+#donateForm > #btnDonate {
+	/* width: 5rem; */
+	height: 2em;
+	margin: 0;
+	padding: 0 0.5rem;
+	/* background-color: #fff987; */
+/* 	background-color: #FFF037; */
+	background-color: #fff361;
+	color: rgba(18, 45, 66, 1);
+	font-size: 0.6rem;
+}
+
+#donateForm > #btnDonate:hover {
+	background-color: #ffef33 !important;
 }
 
 /* General */
@@ -408,6 +434,7 @@ header #btnDonate {
 #dropBox #message {
 	width: 80%;
 	text-align: center;
+	font-size: 0.9rem;
 	/* padding: 2rem 0 2rem; */
 }
 
