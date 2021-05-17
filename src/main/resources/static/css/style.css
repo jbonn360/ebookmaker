@@ -101,9 +101,6 @@ header #headerMid #loadSpinner {
 	margin-left: 8px;
 	margin-right: -24px;
 	position: relative;
-	/* border: 2px solid rgba(255, 255, 255, 0.5); */
-	/* border-top: 3px solid rgba(255, 255, 255, 0.8); */
-	/* border: 3px solid rgba(8, 244, 252, 0.2);*/
 	border: 2px solid #3E6B89;
 	border-top: 2px solid rgba(255, 255, 255, 0.9);
 	border-radius: 50%;
@@ -794,28 +791,6 @@ header #headerRight #donateForm {
 	width: 90%;
 }
 
-@media ( max-width : 425px) {
-	#promoContainer {
-		margin-top: 8rem;
-	}
-	
-	#promoContainer .promoRow {
-		flex-direction: column;
-		justify-content: flex-start;
-	}
-	#promoContainer .promoRow:nth-child(2) {
-		flex-direction: column-reverse;
-		justify-content: flex-end;
-	}
-	#promoContainer .promoText, #promoContainer .promoImage {
-		width: 100%;
-	}
-	
-	#promoContainer .promoText {
-		margin-top: 0.5rem;
-	}
-}
-
 /* Workbench */
 #workspaceMain {
 	display: grid;
@@ -1005,16 +980,16 @@ body, html {
 
 /* ----------------------------------- Responsiveness ---------------------------------------- */
 
-@media( min-width: 1800px){
+@media only screen and ( min-width: 1800px ){
 	#feedbackBox{
 		right: 10%;
 	}
 }
 
 /* Tablet ----------------------------------------- */
-@media ( max-width : 768px) {
+@media only screen and ( max-width : 768px ) {
 	body, html {
-		font-size: calc(12px + 0.8vh);
+		font-size: calc(12px + 0.8vh);		
 	}
 	header {
 		grid-template-columns: 1fr 1fr 1fr;
@@ -1118,10 +1093,11 @@ body, html {
 }
 
 /* Phone and smaller ------------------------------- */
-@media ( max-width : 426px) {
+@media only screen and ( max-width : 426px) {
 	body, html {
 		/* font-size: calc(12px + 1.2vh); */
 		font-size: 16px;
+		/* background-color: red; */
 	}
 	#mainContainer {
 		grid-template-rows: 25px auto;
@@ -1352,10 +1328,27 @@ body, html {
 	
 	#promoContainer{
 		order: 4;
+		margin-top: 8rem;
+	}
+	
+	#promoContainer .promoRow {
+		flex-direction: column;
+		justify-content: flex-start;
+	}
+	#promoContainer .promoRow:nth-child(2) {
+		flex-direction: column-reverse;
+		justify-content: flex-end;
+	}
+	#promoContainer .promoText, #promoContainer .promoImage {
+		width: 100%;
+	}
+	
+	#promoContainer .promoText {
+		margin-top: 0.5rem;
 	}
 }
 
-@media ( max-width : 300px) {
+@media only screen and ( max-width : 300px) {
 	#dropBox .dropBoxButton {
 		font-size: 1rem;
 		padding: 0 1rem;
