@@ -19,6 +19,10 @@ $(function() {
 	var shown = false;
 	var clickedOnFeedbackBody = false;
 	
+	var isWorkbench = isWorkbench();
+	
+	console.log(isWorkbench);
+	
 	// For feedback form to not be scroll-through on mobile devices 
 	feedbackBody.on('touchmove', function(e){
 		e.preventDefault();
@@ -52,6 +56,16 @@ $(function() {
 		toggleFbBoxPositionAbsolute(true);
 		//txtEmail.val('focus');
 	});*/
+	
+	function isWorkbench(){
+		var bodyId = body.attr('id');
+	
+		if(bodyId)
+			if(bodyId == 'workbench')
+				return true;
+		
+		return false;
+	}
 	
 	function toggleFbBoxPositionAbsolute(status){
 		if(status){
