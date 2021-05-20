@@ -31,29 +31,32 @@
 			<!-- <div class="logo">NomadBooks.io</div> -->
 			<a href="/" class="logo">eBookMaker.io</a>
 			<div id="headerMid"></div>
-			<!-- <input id="btnDonate" class="headerButton" type="submit" value="Support the Project" /> -->
-			<div id="headerRight" th:insert="fragments/donateButton.html"></div>
+			<th:block th:if="${@environment.getProperty('app.donate.show-button') eq 'true'}">
+				<div id="headerRight" th:insert="fragments/donateButton.html"></div>
+			</th:block>			
 		</header>
 		<main>
 			<div id="homeContentContainer">
-				<div id="newsLetterContainer">
-					<!-- <h3>eBookMaker Newsletter</h3> -->
-					<div id="newsLetterBody">
-						<span>Get an email about 
-							<select id="newsLetterUpdateCriterion" class="whiteBorderDDL">
-								<option selected="selected">major</option>
-								<option>all</option>								
-							</select> 
-						new features and updates.</span>
-						<div>
-							<input type="text" id='txtNewsLetterEmail' class="whiteBorderTextBox" 
-							placeholder="Email address" onclick="removeAnyValidationMsg(this.id)"><br/>
-							<div id="btnSubscribe" class="orangeButton" onclick="addNewsLetterContact()">
-								<span>Subscribe</span>
-							</div>
-						</div>				
-					</div>			
-				</div>
+				<th:block th:if="${@environment.getProperty('app.newsletter.show-subscribe-section') eq 'true'}">
+					<div id="newsLetterContainer">
+						<!-- <h3>eBookMaker Newsletter</h3> -->
+						<div id="newsLetterBody">						
+							<span>Get an email about 
+								<select id="newsLetterUpdateCriterion" class="whiteBorderDDL">
+									<option selected="selected">major</option>
+									<option>all</option>								
+								</select> 
+							new features and updates.</span>
+							<div>
+								<input type="text" id='txtNewsLetterEmail' class="whiteBorderTextBox" 
+								placeholder="Email address" onclick="removeAnyValidationMsg(this.id)"><br/>
+								<div id="btnSubscribe" class="orangeButton" onclick="addNewsLetterContact()">
+									<span>Subscribe</span>
+								</div>
+							</div>				
+						</div>			
+					</div>
+				</th:block>	
 				<div id="dropBox" class="noselect">
 					<div id="message">
 						<span>eBook Maker lets you turn scanned pdf documents into
