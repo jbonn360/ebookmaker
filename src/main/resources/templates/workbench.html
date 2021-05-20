@@ -23,11 +23,12 @@
 </head>
 
 <body id="workbench">
-	<div id='feedbackButtonVertical' class='orangeButton'>		
-		<img src="/img/noun_feedback_2044720.svg" />	
-	</div>
-	<div id="feedbackBox" th:insert="fragments/feedbackBox.html"></div>	
-	
+	<th:block th:if="${@environment.getProperty('app.feedback.allow-submissions') eq 'true'}">
+		<div id='feedbackButtonVertical' class='orangeButton'>		
+			<img src="/img/noun_feedback_2044720.svg" />	
+		</div>
+		<div id="feedbackBox" th:insert="fragments/feedbackBox.html"></div>	
+	</th:block>	
 	<div id='mainContainer' class='middle'>
 		<header>
 			<a href="/" class="logo">eBookMaker.io</a> 

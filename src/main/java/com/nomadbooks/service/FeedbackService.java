@@ -15,6 +15,9 @@ public class FeedbackService {
 	private final EmailService emailService;
 	private final FeedbackRepository feedbackRepo;
 	private final FeedbackSpamFilter spamFilter;
+	
+	@Value("${app.feedback.allow-submissions}")
+	private boolean ALLOW_SUBMISSIONS;
 
 	@Value("${app.feedback.notification-recipient}")
 	private String EMAIL_NOTIFICATION_RECIPIENT;
@@ -30,6 +33,9 @@ public class FeedbackService {
 	}
 
 	public boolean processFeedback(final FeedbackSubmission feedback, final String ipAddress) {
+		if(!ALLOW_SUBMISSIONS)
+			return false;
+		
 		// validate not spam (limit submissions per hour by ip)
 		if (!spamFilter.isSpam(ipAddress)) {
 			// save in database

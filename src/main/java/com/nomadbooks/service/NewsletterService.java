@@ -23,6 +23,9 @@ import okhttp3.Response;
 
 @Service
 public class NewsletterService {
+	@Value("${app.newsletter.allow-subscriptions}")
+	private boolean ALLOW_SUBSCRIPTIONS;
+	
 	@Value("${app.mailchimp.api.key}")
 	private String MAILCHIMP_API_KEY;
 
@@ -40,6 +43,9 @@ public class NewsletterService {
 	}
 
 	public boolean subscribeUser(@NotEmpty @Email String email, @NotEmpty String updateCriterion) {
+		if(!ALLOW_SUBSCRIPTIONS)
+			return false;
+		
 		final JSONObject userData = new JSONObject();
 		userData.put("email_address", email);
 		//userData.put("status_if_new", MailchimpAPIConst.ADD_CONTACT_STATUS_SUBSCRIBED);

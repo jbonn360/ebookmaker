@@ -25,7 +25,9 @@
 
 </head>
 <body>
-	<div id="feedbackBox" th:insert="fragments/feedbackBox.html"></div>
+	<th:block th:if="${@environment.getProperty('app.feedback.allow-submissions') eq 'true'}">
+		<div id="feedbackBox" th:insert="fragments/feedbackBox.html"></div>
+	</th:block>
 	<div id='mainContainer' class='middle'>
 		<header>
 			<!-- <div class="logo">NomadBooks.io</div> -->
@@ -37,9 +39,8 @@
 		</header>
 		<main>
 			<div id="homeContentContainer">
-				<th:block th:if="${@environment.getProperty('app.newsletter.show-subscribe-section') eq 'true'}">
+				<th:block th:if="${@environment.getProperty('app.newsletter.allow-subscriptions') eq 'true'}">
 					<div id="newsLetterContainer">
-						<!-- <h3>eBookMaker Newsletter</h3> -->
 						<div id="newsLetterBody">						
 							<span>Get an email about 
 								<select id="newsLetterUpdateCriterion" class="whiteBorderDDL">
