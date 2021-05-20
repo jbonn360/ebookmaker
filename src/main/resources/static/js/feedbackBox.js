@@ -6,6 +6,8 @@ $(function() {
 	
 	var body = $('body');
 	var mainContainer = $('#mainContainer');
+	
+	var feedbackButtonVertical = $('#feedbackButtonVertical');
 	var feedbackBox = $('#feedbackBox');
 	var feedbackHeader = $('#feedbackBox #feedbackHeader');	
 	var feedbackHeaderText = $('#feedbackBox #feedbackHeader #headerText');	
@@ -35,11 +37,23 @@ $(function() {
 		}			
 	});
 	
+	feedbackButtonVertical.click(() => {
+		if(!shown){
+			showFeedbackBox();
+			feedbackButtonVertical.hide();
+		}			
+	});
+	
 	feedbackHeader.click(function() {
 		if(!shown)				
 			showFeedbackBox();
-		else
-			hideFeedbackBox();		
+		else {
+			hideFeedbackBox();	
+			
+			if(isWorkbench)
+				feedbackButtonVertical.show();
+		}
+				
 	});
 	
 	feedbackBody.click((e) => {
@@ -48,14 +62,6 @@ $(function() {
 		else
 			clickedOnFeedbackBody = true;
 	});
-	
-	// this is triggered before resize due to delay
-/*	txtEmail.focus(() => {
-		//console.log('focus');
-		positionFbBoxMobileShown();
-		toggleFbBoxPositionAbsolute(true);
-		//txtEmail.val('focus');
-	});*/
 	
 	function isWorkbench(){
 		var bodyId = body.attr('id');
@@ -78,6 +84,9 @@ $(function() {
 	function showFeedbackBox(){
 		screenWidth = $(window).width();		
 		feedbackBox.addClass('shown');	
+		
+		if(isWorkbench)
+			feedbackBox.show();
 		
 		if(screenWidth <= mobileWidthThreshold){
 			//positionFbBoxMobileShown(0);	
@@ -115,6 +124,10 @@ $(function() {
 			feedbackBox.css('bottom', 0);			
 			feedbackBox.animate({bottom: closedBottomHeight},'fast', null);
 		}		
+		
+		if(isWorkbench)
+			feedbackBox.hide();
+		
 		shown = false;
 	}
 	
@@ -125,8 +138,12 @@ $(function() {
 			if(!txtEmail.is(":focus") && !txtMessage.is(":focus"))
 				if(clickedOnFeedbackBody)
 					clickedOnFeedbackBody = false;
-				else
-					hideFeedbackBox();						
+				else{
+					hideFeedbackBox();		
+					
+					if(isWorkbench)
+						feedbackButtonVertical.show();
+				}									
 		}
 				
 		if(!txtEmail.is(":focus") && !txtMessage.is(":focus") && 

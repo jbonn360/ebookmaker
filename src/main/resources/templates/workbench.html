@@ -23,9 +23,10 @@
 </head>
 
 <body id="workbench">
-	<div id='verticalFeedbackButton' class='orangeButton'>		
+	<div id='feedbackButtonVertical' class='orangeButton'>		
 		<img src="/img/noun_feedback_2044720.svg" />	
 	</div>
+	<div id="feedbackBox" th:insert="fragments/feedbackBox.html"></div>	
 	
 	<div id='mainContainer' class='middle'>
 		<header>
@@ -41,7 +42,9 @@
 				
 			</div>
 			<div id="headerRight">
-				<input id="btnSave" type="submit" value="SAVE" />
+				<div id="btnSave" class="orangeButton">
+					<span>SAVE</span>
+				</div>
 			</div>			
 		</header>
 		<div id='workspaceMain'>
