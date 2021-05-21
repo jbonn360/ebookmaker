@@ -6,6 +6,7 @@ $(function() {
 	
 	var body = $('body');
 	var mainContainer = $('#mainContainer');
+	var workbenchControls = $('.wbControl');
 	
 	var feedbackButtonVertical = $('#feedbackButtonVertical');
 	var feedbackBox = $('#feedbackBox');
@@ -23,37 +24,32 @@ $(function() {
 	
 	var isWorkbench = isWorkbench();
 	
-	console.log(isWorkbench);
-	
 	// For feedback form to not be scroll-through on mobile devices 
 	feedbackBody.on('touchmove', function(e){
 		e.preventDefault();
 	});
 	
-	body.on('touchend', function(e){		
+	body.on('touchend', function(e){	
 		if(shown){
-			if($(feedbackBox).has(e.target).length < 1)			
-				setTimeout(() => hideFeedbackBox(), 100);			
+			if($(feedbackBox).has(e.target).length < 1)	{
+				setTimeout(() =>{ 
+					hideFeedbackBox();							
+				}, 100);					
+			}								
 		}			
 	});
 	
+	// Used in workbench to save space 
 	feedbackButtonVertical.click(() => {
-		if(!shown){
+		if(!shown)
 			showFeedbackBox();
-			feedbackButtonVertical.hide();
-		}			
 	});
 	
 	feedbackHeader.click(function() {
 		if(!shown)				
 			showFeedbackBox();
-		else {
-			hideFeedbackBox();	
-			
-			if(isWorkbench)
-				feedbackButtonVertical.show();
-		}
-				
+		else
+			hideFeedbackBox();			
 	});
 	
 	feedbackBody.click((e) => {
@@ -61,6 +57,17 @@ $(function() {
 			clickedOnFeedbackBody = false;
 		else
 			clickedOnFeedbackBody = true;
+	});
+	
+	$('#btnFbSubmit').click(function() {
+		var email = $('#txtFbEmail').val();
+		var message = $('#txtFbMessage').val();
+		
+		$.post('/feedback', {email: email, message: message}, function(data){
+			if(data == true){
+				console.log('Thanks for your feedback!');
+			}			
+		}, 'json');
 	});
 	
 	function isWorkbench(){
@@ -73,29 +80,19 @@ $(function() {
 		return false;
 	}
 	
-	function toggleFbBoxPositionAbsolute(status){
-		if(status){
-			feedbackBox.css('position', 'absolute');
-		}else{
-			feedbackBox.css('position', 'fixed');			
-		}
-	} 
-	
 	function showFeedbackBox(){
 		screenWidth = $(window).width();		
 		feedbackBox.addClass('shown');	
 		
-		if(isWorkbench)
+		if(isWorkbench) {
 			feedbackBox.show();
+			feedbackButtonVertical.hide();
+		}			
 		
 		if(screenWidth <= mobileWidthThreshold){
-			//positionFbBoxMobileShown(0);	
-					
-			//feedbackHeaderText.show();					
-			/*feedbackBox.css('width', '100%');	*/			
-			
 			mainContainer.css('filter', 'blur(10px)');
-			mainContainer.css('pointer-events', 'none');			
+			mainContainer.css('pointer-events', 'none');	
+			setWorkbenchControlsPointerEvents('none');
 		}else
 			feedbackBox.animate({bottom: '0'},'fast', null);
 		
@@ -109,26 +106,32 @@ $(function() {
 		
 		feedbackBox.removeAttr('style');		
 		mainContainer.removeAttr('style');	
-		/*feedbackBody.removeAttr('style');*/
+		setWorkbenchControlsPointerEvents('auto');	
 		
-		// Add some delay so we don't activate any components like buttons 
-		// by mistake when tapping out
-		if(screenWidth <= mobileWidthThreshold)	{			
-			//feedbackHeaderText.hide();				
+		if(screenWidth <= mobileWidthThreshold)	{						
 		}	
 		else{									
-			//feedbackHeaderText.show();		
-			
 			// Reset bottom to '0' before bringing it downward in case this
 			// is a direct resize from mobile mode to desktop mode 
 			feedbackBox.css('bottom', 0);			
 			feedbackBox.animate({bottom: closedBottomHeight},'fast', null);
 		}		
 		
-		if(isWorkbench)
+		if(isWorkbench) {
 			feedbackBox.hide();
+			feedbackButtonVertical.show();
+		}			
 		
 		shown = false;
+	}
+	
+	// Need to handle button pointer events separately from mainContainer
+	function setWorkbenchControlsPointerEvents(mode){
+		if(isWorkbench){
+			for(var i = 0; i < workbenchControls.length; i++){
+				$(workbenchControls[i]).css('pointer-events', mode);
+			}	
+		}				
 	}
 	
 	function rePositionFbBoxBottom() {
@@ -140,9 +143,6 @@ $(function() {
 					clickedOnFeedbackBody = false;
 				else{
 					hideFeedbackBox();		
-					
-					if(isWorkbench)
-						feedbackButtonVertical.show();
 				}									
 		}
 				
@@ -164,15 +164,4 @@ $(function() {
 	        }, interval);
 	    };
 	}
-	
-	$('#btnFbSubmit').click(function() {
-		var email = $('#txtFbEmail').val();
-		var message = $('#txtFbMessage').val();
-		
-		$.post('/feedback', {email: email, message: message}, function(data){
-			if(data == true){
-				console.log('Thanks for your feedback!');
-			}			
-		}, 'json');
-	});
 });
