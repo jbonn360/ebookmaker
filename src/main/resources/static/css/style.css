@@ -909,37 +909,11 @@ body, html {
 	position: relative;
 }
 
-#workspace canvas, #overlay {
-	position: absolute;
-}
-
-#workspace #overlay {
-	pointer-events: none;
-	/* Only supported by Firefox 3.6+, Chrome and Safari, allows clicks through overlay TODO: find equivalent for IE*/
-	width: 100%;
-	height: 100%;
-	display: grid;
-	grid-template-columns: auto 100px auto;
-	grid-template-rows: auto 90% auto;
-}
-
 #workspace canvas {
+	position: absolute;
 	width: 100%;
 	height: 100%;
 	float: left;
-}
-
-/* The actual overlay - What we DONT want of the page */
-#workspace #overlay>* {
-	background-color: rgba(18, 45, 66, 0.3);
-}
-
-/* The view port - What we DO want of the page */
-#workspace #viewPort {
-	grid-column: 2;
-	grid-row: 2;
-	background-color: rgba(245, 245, 245, 0);
-	border: 2px dashed black;
 }
 
 #workspace #controlsOverlay {
@@ -965,7 +939,9 @@ body, html {
 	text-decoration: inherit;
 }
 
-#workspace #controlsOverlay a, input, button {
+#workspace #controlsOverlay a, 
+#workspace #controlsOverlay input, 
+#workspace #controlsOverlay button {
 	pointer-events: auto;
 }
 

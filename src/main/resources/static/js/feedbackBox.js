@@ -34,7 +34,7 @@ $(function() {
 			if($(feedbackBox).has(e.target).length < 1)	{
 				setTimeout(() =>{ 
 					hideFeedbackBox();							
-				}, 100);					
+				}, 150);					
 			}								
 		}			
 	});
