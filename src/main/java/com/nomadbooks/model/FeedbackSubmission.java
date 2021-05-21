@@ -19,6 +19,7 @@ public class FeedbackSubmission {
 
 	@NotBlank
 	@Email
+	@Size(max = 100)
 	private String emailAddress;
 
 	@NotBlank

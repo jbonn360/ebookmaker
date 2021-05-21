@@ -287,7 +287,8 @@ footer a {
 
 #feedbackBox input, textarea {
 	width: 100%;
-	font-size: 0.5rem;
+	font-size: 0.6rem;
+	font-family: inherit;
 }
 
 #feedbackBox textarea {
@@ -298,9 +299,10 @@ footer a {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	justify-items: center;
+	justify-content: center;
 	padding: 0 1rem;
-	margin-top: 1rem;
+	/* margin-top: 1rem; */
+	margin-top: 0.3rem;
 	width: 80%;
 	height: 1rem;
 }
@@ -323,6 +325,13 @@ footer a {
 
 #feedbackBox.shown #feedbackHeader #closeButton{
 	display: inline;
+}
+
+#feedbackBox #feedbackBody #lblStatusContainer {
+	text-align: center;	
+	margin-top: 0.2rem;
+	height: 0.8rem;
+	font-size: 0.6rem;
 }
 
 #workflowContainer {

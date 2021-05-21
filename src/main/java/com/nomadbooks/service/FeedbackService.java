@@ -4,6 +4,7 @@ import java.time.format.DateTimeFormatter;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
 import org.springframework.stereotype.Service;
 
 import com.nomadbooks.model.FeedbackSpamFilter;
@@ -48,8 +49,13 @@ public class FeedbackService {
 			final String body = String.format("%s left the following message at %s:\n\n%s", feedback.getEmailAddress(),
 					submissionDTString, feedback.getMessage());
 			
-			emailService.sendSimpleMessage(EMAIL_NOTIFICATION_RECIPIENT, subject, body, EMAIL_NOTIFICATION_SENDER);
-
+			try {
+				emailService.sendSimpleMessage(EMAIL_NOTIFICATION_RECIPIENT, subject, body, EMAIL_NOTIFICATION_SENDER);
+			} catch(MailException e) {
+				System.out.println("Error occurred: " + e.getMessage());
+				return false;
+			}
+			
 			// log successful submission entry in spam filter
 			spamFilter.logFeedbackSubmission(ipAddress);
 

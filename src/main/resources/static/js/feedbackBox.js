@@ -13,6 +13,8 @@ $(function() {
 	var feedbackHeader = $('#feedbackBox #feedbackHeader');	
 	var feedbackHeaderText = $('#feedbackBox #feedbackHeader #headerText');	
 	var feedbackBody = $('#feedbackBox #feedbackBody');
+	var feedbackMsgLbl = $('#feedbackBox #lblStatus');
+	var feedbackSubmitButton = $('#feedbackBox #feedbackBody #btnFbSubmit')
 	
 	var txtEmail = feedbackBody.find('#txtFbEmail');
 	var txtMessage = feedbackBody.find('#txtFbMessage');
@@ -59,16 +61,83 @@ $(function() {
 			clickedOnFeedbackBody = true;
 	});
 	
-	$('#btnFbSubmit').click(function() {
-		var email = $('#txtFbEmail').val();
-		var message = $('#txtFbMessage').val();
+	feedbackSubmitButton.click(function() {		
+		var email = txtEmail.val();
+		var message = txtMessage.val();	
+		
+		if(!validateFields(email, message))			
+			return false;		
+		
+		toggleControlsEnabled(false);
 		
 		$.post('/feedback', {email: email, message: message}, function(data){
 			if(data == true){
-				console.log('Thanks for your feedback!');
-			}			
+				setSuccessMessage('Thanks for your feedback!');
+			} else
+				setErrorMessage('Something went wrong.');			
+			
 		}, 'json');
 	});
+	
+	function validateFields(email, message){
+		// not empty
+		if(email.length <= 0 || message.length <= 0){
+			setErrorMessage('Field(s) cannot be null.');
+			return false;
+		}			
+
+		// not too long
+		if(email.length > 100){
+			setErrorMessage('Email is longer than 100 characters.');
+			return false;
+		}		
+		if(message.length > 500){
+			setErrorMessage('Message is longer than 500 characters.');
+			return false;
+		}	
+		
+		// valid email
+		var emailRegex = /^\b[A-Z0-9._%-]+@[A-Z0-9.-]+\.[A-Z]{2,4}\b$/i;
+		if(!emailRegex.test(email)){
+			setErrorMessage('Invalid email.');
+			return false;
+		}			
+		
+		return true;
+	}
+	
+	function toggleControlsEnabled(mode){
+		if(mode){
+			txtEmail.removeAttr('disabled');
+			txtMessage.removeAttr('disabled');
+			
+			feedbackSubmitButton.removeAttr('disabled');
+			feedbackSubmitButton.on('click');		
+			feedbackSubmitButton.removeAttr('style');	
+		}else{
+			txtEmail.attr('disabled', 'disabled');
+			txtMessage.attr('disabled', 'disabled');
+			
+			feedbackSubmitButton.attr('disabled', 'disabled');
+			feedbackSubmitButton.off('click');
+			feedbackSubmitButton.css('opacity', '0.6');
+		}
+	}
+	
+	function setSuccessMessage(message){
+		/*feedbackMsgLbl.addClass('validationSuccess');*/
+		feedbackMsgLbl.html(message);
+	}
+	
+	function setErrorMessage(message){
+		feedbackMsgLbl.addClass('validationError');
+		feedbackMsgLbl.html(message);
+	}
+	
+	function resetStatusLabel(){
+		feedbackMsgLbl.removeClass('validationError');
+		feedbackMsgLbl.html('');
+	}
 	
 	function isWorkbench(){
 		var bodyId = body.attr('id');
@@ -83,6 +152,9 @@ $(function() {
 	function showFeedbackBox(){
 		screenWidth = $(window).width();		
 		feedbackBox.addClass('shown');	
+		
+		//feedbackMsgLbl.html('');
+		//toggleControlsEnabled(true);
 		
 		if(isWorkbench) {
 			feedbackBox.show();
@@ -103,6 +175,10 @@ $(function() {
 		screenWidth = $(window).width();		
 		closedBottomHeight = (-feedbackBody.outerHeight());		
 		feedbackBox.removeClass('shown');
+		
+		//feedbackMsgLbl.html('');
+		resetStatusLabel();
+		toggleControlsEnabled(true);
 		
 		feedbackBox.removeAttr('style');		
 		mainContainer.removeAttr('style');	
