@@ -19,7 +19,7 @@ public class EmailService {
 		message.setSubject(subject);
 		message.setText(body);
 
-		if (from != null)
+		if (from != null && !from.isBlank())
 			message.setFrom(from);
 
 		emailSender.send(message);

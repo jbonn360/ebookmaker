@@ -1,6 +1,6 @@
 <form id="donateForm" action="https://www.paypal.com/donate" method="post" target="_top">
 	<input type="hidden" name="hosted_button_id" th:value="${@environment.getProperty('app.donate.paypal.button-id')}" />
 	<input id="btnDonate" class="orangeButton" type="submit" value="❤️  Support the Project"
-		name="submit" title="Help me cover server costs via PayPal."
+		name="submit" title="Help me cover server costs."
 		alt="Donate with PayPal button" />
 </form>
