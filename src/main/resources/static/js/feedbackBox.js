@@ -66,7 +66,7 @@ $(function() {
 		var message = txtMessage.val();	
 		
 		if(!validateFields(email, message))			
-			return false;		
+			return;
 
 		toggleControlsEnabled(false);
 		
@@ -75,6 +75,10 @@ $(function() {
 				txtEmail.val('');
 				txtMessage.val('');
 				setSuccessMessage('Thanks for your feedback!');
+				
+				setTimeout(() => {
+					hideFeedbackBox();
+				}, 1500);
 			} else
 				setErrorMessage('Something went wrong.');			
 			
@@ -125,7 +129,7 @@ $(function() {
 	}
 	
 	function setSuccessMessage(message){
-		/*feedbackMsgLbl.addClass('validationSuccess');*/
+		resetStatusLabel();
 		feedbackMsgLbl.html(message);
 	}
 	
@@ -135,7 +139,8 @@ $(function() {
 	}
 	
 	function resetStatusLabel(){
-		feedbackMsgLbl.removeClass('validationError');
+		console.log('removing class');
+		feedbackMsgLbl.removeClass();
 		feedbackMsgLbl.html('');
 	}
 	
