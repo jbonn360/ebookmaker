@@ -67,11 +67,13 @@ $(function() {
 		
 		if(!validateFields(email, message))			
 			return false;		
-		
+
 		toggleControlsEnabled(false);
 		
 		$.post('/feedback', {email: email, message: message}, function(data){
 			if(data == true){
+				txtEmail.val('');
+				txtMessage.val('');
 				setSuccessMessage('Thanks for your feedback!');
 			} else
 				setErrorMessage('Something went wrong.');			
@@ -111,15 +113,13 @@ $(function() {
 			txtEmail.removeAttr('disabled');
 			txtMessage.removeAttr('disabled');
 			
-			feedbackSubmitButton.removeAttr('disabled');
-			feedbackSubmitButton.on('click');		
+			feedbackSubmitButton.css('pointer-events', 'auto');	
 			feedbackSubmitButton.removeAttr('style');	
 		}else{
 			txtEmail.attr('disabled', 'disabled');
 			txtMessage.attr('disabled', 'disabled');
 			
-			feedbackSubmitButton.attr('disabled', 'disabled');
-			feedbackSubmitButton.off('click');
+			feedbackSubmitButton.css('pointer-events', 'none');	
 			feedbackSubmitButton.css('opacity', '0.6');
 		}
 	}
