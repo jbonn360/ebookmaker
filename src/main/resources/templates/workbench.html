@@ -14,9 +14,9 @@
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
 <script src="https://unpkg.com/konva@6.0.0/konva.min.js"></script>
 <script th:inline="javascript">
-		var pageImageData = [[${pages}]];
-		var overlaidPagesImageData = [[${overlaid}]];
-	</script>
+	var pageImageData = [[${pages}]];
+	var overlaidPagesImageData = [[${overlaid}]];
+</script>
 <script type="text/javascript" src="/js/workbench.js"></script>
 <script type="text/javascript" src="/js/feedbackBox.js"></script>
 <script type="module" src="https://spin.js.org/spin.js"></script>
@@ -48,7 +48,8 @@
 				</div>
 			</div>			
 		</header>
-		<div id='workspaceMain'>
+		<div id='workspaceMain'>		
+			<form id="pageLeaveDetector" hidden="true"></form>	
 			<aside>
 				<div id='scroll'>
 					<div id="overlaidPages" class='scrollPageContainer'>

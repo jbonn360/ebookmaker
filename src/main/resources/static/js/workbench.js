@@ -45,6 +45,8 @@ $(function() {
 	// viewport layer but we want the page image to appear below the layer. we do this by cloning 
 	// the invisible object to a back layer, making it visible, and keeping its transformations in sync.
 	var currentPage = initPageObject();
+	
+	var submittingForm = false;
 
 	// these must come AFTER page init
 	initAnchorLayer();		// top most layer - anchors here
@@ -66,6 +68,19 @@ $(function() {
 	initResetButton();
 
 	initSaveButton();
+	
+	window.addEventListener("beforeunload", function (e) {
+		if (submittingForm){
+			submittingForm = false;
+			return undefined;
+		}            
+		
+	    var confirmationMessage = 'It looks like you have been editing something. '
+	                            + 'If you leave before saving, your changes will be lost.';
+	
+	    (e || window.event).returnValue = confirmationMessage; //Gecko + IE
+	    return confirmationMessage; //Gecko + Webkit, Safari, Chrome etc.
+	});
 
 	goToCrop(currentCropNumber);
 
@@ -529,7 +544,8 @@ $(function() {
 				name: "workbenchData",
 				value: JSON.stringify(workbenchData)
 			}).appendTo(form);
-
+			
+			submittingForm = true;
 			form.appendTo('body').submit();
 		});
 	}
