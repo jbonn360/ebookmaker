@@ -75,8 +75,7 @@ $(function() {
 			return undefined;
 		}            
 		
-	    var confirmationMessage = 'It looks like you have been editing something. '
-	                            + 'If you leave before saving, your changes will be lost.';
+	    var confirmationMessage = 'Are you sure you\'d like to leave? Any modifications made will NOT be saved.';
 	
 	    (e || window.event).returnValue = confirmationMessage; //Gecko + IE
 	    return confirmationMessage; //Gecko + Webkit, Safari, Chrome etc.
