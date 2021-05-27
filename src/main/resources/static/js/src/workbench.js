@@ -67,21 +67,11 @@ $(function() {
 	initCropControls();
 	initTrashButton();
 	initResetButton();
-
+	
 	initSaveButton();
 	
-	window.addEventListener("beforeunload", function (e) {
-		if (submittingForm){
-			submittingForm = false;
-			return undefined;
-		}            
-		
-	    var confirmationMessage = 'Are you sure you\'d like to leave? Any modifications made will NOT be saved.';
+	initAreYouSurePrompt();
 	
-	    (e || window.event).returnValue = confirmationMessage; //Gecko + IE
-	    return confirmationMessage; //Gecko + Webkit, Safari, Chrome etc.
-	});
-
 	goToCrop(currentCropNumber);
 
 	//counter to keep track of the amount of high detail images
@@ -157,6 +147,20 @@ $(function() {
 			refreshCurrentPage();
 			$('#overlaidPages img').attr('src', data);
 			$('#loadSpinner').css('visibility', 'hidden');
+		});
+	}
+	
+	function initAreYouSurePrompt(){
+		window.addEventListener("beforeunload", function (e) {
+			if (submittingForm){
+				submittingForm = false;
+				return undefined;
+			}            
+			
+		    var confirmationMessage = 'Are you sure you\'d like to leave? Any modifications made will NOT be saved.';
+		
+		    (e || window.event).returnValue = confirmationMessage; //Gecko + IE
+		    return confirmationMessage; //Gecko + Webkit, Safari, Chrome etc.
 		});
 	}
 
