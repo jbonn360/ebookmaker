@@ -1,4 +1,6 @@
 $(function() {
+	// TODO: Remove me
+	TouchEmulator();
 	// // ------------------------------------------------ INIT VARIABLES -----------------------------------------------------------------
 	const ORANGE_COLOUR = "#F78536";
 
@@ -272,6 +274,43 @@ $(function() {
 
 		return pageObject;
 	}
+	
+	// initialises special gesture events on Konva object using a modded HammerJS script
+	function initTouchGestures(){
+		Konva.hitOnDragEnabled = true;
+      	Konva.captureTouchEventsEnabled = true;
+		// attach modified version of Hammer.js
+      	// "domEvents" property will allow triggering events on group
+      	// instead of "hammertime" instance
+		var hammertime = new Hammer(currentPage, { domEvents: true });
+		
+		// add rotate gesture
+		hammertime.get('rotate').set({ enable: true });
+		
+		//from: https://konvajs.org/docs/sandbox/Gestures.html
+		  var oldRotation = 0;
+	      var startScale = 0;
+	      
+	      currentPage.on('rotatestart', function (ev) {
+	        oldRotation = ev.evt.gesture.rotation;
+	        startScale = currentPage.scaleX();
+	        currentPage.stopDrag();
+	        currentPage.draggable(false);
+	      });
+	
+	      currentPage.on('rotate', function (ev) {
+	        var delta = oldRotation - ev.evt.gesture.rotation;
+	        currentPage.rotate(-delta);
+	        oldRotation = ev.evt.gesture.rotation;
+	        currentPage.scaleX(startScale * ev.evt.gesture.scale);
+	        currentPage.scaleY(startScale * ev.evt.gesture.scale);
+	      });
+	
+	      currentPage.on('rotateend rotatecancel', function (ev) {
+	        /*currentPage.to(Object.assign({}, originalAttrs));*/
+	        currentPage.draggable(true);
+	      });
+	}
 
 	// set the depth order of the layers
 	function setLayersZIndex() {
@@ -296,42 +335,6 @@ $(function() {
 		});
 
 		stage.findOne(anchorLayerSelector).add(transformer);
-	}
-	
-	// initialises special gesture events on Konva object using a modded HammerJS script
-	function initTouchGestures(){
-		Konva.hitOnDragEnabled = true;
-      	Konva.captureTouchEventsEnabled = true;
-		// attach modified version of Hammer.js
-      	// "domEvents" property will allow triggering events on group
-      	// instead of "hammertime" instance
-		var hammertime = new Hammer(currentPage, { domEvents: true });
-		
-		// add rotate gesture
-		hammertime.get('rotate').set({ enable: true });
-		
-		//from: https://konvajs.org/docs/sandbox/Gestures.html
-		  var oldRotation = 0;
-	      var startScale = 0;
-	      currentPage.on('rotatestart', function (ev) {
-	        oldRotation = ev.evt.gesture.rotation;
-	        startScale = currentPage.scaleX();
-	        currentPage.stopDrag();
-	        currentPage.draggable(false);
-	      });
-	
-	      currentPage.on('rotate', function (ev) {
-	        var delta = oldRotation - ev.evt.gesture.rotation;
-	        currentPage.rotate(-delta);
-	        oldRotation = ev.evt.gesture.rotation;
-	        currentPage.scaleX(startScale * ev.evt.gesture.scale);
-	        currentPage.scaleY(startScale * ev.evt.gesture.scale);
-	      });
-	
-	      currentPage.on('rotateend rotatecancel', function (ev) {
-	        /*currentPage.to(Object.assign({}, originalAttrs));*/
-	        currentPage.draggable(true);
-	      });
 	}
 
 	// --------------------------------------------------- JS INIT --------------------------------------------------------------
