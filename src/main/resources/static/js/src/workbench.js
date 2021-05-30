@@ -214,12 +214,14 @@ $(function() {
 		const pageClone = pageLayer.getChildren()[0];
 
 		pageClone.opacity(1);
-
+		//pageClone.on('rotationChange', () => console.log('nope'));
+ 
 		stage.add(pageLayer);
 
 		// keep the page image preview at the back in sync with 
 		// the actual, invisible placeholder on the front
-		currentPage.on('dragmove rotationChange scaleXChange scaleYChange', syncPagePreview);
+		//currentPage.on('dragmove rotationChange scaleXChange scaleYChange', debounce(syncPagePreview, 100));
+		currentPage.on('rotationChange', debounce(syncPagePreview, 100));
 	}
 
 	function initBackgroundLayer(bgRect) {
@@ -236,7 +238,7 @@ $(function() {
 		var pageObject = new Konva.Image({
 			id: pageSelector.slice(1),
 			draggable: true,
-			opacity: 0, // set opacity to 0 as we don't want this (front) page showing
+			opacity: 1, // set opacity to 0 as we don't want this (front) page showing
 		});
 
 		pageObject.on('mouseenter', function() {
@@ -253,6 +255,8 @@ $(function() {
 		});
 
 		pageObject.on('rotationChange', function() {
+			//console.log()
+			
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].rotation = pageObject.rotation();
@@ -279,6 +283,11 @@ $(function() {
 	function initTouchGestures(){
 		Konva.hitOnDragEnabled = true;
       	Konva.captureTouchEventsEnabled = true;
+
+		var transformer = stage.findOne(anchorLayerSelector).findOne(transformerSelector);
+		
+		//console.log(transformer);
+
 		// attach modified version of Hammer.js
       	// "domEvents" property will allow triggering events on group
       	// instead of "hammertime" instance
@@ -292,23 +301,28 @@ $(function() {
 	      var startScale = 0;
 	      
 	      currentPage.on('rotatestart', function (ev) {
+			console.log('rotatestart');
 	        oldRotation = ev.evt.gesture.rotation;
 	        startScale = currentPage.scaleX();
 	        currentPage.stopDrag();
 	        currentPage.draggable(false);
+			refreshCurrentPage();
 	      });
 	
-	      currentPage.on('rotate', function (ev) {
+	      currentPage.on('rotate', debounce(function (ev) {
+			console.log('rotate');
 	        var delta = oldRotation - ev.evt.gesture.rotation;
 	        currentPage.rotate(-delta);
 	        oldRotation = ev.evt.gesture.rotation;
 	        currentPage.scaleX(startScale * ev.evt.gesture.scale);
 	        currentPage.scaleY(startScale * ev.evt.gesture.scale);
-	      });
+			refreshCurrentPage();
+	      }, 5));
 	
 	      currentPage.on('rotateend rotatecancel', function (ev) {
 	        /*currentPage.to(Object.assign({}, originalAttrs));*/
 	        currentPage.draggable(true);
+			refreshCurrentPage();
 	      });
 	}
 
@@ -811,10 +825,30 @@ $(function() {
 
 		return aspectRatio;
 	}
+	
+	//TODO: Remove me
+	function debounce(func, interval) {
+	    var lastCall = -1;
+	    return function() {
+	        clearTimeout(lastCall);
+	        var args = arguments;
+	        var self = this;
+	        lastCall = setTimeout(function() {
+	            func.apply(self, args);
+	        }, interval);
+	    };
+	}
+
+	//END TODO
 
 	function syncPagePreview() {
 		const pageLayer = stage.findOne(pageLayerSelector);
 		const visiblePagePreview = pageLayer.findOne(pageSelector);
+		
+		//console.log('syncing...');		
+		//console.log(currentPage);
+		//console.log(currentPage.rotation());	
+		//debounce(() => consolelog());
 
 		visiblePagePreview.position(currentPage.position());
 		visiblePagePreview.rotation(currentPage.rotation());
@@ -833,7 +867,7 @@ $(function() {
 		// and making it visible
 		const pageLayer = stage.findOne(pageLayerSelector);
 		pageLayer.destroyChildren();
-		pageLayer.add(currentPage.clone({ opacity: 1 }));
+		pageLayer.add(currentPage.clone({ opacity: 0 })); // TODO: undo me
 
 		// reattach the transformer
 		var transformer = stage.findOne(anchorLayerSelector).findOne(transformerSelector);
