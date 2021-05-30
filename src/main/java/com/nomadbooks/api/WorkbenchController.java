@@ -6,6 +6,7 @@ import java.util.List;
 import javax.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -32,6 +33,12 @@ public class WorkbenchController {
 	private final DocumentProcessingService documentService;
 	private final DocumentPreviewService previewService;
 	private final Utils utils;
+	
+	@Value("${app.workbench.preview-image-ppi.init}")
+	private short previewInitPpi;
+	
+	@Value("${app.workbench.preview-image-ppi.final}")
+	private short previewFinalPpi;
 
 	@Autowired
 	public WorkbenchController(DocumentProcessingService documentService,
@@ -49,11 +56,9 @@ public class WorkbenchController {
 		if (pdfDocument == null)
 			return "redirect:/";
 
-		final short ppi = 16;
-
 		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK.value(), session);
 
-		final List<String> pagesImageData = previewService.getDocumentPagesImageData(documentService.getDocument(), ppi,
+		final List<String> pagesImageData = previewService.getDocumentPagesImageData(documentService.getDocument(), previewInitPpi,
 				null, null, isNewBook, true);
 		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPlaceholderImage();
 
@@ -69,9 +74,7 @@ public class WorkbenchController {
 	@ResponseBody
 	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
 			ModelMap modelMap) throws IOException {
-		final short ppi = 32;
-
-		return previewService.getDocumentPagesImageData(documentService.getDocument(), ppi, pageFrom, pageTo, false,
+		return previewService.getDocumentPagesImageData(documentService.getDocument(), previewFinalPpi, pageFrom, pageTo, false,
 				false);
 	}
 
