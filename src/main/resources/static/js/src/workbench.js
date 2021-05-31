@@ -250,27 +250,25 @@ $(function() {
 		});
 
 		pageObject.on('mouseup touchend', function() {
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x() - pageObject.offsetX();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y() - pageObject.offsetY();
 		});
 
 		pageObject.on('rotationChange', function() {
-			//console.log()
-			
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x() - pageObject.offsetX();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y() - pageObject.offsetY();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].rotation = pageObject.rotation();
 		});
 
 		pageObject.on('scaleXChange', function() {
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x() - pageObject.offsetX();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y() - pageObject.offsetY();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].scaleX = pageObject.scaleX();
 		});
 
 		pageObject.on('scaleYChange', function() {
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x() - pageObject.offsetX();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y() - pageObject.offsetX();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].scaleY = pageObject.scaleY();
 		});
 
@@ -285,8 +283,6 @@ $(function() {
       	Konva.captureTouchEventsEnabled = true;
 
 		var transformer = stage.findOne(anchorLayerSelector).findOne(transformerSelector);
-		
-		//console.log(transformer);
 
 		// attach modified version of Hammer.js
       	// "domEvents" property will allow triggering events on group
@@ -297,33 +293,46 @@ $(function() {
 		hammertime.get('rotate').set({ enable: true });
 		
 		//from: https://konvajs.org/docs/sandbox/Gestures.html
-		  var oldRotation = 0;
-	      var startScale = 0;
-	      
-	      currentPage.on('rotatestart', function (ev) {
-			console.log('rotatestart');
-	        oldRotation = ev.evt.gesture.rotation;
-	        startScale = currentPage.scaleX();
-	        currentPage.stopDrag();
-	        currentPage.draggable(false);
+		var oldRotation = 0;
+		var startScale = 0;
+      
+		currentPage.on('rotatestart', function (ev) {
+			oldRotation = ev.evt.gesture.rotation;
+			startScale = currentPage.scaleX();
+			currentPage.stopDrag();
+			currentPage.draggable(false);
 			refreshCurrentPage();
-	      });
+		});
 	
-	      currentPage.on('rotate', debounce(function (ev) {
-			console.log('rotate');
-	        var delta = oldRotation - ev.evt.gesture.rotation;
-	        currentPage.rotate(-delta);
-	        oldRotation = ev.evt.gesture.rotation;
-	        currentPage.scaleX(startScale * ev.evt.gesture.scale);
-	        currentPage.scaleY(startScale * ev.evt.gesture.scale);
+		currentPage.on('rotate', debounce(function (ev) {
+			// rotation
+			var delta = oldRotation - ev.evt.gesture.rotation;
+			
+			//console.log(currentPage.width());
+			
+			//currentPage.offsetX(currentPage.width() / 2);
+			//currentPage.offsetY(currentPage.height() / 2);
+			
+			currentPage.rotate(-delta);
+			
+			currentPage.offsetX(0);
+			currentPage.offsetY(0);
+			
+			//transformer.rotate(-delta);
+			oldRotation = ev.evt.gesture.rotation;
+			
+			// pinch zoom
+			currentPage.scaleX(startScale * ev.evt.gesture.scale);
+			currentPage.scaleY(startScale * ev.evt.gesture.scale);
+			
 			refreshCurrentPage();
-	      }, 5));
+		}, 5));
 	
-	      currentPage.on('rotateend rotatecancel', function (ev) {
-	        /*currentPage.to(Object.assign({}, originalAttrs));*/
+		currentPage.on('rotateend rotatecancel', function (ev) {
+			/*currentPage.to(Object.assign({}, originalAttrs));*/
 	        currentPage.draggable(true);
 			refreshCurrentPage();
-	      });
+		});
 	}
 
 	// set the depth order of the layers
@@ -449,7 +458,7 @@ $(function() {
 		// aspect ratio
 		result.width = result.image.width = result.height
 			/ naturalAspectRatio;
-
+		
 		return result;
 	}
 
@@ -884,15 +893,34 @@ $(function() {
 		var result = oldPage;
 
 		result.image(pageData.image);
+		
+		//console.log(pageData);
+		//console.log(pageData.crops[currentCropNumber].x);
+		//console.log(pageData.crops[currentCropNumber].width);
+		
+		//result.x(pageData.crops[currentCropNumber].x);
+		//result.y(pageData.crops[currentCropNumber].y);
+		
+		console.log(pageData.crops[currentCropNumber].x);
+		console.log(pageData.width);	
+		console.log(pageData.crops[currentCropNumber].x + ( pageData.width / 2));
 
-		result.x(pageData.crops[currentCropNumber].x);
-		result.y(pageData.crops[currentCropNumber].y);
+		result.x(pageData.crops[currentCropNumber].x + ( pageData.width / 2));
+		result.y(pageData.crops[currentCropNumber].y + ( pageData.height / 2));
+		
+		result.offsetX(pageData.width / 2 );
+		result.offsetY(pageData.height / 2 );
 
 		result.rotation(pageData.crops[currentCropNumber].rotation);
 
 		result.scaleX(pageData.crops[currentCropNumber].scaleX);
 		result.scaleY(pageData.crops[currentCropNumber].scaleY);
 
+		
+		
+		//console.log(result.width());
+		//console.log(result.height());
+		
 		return result;
 	}
 
