@@ -1,6 +1,7 @@
 $(function() {
 	// TODO: Remove me
 	TouchEmulator();
+	
 	// // ------------------------------------------------ INIT VARIABLES -----------------------------------------------------------------
 	const ORANGE_COLOUR = "#F78536";
 
@@ -72,7 +73,7 @@ $(function() {
 	
 	initSaveButton();
 	
-	initAreYouSurePrompt();
+	//initAreYouSurePrompt();
 	
 	goToCrop(currentCropNumber);
 
@@ -250,25 +251,26 @@ $(function() {
 		});
 
 		pageObject.on('mouseup touchend', function() {
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x() - pageObject.offsetX();
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y() - pageObject.offsetY();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 		});
 
 		pageObject.on('rotationChange', function() {
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x() - pageObject.offsetX();
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y() - pageObject.offsetY();
+			console.log('rotationChange');
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].rotation = pageObject.rotation();
 		});
 
 		pageObject.on('scaleXChange', function() {
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x() - pageObject.offsetX();
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y() - pageObject.offsetY();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].scaleX = pageObject.scaleX();
 		});
 
 		pageObject.on('scaleYChange', function() {
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x() - pageObject.offsetX();
-			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y() - pageObject.offsetX();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
+			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].scaleY = pageObject.scaleY();
 		});
 
@@ -282,8 +284,6 @@ $(function() {
 		Konva.hitOnDragEnabled = true;
       	Konva.captureTouchEventsEnabled = true;
 
-		var transformer = stage.findOne(anchorLayerSelector).findOne(transformerSelector);
-
 		// attach modified version of Hammer.js
       	// "domEvents" property will allow triggering events on group
       	// instead of "hammertime" instance
@@ -292,47 +292,72 @@ $(function() {
 		// add rotate gesture
 		hammertime.get('rotate').set({ enable: true });
 		
+		var transformer = stage.findOne(anchorLayerSelector).findOne(transformerSelector);
+		
 		//from: https://konvajs.org/docs/sandbox/Gestures.html
 		var oldRotation = 0;
-		var startScale = 0;
+		var startScale = {x: 0, y: 0};
       
 		currentPage.on('rotatestart', function (ev) {
+			console.log('rot start');
+
 			oldRotation = ev.evt.gesture.rotation;
-			startScale = currentPage.scaleX();
+			startScale = {x: currentPage.scaleX(), y: currentPage.scaleY()};
 			currentPage.stopDrag();
 			currentPage.draggable(false);
-			refreshCurrentPage();
 		});
 	
-		currentPage.on('rotate', debounce(function (ev) {
+		currentPage.on('rotate', function (ev) {			
 			// rotation
-			var delta = oldRotation - ev.evt.gesture.rotation;
+			var delta = oldRotation - ev.evt.gesture.rotation;			
 			
-			//console.log(currentPage.width());
+			// rotate the page by the difference between 
+			// old rotation and current rotation degrees
+			rotateNode(currentPage, -delta);
 			
-			//currentPage.offsetX(currentPage.width() / 2);
-			//currentPage.offsetY(currentPage.height() / 2);
-			
-			currentPage.rotate(-delta);
-			
-			currentPage.offsetX(0);
-			currentPage.offsetY(0);
-			
-			//transformer.rotate(-delta);
+			// update the "old" rotation value
 			oldRotation = ev.evt.gesture.rotation;
 			
 			// pinch zoom
-			currentPage.scaleX(startScale * ev.evt.gesture.scale);
-			currentPage.scaleY(startScale * ev.evt.gesture.scale);
+			currentPage.scaleX(startScale.x * ev.evt.gesture.scale);
+			currentPage.scaleY(startScale.y * ev.evt.gesture.scale);
 			
-			refreshCurrentPage();
-		}, 5));
+			//updating transformer
+			transformer.nodes([currentPage]);
+			
+			//updating all layers
+			stage.batchDraw();
+		});
 	
 		currentPage.on('rotateend rotatecancel', function (ev) {
-			/*currentPage.to(Object.assign({}, originalAttrs));*/
+			console.log('rot end');
+			
 	        currentPage.draggable(true);
-			refreshCurrentPage();
 		});
+	}
+	
+	// rotates a Konva node by the specified degrees (this case, the page preview) 
+	//without messing with offsets
+	function rotateNode(node, deg){	
+		const degToRad = Math.PI / 180;
+		
+		// turning incremental degrees into absolute degrees
+		deg = deg + node.rotation();	
+		
+		const rotatePoint = ({x, y}, deg) => {
+		    const rcos = Math.cos(deg * degToRad), rsin = Math.sin(deg * degToRad)
+		    return {x: x*rcos - y*rsin, y: y*rcos + x*rsin}
+		}
+		
+		//current rotation origin (0, 0) relative to desired origin - center (node.width()/2, node.height()/2)		
+		const topLeft = {x: -node.width()/2, y: -node.height()/2};
+		const current = rotatePoint(topLeft, node.rotation());
+		const rotated = rotatePoint(topLeft, deg);
+		const dx = rotated.x - current.x, dy = rotated.y - current.y;
+
+		node.rotation(deg);
+		node.x(node.x() + dx);
+		node.y(node.y() + dy);
 	}
 
 	// set the depth order of the layers
@@ -835,7 +860,6 @@ $(function() {
 		return aspectRatio;
 	}
 	
-	//TODO: Remove me
 	function debounce(func, interval) {
 	    var lastCall = -1;
 	    return function() {
@@ -847,8 +871,6 @@ $(function() {
 	        }, interval);
 	    };
 	}
-
-	//END TODO
 
 	function syncPagePreview() {
 		const pageLayer = stage.findOne(pageLayerSelector);
@@ -894,32 +916,13 @@ $(function() {
 
 		result.image(pageData.image);
 		
-		//console.log(pageData);
-		//console.log(pageData.crops[currentCropNumber].x);
-		//console.log(pageData.crops[currentCropNumber].width);
-		
-		//result.x(pageData.crops[currentCropNumber].x);
-		//result.y(pageData.crops[currentCropNumber].y);
-		
-		console.log(pageData.crops[currentCropNumber].x);
-		console.log(pageData.width);	
-		console.log(pageData.crops[currentCropNumber].x + ( pageData.width / 2));
-
-		result.x(pageData.crops[currentCropNumber].x + ( pageData.width / 2));
-		result.y(pageData.crops[currentCropNumber].y + ( pageData.height / 2));
-		
-		result.offsetX(pageData.width / 2 );
-		result.offsetY(pageData.height / 2 );
+		result.x(pageData.crops[currentCropNumber].x);
+		result.y(pageData.crops[currentCropNumber].y);
 
 		result.rotation(pageData.crops[currentCropNumber].rotation);
 
 		result.scaleX(pageData.crops[currentCropNumber].scaleX);
 		result.scaleY(pageData.crops[currentCropNumber].scaleY);
-
-		
-		
-		//console.log(result.width());
-		//console.log(result.height());
 		
 		return result;
 	}
