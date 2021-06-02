@@ -4,6 +4,10 @@ import java.io.IOException;
 import java.util.List;
 
 import javax.servlet.http.HttpSession;
+import javax.validation.constraints.DecimalMax;
+import javax.validation.constraints.DecimalMin;
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,6 +17,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,6 +26,7 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itextpdf.text.DocumentException;
+import com.nomadbooks.exception.StorageFileNotFoundException;
 import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.service.DocumentPreviewService;
@@ -33,33 +39,44 @@ public class WorkbenchController {
 	private final DocumentProcessingService documentService;
 	private final DocumentPreviewService previewService;
 	private final Utils utils;
-	
+
 	@Value("${app.workbench.preview-image-ppi.init}")
 	private short previewInitPpi;
-	
+
 	@Value("${app.workbench.preview-image-ppi.final}")
 	private short previewFinalPpi;
+	
+	@Value("${app.workbench.min-screen-size}")
+	private float minScreenSize;
+	
+	@Value("${app.workbench.max-screen-size}")
+	private float maxScreenSize;
 
 	@Autowired
-	public WorkbenchController(DocumentProcessingService documentService,
-			DocumentPreviewService previewService, Utils utils) {
+	public WorkbenchController(DocumentProcessingService documentService, DocumentPreviewService previewService,
+			Utils utils) {
 		this.documentService = documentService;
 		this.previewService = previewService;
 		this.utils = utils;
 	}
 
 	@GetMapping("/workbench")
-	public String loadWorkbench(float width, float height, ModelMap modelMap, HttpSession session) throws IOException {
+	public String loadWorkbench(float width, float height, ModelMap modelMap, HttpSession session)
+			throws IOException {
 		final PdfDocument pdfDocument = (PdfDocument) session.getAttribute(SessionParams.PDF_DOCUMENT.value());
 
 		// if doc is null go to home page
 		if (pdfDocument == null)
 			return "redirect:/";
+		
+		// if url parameters don't satisfy min/max requirements
+		if(width < minScreenSize || height < minScreenSize || width > maxScreenSize || height > maxScreenSize)
+			return "redirect:/";
 
 		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK.value(), session);
 
-		final List<String> pagesImageData = previewService.getDocumentPagesImageData(documentService.getDocument(), previewInitPpi,
-				null, null, isNewBook, true);
+		final List<String> pagesImageData = previewService.getDocumentPagesImageData(documentService.getDocument(),
+				previewInitPpi, null, null, isNewBook, true);
 		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPlaceholderImage();
 
 		session.setAttribute(SessionParams.IS_NEW_BOOK.value(), false);
@@ -69,13 +86,18 @@ public class WorkbenchController {
 
 		return "workbench";
 	}
+	
+	@ExceptionHandler(NumberFormatException.class)
+	public String handleNumberFormatException(NumberFormatException exc) {
+		return "redirect:/";
+	}
 
 	@GetMapping("/getClearPages")
 	@ResponseBody
 	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
 			ModelMap modelMap) throws IOException {
-		return previewService.getDocumentPagesImageData(documentService.getDocument(), previewFinalPpi, pageFrom, pageTo, false,
-				false);
+		return previewService.getDocumentPagesImageData(documentService.getDocument(), previewFinalPpi, pageFrom,
+				pageTo, false, false);
 	}
 
 	// this should be called after getClearPageImages() above
