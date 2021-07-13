@@ -20,6 +20,7 @@ import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttribute;
@@ -132,5 +133,12 @@ public class WorkbenchController {
 		final ByteArrayResource resource = new ByteArrayResource(processedBookData);
 
 		return ResponseEntity.ok().headers(header).contentLength(processedBookData.length).body(resource);
+	}
+	
+	@PostMapping("/workbench/log")
+	@ResponseBody
+	public String logMessage(@RequestBody String message){
+		System.out.println(message);
+		return "success";
 	}
 }
