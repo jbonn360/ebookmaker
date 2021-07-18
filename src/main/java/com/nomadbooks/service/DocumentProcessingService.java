@@ -50,6 +50,9 @@ public class DocumentProcessingService {
 	}
 
 	public PDDocument getDocument() throws IOException {
+		if(this.document == null)
+			return null;
+		
 		if(this.document.getDocument().isClosed())
 			loadDocument(documentBytes);
 		

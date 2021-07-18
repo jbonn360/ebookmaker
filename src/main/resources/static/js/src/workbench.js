@@ -1,6 +1,6 @@
 $(function() {
-	// TODO: Remove me
-	TouchEmulator();
+	// Used for debug
+	//TouchEmulator();
 
 	// // ------------------------------------------------ INIT VARIABLES -----------------------------------------------------------------
 	const ORANGE_COLOUR = "#F78536";
@@ -73,7 +73,7 @@ $(function() {
 
 	initSaveButton();
 
-	//initAreYouSurePrompt();
+	initAreYouSurePrompt();
 
 	goToCrop(currentCropNumber);
 
@@ -86,8 +86,6 @@ $(function() {
 
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 
-	// windows resize
-	//window.onresize = resizeStage;
 	window.addEventListener('resize', resizeStage, true);
 
 	function loadPageImagesDetailed(chunkSize) {
@@ -215,14 +213,12 @@ $(function() {
 		const pageClone = pageLayer.getChildren()[0];
 
 		pageClone.opacity(1);
-		//pageClone.on('rotationChange', () => console.log('nope'));
 
 		stage.add(pageLayer);
 
 		// keep the page image preview at the back in sync with 
 		// the actual, invisible placeholder on the front
-		//currentPage.on('dragmove rotationChange scaleXChange scaleYChange', debounce(syncPagePreview, 100));
-		currentPage.on('rotationChange', debounce(syncPagePreview, 100));
+		currentPage.on('dragmove rotationChange scaleXChange scaleYChange', syncPagePreview);
 	}
 
 	function initBackgroundLayer(bgRect) {
@@ -239,7 +235,7 @@ $(function() {
 		var pageObject = new Konva.Image({
 			id: pageSelector.slice(1),
 			draggable: true,
-			opacity: 1, // set opacity to 0 as we don't want this (front) page showing
+			opacity: 0, // set opacity to 0 as we don't want this (front) page showing
 		});
 
 		pageObject.on('mouseenter', function() {
@@ -256,7 +252,6 @@ $(function() {
 		});
 
 		pageObject.on('rotationChange', function() {
-			console.log('rotationChange');
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].rotation = pageObject.rotation();
@@ -284,9 +279,8 @@ $(function() {
 		Konva.hitOnDragEnabled = true;
 		Konva.captureTouchEventsEnabled = true;
 
-		// attach modified version of Hammer.js
-		// "domEvents" property will allow triggering events on group
-		// instead of "hammertime" instance
+		// attach modified version of Hammer.js "domEvents" property will allow 
+		// triggering events on group instead of "hammertime" instance
 		var hammertime = new Hammer(currentPage, { domEvents: true });
 
 		// add rotate gesture
@@ -299,20 +293,24 @@ $(function() {
 		var startScale = { x: 0, y: 0 };
 
 		currentPage.on('rotatestart', function(ev) {
-			console.log('rot start');
-
 			oldRotation = ev.evt.gesture.rotation;
 			startScale = { x: currentPage.scaleX(), y: currentPage.scaleY() };
 			currentPage.stopDrag();
 			currentPage.draggable(false);
 		});
 
-		currentPage.on('rotate', function(ev) {
+		currentPage.on('rotate', (ev) => {			
+			// if this input is of type 4 (INPUT_END), don't acknowledge it
+			// as it will return a 180 deg rotation vector, messing it up
+			// docs here: https://hammerjs.github.io/api/#event-object
+			if(ev.evt.gesture.eventType === 4)
+				return;		
+				
 			// rotation
 			var delta = oldRotation - ev.evt.gesture.rotation;
 
 			// rotate the page by the difference between 
-			// old rotation and current rotation degrees
+			// old rotation and current rotation degrees			
 			rotateNode(currentPage, -delta);
 
 			// update the "old" rotation value
@@ -329,19 +327,19 @@ $(function() {
 			stage.batchDraw();
 		});
 
-		currentPage.on('rotateend rotatecancel', function(ev) {
-			console.log('rot end');
-			
-			serverLog(ev.evt.gesture.rotation.toString());
-
+		currentPage.on('rotateend rotatecancel', () => {
 			currentPage.draggable(true);
 		});
 	}
 
+	// sends log messages from frontend to backend for viewing on server
 	function serverLog(msg) {
-		var log = new Date($.now()) + ' : ' + msg;
-		
-		$.post('/workbench/log', log, null, 'text');
+		var m = new Date();
+		var timeStamp = (m.getUTCHours() + 2) + ":" + m.getUTCMinutes() + ":" 
+							+ m.getUTCSeconds() + ":" + m.getUTCMilliseconds();				
+		var log = timeStamp + ': ' + msg;
+
+		$.post('/workbench/log', log);
 	}
 
 	// rotates a Konva node by the specified degrees (this case, the page preview) 
@@ -884,11 +882,6 @@ $(function() {
 		const pageLayer = stage.findOne(pageLayerSelector);
 		const visiblePagePreview = pageLayer.findOne(pageSelector);
 
-		//console.log('syncing...');		
-		//console.log(currentPage);
-		//console.log(currentPage.rotation());	
-		//debounce(() => consolelog());
-
 		visiblePagePreview.position(currentPage.position());
 		visiblePagePreview.rotation(currentPage.rotation());
 		visiblePagePreview.skew(currentPage.skew());
@@ -906,7 +899,7 @@ $(function() {
 		// and making it visible
 		const pageLayer = stage.findOne(pageLayerSelector);
 		pageLayer.destroyChildren();
-		pageLayer.add(currentPage.clone({ opacity: 0 })); // TODO: undo me
+		pageLayer.add(currentPage.clone({ opacity: 1 }));
 
 		// reattach the transformer
 		var transformer = stage.findOne(anchorLayerSelector).findOne(transformerSelector);

@@ -1,6 +1,8 @@
 package com.nomadbooks.api;
 
 import java.io.IOException;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import javax.servlet.http.HttpSession;
@@ -14,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
@@ -46,10 +49,10 @@ public class WorkbenchController {
 
 	@Value("${app.workbench.preview-image-ppi.final}")
 	private short previewFinalPpi;
-	
+
 	@Value("${app.workbench.min-screen-size}")
 	private float minScreenSize;
-	
+
 	@Value("${app.workbench.max-screen-size}")
 	private float maxScreenSize;
 
@@ -62,16 +65,15 @@ public class WorkbenchController {
 	}
 
 	@GetMapping("/workbench")
-	public String loadWorkbench(float width, float height, ModelMap modelMap, HttpSession session)
-			throws IOException {
+	public String loadWorkbench(float width, float height, ModelMap modelMap, HttpSession session) throws IOException {
 		final PdfDocument pdfDocument = (PdfDocument) session.getAttribute(SessionParams.PDF_DOCUMENT.value());
 
 		// if doc is null go to home page
 		if (pdfDocument == null)
 			return "redirect:/";
-		
+
 		// if url parameters don't satisfy min/max requirements
-		if(width < minScreenSize || height < minScreenSize || width > maxScreenSize || height > maxScreenSize)
+		if (width < minScreenSize || height < minScreenSize || width > maxScreenSize || height > maxScreenSize)
 			return "redirect:/";
 
 		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK.value(), session);
@@ -87,7 +89,7 @@ public class WorkbenchController {
 
 		return "workbench";
 	}
-	
+
 	@ExceptionHandler(NumberFormatException.class)
 	public String handleNumberFormatException(NumberFormatException exc) {
 		return "redirect:/";
@@ -134,11 +136,12 @@ public class WorkbenchController {
 
 		return ResponseEntity.ok().headers(header).contentLength(processedBookData.length).body(resource);
 	}
-	
-	@PostMapping("/workbench/log")
+
+	// Receives log messages from frontend and logs them on backend
+	//@PostMapping("/workbench/log")
 	@ResponseBody
-	public String logMessage(@RequestBody String message){
-		System.out.println(message);
+	public String logMessage(@RequestBody String message) {
+		System.out.println(URLDecoder.decode(message, StandardCharsets.UTF_8));
 		return "success";
 	}
 }
