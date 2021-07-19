@@ -23,6 +23,16 @@ body#workbench, html#workbench {
 	overflow-y: hidden;
 }
 
+#acknowledgementsList{
+	color: white;
+	font-size: 0.6rem;
+	margin-top: 1.6rem;
+}
+
+#acknowledgementsList dd {
+	margin-bottom: 1rem;
+}
+
 *, *:before, *:after {
 	box-sizing: inherit;
 }
