@@ -23,14 +23,18 @@ body#workbench, html#workbench {
 	overflow-y: hidden;
 }
 
-#acknowledgementsList{
+#acknowledgementsDiv {
 	color: white;
 	font-size: 0.6rem;
-	margin-top: 1.6rem;
+	margin-top: 1rem;
 }
 
-#acknowledgementsList dd {
-	margin-bottom: 1rem;
+#acknowledgementsDiv dl dt{
+	margin-top: 1rem;
+}
+
+#acknowledgementsDiv dl a {
+	color: white;
 }
 
 *, *:before, *:after {
