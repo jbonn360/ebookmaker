@@ -7,14 +7,13 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>2.3.4.RELEASE</version>
-		<!-- <version>2.2.0.RELEASE</version> -->
 		<relativePath /> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.example</groupId>
-	<artifactId>uploading-files</artifactId>
+	<groupId>io.ebookmaker</groupId>
+	<artifactId>ebookmaker</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>uploading-files</name>
-	<description>Demo project for Spring Boot</description>
+	<description>eBookMaker application</description>
 
 	<properties>
 		<java.version>11</java.version>

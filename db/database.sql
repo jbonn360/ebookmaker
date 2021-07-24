@@ -24,7 +24,8 @@ CREATE TABLE IF NOT EXISTS `device` (
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Data exporting was unselected.
+INSERT INTO ebookmakerdb.device (name) VALUES
+	 ('kindlepw2018');
 
 -- Dumping structure for table ebookmakerdb.download_data
 CREATE TABLE IF NOT EXISTS `download_data` (
