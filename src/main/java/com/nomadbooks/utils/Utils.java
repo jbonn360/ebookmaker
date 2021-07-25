@@ -7,6 +7,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -23,6 +24,8 @@ import javax.xml.bind.DatatypeConverter;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.lang.NonNull;
 
 import com.nomadbooks.model.ScreenSize;
@@ -168,9 +171,11 @@ public class Utils {
 	}
 	
 	public BufferedImage getPreviewLoadingImage() {
+		final Resource resource = new ClassPathResource("static/img/previewLoading.png");
 		BufferedImage previewLoadingImg = null;
-		try {
-			previewLoadingImg = ImageIO.read(ClassLoader.getSystemResource("static/img/previewLoading.png"));
+		
+		try {			
+			previewLoadingImg = ImageIO.read(resource.getInputStream());
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
