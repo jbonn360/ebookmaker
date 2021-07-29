@@ -11,20 +11,21 @@
 <link href="/css/style.css" rel="stylesheet" />
 
 <!-- JS -->
-<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-<script src="https://unpkg.com/konva@6.0.0/konva.min.js"></script>
-
+<script type="text/javascript" src="/js/lib/jquery-3.4.1.min.js"></script>
+<script type="text/javascript" src="/js/lib/konva.min.js"></script>
 <!-- Used to test touch gestures on desktops -->
 <!-- <script type="text/javascript" src="/js/lib/touch-emulator.js"></script> -->
-
 <script type="text/javascript" src="/js/lib/hammer-konva.js"></script>
+
 <script th:inline="javascript">
 	var pageImageData = [[${pages}]];
 	var overlaidPagesImageData = [[${overlaid}]];
 </script>
+
+<script defer src="/js/src/loadPageImagePreviews.js"></script>
 <script type="text/javascript" src="/js/src/workbench.js"></script>
 <script type="text/javascript" src="/js/src/feedbackBox.js"></script>
-<script type="module" src="https://spin.js.org/spin.js"></script>
+<script type="module" src="/js/lib/spin.js"></script>
 </head>
 
 <body id="workbench">
@@ -33,7 +34,7 @@
 			<img src="/img/noun_feedback_2044720.svg" />	
 		</div>
 		<div id="feedbackBox" th:insert="fragments/feedbackBox.html"></div>	
-	</th:block>	
+	</th:block>
 	<div id='mainContainer' class='middle'>
 		<header>
 			<a href="/" class="logo">eBookMaker.io</a> 
@@ -41,7 +42,7 @@
 				<div>
 					<select id="previewSelect">			
 					<option value="Page-by-page" selected>Page-by-page</option>	
-					<option value="Overlaid">Overlaid (beta)</option>			
+					<option value="Overlaid">Overlaid</option>			
 					</select> 
 					<div id="loadSpinner"></div>
 				</div>
@@ -62,7 +63,10 @@
 					</div>
 					<div id="pagesImages">
 						<div class='scrollPageContainer' th:each="pageData: ${pages}">
-							<img th:id="${'page' + pageDataStat.index}" th:src="${pageData}" />
+							<!-- Image sources will be loaded asynchronously via 
+							js so we don't block page load -->
+							<img th:id="${'page' + pageDataStat.index}" />				
+							<!-- <img th:id="${'page' + pageDataStat.index}" th:src="${pageData}" /> -->
 						</div>
 					</div>
 				</div>
@@ -85,7 +89,7 @@
 								</div>
 							</div>
 						</div>
-						<div id="bottomControls">
+					 	<div id="bottomControls">
 							<div id="zoomControls">
 								<button id="btnZoomIn" class='wbControl'><img src="/img/zoomIn.svg"></img></button>
 								<button id="btnZoomOut" class='wbControl'><img src="/img/zoomOut.svg"></img></button>

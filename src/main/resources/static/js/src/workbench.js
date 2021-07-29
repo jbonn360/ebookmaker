@@ -1,7 +1,7 @@
 $(function() {
 	// Used for debug
 	//TouchEmulator();
-
+	
 	// // ------------------------------------------------ INIT VARIABLES -----------------------------------------------------------------
 	const ORANGE_COLOUR = "#F78536";
 
@@ -79,9 +79,10 @@ $(function() {
 
 	//counter to keep track of the amount of high detail images
 	var DETAILED_IMG_LOADED = 0;
-	loadPageImagesDetailed(5);
-
-	stage.findOne(pageLayerSelector).draw();
+	
+	loadPageImagesDetailed(5);	
+	
+	stage.findOne(pageLayerSelector).draw();+
 	stage.findOne(anchorLayerSelector).draw();
 
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
