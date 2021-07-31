@@ -1,0 +1,1 @@
+scp $PWD'../target/ebookmaker-0.0.1-SNAPSHOT.jar' root@139.162.160.80:/home
