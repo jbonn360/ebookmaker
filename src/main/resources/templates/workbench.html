@@ -62,12 +62,13 @@
 						<img th:src="${overlaid}" />
 					</div>
 					<div id="pagesImages">
-						<div class='scrollPageContainer' th:each="pageData: ${pages}">
+						<!-- <div class='scrollPageContainer'> -->
+						<!-- <div class='scrollPageContainer' th:each="pageData: ${pages}"> -->
 							<!-- Image sources will be loaded asynchronously via 
 							js so we don't block page load -->
-							<img th:id="${'page' + pageDataStat.index}" />				
+							<!-- <img th:id="${'page' + pageDataStat.index}" />	 -->		
 							<!-- <img th:id="${'page' + pageDataStat.index}" th:src="${pageData}" /> -->
-						</div>
+						<!-- </div> -->
 					</div>
 				</div>
 			</aside>

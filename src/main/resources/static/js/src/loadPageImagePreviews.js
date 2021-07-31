@@ -1,6 +1,13 @@
-var scrollPageContainer =$("#pagesImages").find(".scrollPageContainer");
-
+var pagesContainer = $('#pagesImages');
 for(var i = 0; i < pageImageData.length; i++){
-	scrollPageContainer.find("#page" + i).attr('src', pageImageData[i]);
+	var scrollPageContainer = $('<div >', { class: 'scrollPageContainer'});
+	
+	var img = $('<img />', { 
+	  id: 'page' + i,
+	  src: pageImageData[i],
+	});
+	
+	img.appendTo(scrollPageContainer);
+	scrollPageContainer.appendTo(pagesContainer);
 }
 	
