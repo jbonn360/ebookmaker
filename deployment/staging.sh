@@ -8,7 +8,8 @@ echo -e "Remote MD5SUM is: $MD5_REM"
 
 if [[ "$MD5_REM" != "$MD5_LOC" ]]
 then
-	echo
+	echo 
+fi
 
 while [[ "$MD5_REM" != "$MD5_LOC" ]]
 	do
