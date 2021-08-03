@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body>
-	<div th:each="session ${sessionData}">
-		<p th:text="${session}"></p>
+	<div th:each="httpSession: ${sessionData}">
+		<p th:text="${httpSession}"></p>
 	</div>
 </body>
 </html>
