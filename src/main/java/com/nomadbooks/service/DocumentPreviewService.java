@@ -24,6 +24,8 @@ import com.nomadbooks.model.ImageWrapper;
 import com.nomadbooks.model.SeeThroughImageWrapper;
 import com.nomadbooks.utils.Utils;
 
+import org.openjdk.jol.info.ClassLayout;
+
 @Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
 @Service
 public class DocumentPreviewService {
@@ -188,8 +190,15 @@ public class DocumentPreviewService {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
-
-		return overlaidPagesImage;
+		
+		long allPagesMemoryUsed = ClassLayout.parseInstance(documentPagePreviews).instanceSize();
+		long overlaidPagesMemoryUsed = ClassLayout.parseInstance(overlaidPagesImage).instanceSize();
+		
+		System.out.println("Individual pages memory used: " + allPagesMemoryUsed + "bytes");
+		System.out.println("Overlaid pages memory used: " + overlaidPagesMemoryUsed + "bytes");
+		
+		return overlaidPagesImage;	
+		
 	}
 
 }

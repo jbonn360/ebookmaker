@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import com.nomadbooks.config.HttpSessionConfig;
 
+import org.openjdk.jol.info.ClassLayout;
+
 @Controller
 public class HttpSessionController {
 	private final HttpSessionConfig sessionConfig;
@@ -36,10 +38,12 @@ public class HttpSessionController {
 					.ofInstant(Instant.ofEpochMilli(sessionsList.get(i).getCreationTime()), ZoneId.systemDefault());
 
 			Duration duration = Duration.between(creationTime, LocalDateTime.now());
-
-			sessionData = String.format("Session created: %s, minutes elpased: %s", creationTime.toString(),
-					duration.toMinutes());
 			
+			long memoryUsed = ClassLayout.parseInstance(sessionsList.get(i)).instanceSize();
+
+			sessionData = String.format("Created on: %s, duration: %smin(s), memory used: %db", creationTime.toString(),
+					duration.toMinutes(), memoryUsed);
+
 			result.add(sessionData);
 		}
 		
