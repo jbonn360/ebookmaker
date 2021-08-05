@@ -15,6 +15,7 @@ $(function(){
 		  uploadMultiple: false,
 		  thumbnailWidth: 100,
 		  maxFilesize: 35,
+		  timeout: 120000, // Increase upload timeout to 2mins from 30s
 		  acceptedFiles: 'application/pdf',
 		  addRemoveLinks: false,
 		  previewTemplate: document.getElementById('template-preview').innerHTML,
