@@ -24,13 +24,13 @@ import com.nomadbooks.model.ImageWrapper;
 import com.nomadbooks.model.SeeThroughImageWrapper;
 import com.nomadbooks.utils.Utils;
 
-import org.openjdk.jol.info.ClassLayout;
-
 @Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
 @Service
 public class DocumentPreviewService {
 	private ImageCacheList documentPagePreviews;
 	private String overlaidPagesImage;
+	
+	private boolean imagesLoaded = false;
 
 	private final Utils utils;
 
@@ -40,6 +40,20 @@ public class DocumentPreviewService {
 
 		overlaidPagesImage = null;
 	}
+	
+	
+
+	public boolean isImagesLoaded() {
+		return imagesLoaded;
+	}
+
+
+
+	public void setImagesLoaded(boolean imagesLoaded) {
+		this.imagesLoaded = imagesLoaded;
+	}
+
+
 
 	public List<String> getDocumentPagesImageData(PDDocument pdDocument, short imagePpi, @Nullable Integer pageFrom,
 			@Nullable Integer pageTo, boolean isNewBook, boolean createPagePlaceholder) throws IOException {
@@ -189,16 +203,16 @@ public class DocumentPreviewService {
 			overlaidPagesImage = utils.generateImageDataPng(baos);
 		} catch (IOException e) {
 			e.printStackTrace();
-		}
+		}		
 		
-		long allPagesMemoryUsed = ClassLayout.parseInstance(documentPagePreviews).instanceSize();
-		long overlaidPagesMemoryUsed = ClassLayout.parseInstance(overlaidPagesImage).instanceSize();
-		
-		System.out.println("Individual pages memory used: " + allPagesMemoryUsed + "bytes");
-		System.out.println("Overlaid pages memory used: " + overlaidPagesMemoryUsed + "bytes");
-		
-		return overlaidPagesImage;	
-		
+		return overlaidPagesImage;			
+	}
+	
+	public void clearCache() {
+		System.out.println("Free memory before clear(): " + Runtime.getRuntime().freeMemory() / 1000000 + "mb");		
+		// clearing cache to save server memory		
+		documentPagePreviews.clear();		
+		System.out.println("Free memory after clear(): " + Runtime.getRuntime().freeMemory() / 1000000 + "mb");
 	}
 
 }

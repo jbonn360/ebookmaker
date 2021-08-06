@@ -142,4 +142,8 @@ public class ImageCacheList {
 
 		return result;
 	}
+	
+	public void clear() {
+		images.clear();
+	}
 }

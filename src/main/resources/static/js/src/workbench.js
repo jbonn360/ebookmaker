@@ -33,6 +33,8 @@ $(function() {
 	var startHeight = (72 / 100) * BASE_STAGE_HEIGHT;
 	var startX = (BASE_STAGE_WIDTH / 2) - ((startHeight / ASPECT_RATIO) / 2);
 	var startY = (BASE_STAGE_HEIGHT / 2) - (startHeight / 2);
+	
+	//checkForCachedImageData();
 
 	// index of the overlaid pages object should be at end of array
 	const OVERLAID_OBJECT_INDEX = pageImageData.length;
@@ -90,6 +92,9 @@ $(function() {
 	window.addEventListener('resize', resizeStage, true);
 
 	function loadPageImagesDetailed(chunkSize) {
+		if(sessionStorage.getItem('pageImageData') != null)
+			return;
+		
 		// code called by setTimeout runs after all other code has run
 		setTimeout(function() {
 			// getting clear page images for the page-by-page workbench mode
@@ -136,12 +141,19 @@ $(function() {
 			if (DETAILED_IMG_LOADED >= WORKBENCH_DATA.length - 1) {
 				getClearPagesOverlaid();
 			}
+			
+			// caching image data on the frontend
+			if(lastChunkRequest)
+				sessionStorage.setItem('pageImageData', JSON.stringify(pageImageData));
 
 			refreshCurrentPage();
 		});
 	}
 
 	function getClearPagesOverlaid() {
+		if(sessionStorage.getItem('overlaidPagesImageData') != null)
+			return;
+		
 		// getting clear pages image for the overlaid workbench mode
 		$.get('/getClearOverlaid', function(data) {
 

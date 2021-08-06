@@ -66,6 +66,10 @@ public class WorkbenchController {
 
 	@GetMapping("/workbench")
 	public String loadWorkbench(float width, float height, ModelMap modelMap, HttpSession session) throws IOException {
+		// if workbench data was already previous loaded, just go to page
+		if(previewService.isImagesLoaded())
+			return "workbench";
+		
 		final PdfDocument pdfDocument = (PdfDocument) session.getAttribute(SessionParams.PDF_DOCUMENT.value());
 
 		// if doc is null go to home page
@@ -108,7 +112,12 @@ public class WorkbenchController {
 	@GetMapping("/getClearOverlaid")
 	@ResponseBody
 	public String getOverlaidPages(ModelMap modelMap) throws IOException {
-		return previewService.overlayPageImages();
+		String result = previewService.overlayPageImages();
+		
+		previewService.clearCache();
+		previewService.setImagesLoaded(true);
+		
+		return result;
 	}
 
 	@PostMapping("/download")
@@ -138,7 +147,7 @@ public class WorkbenchController {
 	}
 
 	// Receives log messages from frontend and logs them on backend
-	//@PostMapping("/workbench/log")
+	// @PostMapping("/workbench/log")
 	@ResponseBody
 	public String logMessage(@RequestBody String message) {
 		System.out.println(URLDecoder.decode(message, StandardCharsets.UTF_8));
