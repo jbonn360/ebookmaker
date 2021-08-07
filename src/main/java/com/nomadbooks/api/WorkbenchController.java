@@ -60,10 +60,6 @@ public class WorkbenchController {
 
 	@GetMapping("/workbench")
 	public String loadWorkbench(float width, float height, ModelMap modelMap, HttpSession session) throws IOException {
-		// if workbench data was already previous loaded, just go to page
-		if(previewService.isImagesLoaded())
-			return "workbench";
-		
 		final PdfDocument pdfDocument = (PdfDocument) session.getAttribute(SessionParams.PDF_DOCUMENT.value());
 
 		// if doc is null go to home page

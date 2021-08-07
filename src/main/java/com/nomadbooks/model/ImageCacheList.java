@@ -5,42 +5,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import com.nomadbooks.utils.Utils;
 
 public class ImageCacheList {
 	private List<ImageWrapper> images;
-	private Utils utils;
+	private Utils utils;	
+	private Timer timer;
 
 	public ImageCacheList(int size, Utils utils) {
 		initImageList(size);
 		this.utils = utils;
+		timer = new Timer();
 	}
-
-//	public ImageCacheList(List<String> imageData, short ppi, boolean areLoadPlaceholders) {
-//		//images = new ArrayList<ImageWrapper>();
-//		initImageList(imageData.size());
-//		
-//		if(imageData.size() > 5000)
-//			throw new InvalidParameterException(String.format("Book size limit is 5000 pages. Found %d pages.", imageData.size()));
-//		
-//		imageData.forEach(image -> images.add(new ImageWrapper(image, ppi, areLoadPlaceholders)));
-//	}
-
-//	public void updateSegment(List<String> segment, int startIndex, short ppi, boolean areLoadPlaceholders) {
-//		if (images == null || images.isEmpty())
-//			throw new NullPointerException("List is null or empty.");
-//
-//		if (startIndex > images.size() + 1)
-//			throw new InvalidParameterException("Can't add stuff with first index greater than the original list.");
-//		
-//		if(segment.size() > 2000)
-//			throw new InvalidParameterException("Segment size limit is 2000. Found: " + segment.size());
-//		
-//		// inserting the new image data
-//		for(int i = 0; i < segment.size(); i++) 
-//			setImageData(startIndex + i, segment.get(i), ppi, areLoadPlaceholders);
-//	}
 
 	public void setImageData(int index, String image, short ppi, int width, int height, boolean isLoadPlaceholder) {
 		images.set(index, new ImageWrapper(image, ppi, width, height, isLoadPlaceholder));
@@ -98,7 +77,7 @@ public class ImageCacheList {
 
 		// arbitrary key
 		int mostPopular = images.get(0).getHeight();
-		
+
 		final Set<Entry<Integer, Integer>> entrySet = hashMap.entrySet();
 		for (Entry<Integer, Integer> entry : entrySet) {
 			if (entry.getValue() > hashMap.get(mostPopular))
@@ -120,7 +99,7 @@ public class ImageCacheList {
 
 		return result;
 	}
-	
+
 	public int getMaxWidth() {
 		int result = -1;
 
@@ -131,7 +110,7 @@ public class ImageCacheList {
 
 		return result;
 	}
-	
+
 	public int getMaxHeight() {
 		int result = -1;
 
@@ -142,7 +121,7 @@ public class ImageCacheList {
 
 		return result;
 	}
-	
+
 	public void clear() {
 		images.clear();
 	}

@@ -8,7 +8,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.security.InvalidParameterException;
 import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
+import javax.annotation.PreDestroy;
 import javax.imageio.ImageIO;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -29,31 +34,19 @@ import com.nomadbooks.utils.Utils;
 public class DocumentPreviewService {
 	private ImageCacheList documentPagePreviews;
 	private String overlaidPagesImage;
-	
-	private boolean imagesLoaded = false;
 
+	// was cache updated on this load/reload instance?
+	private boolean cacheUpdatedOnThisLoad = false;
+	private Timer timer;
 	private final Utils utils;
 
 	@Autowired
 	public DocumentPreviewService(Utils utils) throws IOException {
-		this.utils = utils;
-
 		overlaidPagesImage = null;
+
+		this.utils = utils;
+		timer = new Timer();
 	}
-	
-	
-
-	public boolean isImagesLoaded() {
-		return imagesLoaded;
-	}
-
-
-
-	public void setImagesLoaded(boolean imagesLoaded) {
-		this.imagesLoaded = imagesLoaded;
-	}
-
-
 
 	public List<String> getDocumentPagesImageData(PDDocument pdDocument, short imagePpi, @Nullable Integer pageFrom,
 			@Nullable Integer pageTo, boolean isNewBook, boolean createPagePlaceholder) throws IOException {
@@ -99,6 +92,8 @@ public class DocumentPreviewService {
 					// that requested
 					if (imageExists && ppiMatches && placeholderMatches)
 						continue;
+					else
+						cacheUpdatedOnThisLoad = true;
 				}
 
 				if (createPagePlaceholder)
@@ -120,10 +115,10 @@ public class DocumentPreviewService {
 	}
 
 	// creates the placeholder for the 'overlaid' workbench mode
-	public String createOverlaidPlaceholderImage() {
+	public String createOverlaidPlaceholderImage() {				
 		if (documentPagePreviews == null || documentPagePreviews.getSize() < 1)
 			return null;
-		
+
 		final int height = documentPagePreviews.getMostFrequentPageHeight();
 		final int width = documentPagePreviews.getMaxPageWidthScaled(height);
 
@@ -143,6 +138,11 @@ public class DocumentPreviewService {
 
 	// overlays the actual preview images
 	public String overlayPageImages() throws IOException {
+		if(!cacheUpdatedOnThisLoad)
+			return overlaidPagesImage;
+		else
+			cacheUpdatedOnThisLoad = false;
+		
 		if (documentPagePreviews == null || documentPagePreviews.getSize() < 1)
 			return null;
 
@@ -152,7 +152,7 @@ public class DocumentPreviewService {
 		BufferedImage currentPageImage = null;
 		SeeThroughImageWrapper currentPageImageWrapper = null;
 
-		// getting max width & height		
+		// getting max width & height
 		final int canvasHeight = documentPagePreviews.getMostFrequentPageHeight();
 		final int canvasWidth = documentPagePreviews.getMaxPageWidthScaled(canvasHeight);
 
@@ -168,9 +168,9 @@ public class DocumentPreviewService {
 			// scaledWidth = (maxHeight / currentPageImage.getHeight()) *
 			// currentPageImage.getWidth();
 			scaledWidth = utils.getScaledValue(currentPageImage.getWidth(), currentPageImage.getHeight(), canvasHeight);
-			
+
 			// if page height is equal to canvas height, we don't need to resize
-			if(currentPageImage.getHeight() != overlaid.getHeight())
+			if (currentPageImage.getHeight() != overlaid.getHeight())
 				currentPageImage = utils.resize(currentPageImage, scaledWidth, canvasHeight);
 
 			// try to make white page background transparent
@@ -203,16 +203,41 @@ public class DocumentPreviewService {
 			overlaidPagesImage = utils.generateImageDataPng(baos);
 		} catch (IOException e) {
 			e.printStackTrace();
-		}		
+		}
 		
-		return overlaidPagesImage;			
+		//schedule a cache clear in 15mins
+		scheduleCacheClear(1);
+
+		return overlaidPagesImage;
 	}
 	
-	public void clearCache() {
-		System.out.println("Free memory before clear(): " + Runtime.getRuntime().freeMemory() / 1000000 + "mb");		
-		// clearing cache to save server memory		
-		documentPagePreviews.clear();		
-		System.out.println("Free memory after clear(): " + Runtime.getRuntime().freeMemory() / 1000000 + "mb");
+	public void scheduleCacheClear(int delayInMins) {
+	    this.timer.cancel(); //this will cancel the current task. if there is no active task, nothing happens
+	    this.timer = new Timer();
+
+	    TimerTask action = new TimerTask() {
+	        public void run() {
+	        	clearCache();
+	        }
+	    };
+
+	    this.timer.schedule(action, delayInMins * 60 * 1000); //this starts the task
 	}
 
+	public void clearCache() {
+		System.out.println("Clearing cache...");
+
+		// clearing cache to save server memory
+		documentPagePreviews.clear();
+		overlaidPagesImage = null;
+	}
+
+	@PreDestroy
+	public void destroySessionObjects() {
+		documentPagePreviews = null;
+		overlaidPagesImage = null;
+		timer.cancel();
+		timer.purge();
+		timer = null;
+	}
 }
