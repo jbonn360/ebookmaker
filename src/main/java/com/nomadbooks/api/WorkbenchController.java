@@ -6,17 +6,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import javax.servlet.http.HttpSession;
-import javax.validation.constraints.DecimalMax;
-import javax.validation.constraints.DecimalMin;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
@@ -30,7 +25,6 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itextpdf.text.DocumentException;
-import com.nomadbooks.exception.StorageFileNotFoundException;
 import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.service.DocumentPreviewService;
@@ -113,9 +107,6 @@ public class WorkbenchController {
 	@ResponseBody
 	public String getOverlaidPages(ModelMap modelMap) throws IOException {
 		String result = previewService.overlayPageImages();
-		
-		previewService.clearCache();
-		previewService.setImagesLoaded(true);
 		
 		return result;
 	}

@@ -92,9 +92,6 @@ $(function() {
 	window.addEventListener('resize', resizeStage, true);
 
 	function loadPageImagesDetailed(chunkSize) {
-		if(sessionStorage.getItem('pageImageData') != null)
-			return;
-		
 		// code called by setTimeout runs after all other code has run
 		setTimeout(function() {
 			// getting clear page images for the page-by-page workbench mode
@@ -141,19 +138,12 @@ $(function() {
 			if (DETAILED_IMG_LOADED >= WORKBENCH_DATA.length - 1) {
 				getClearPagesOverlaid();
 			}
-			
-			// caching image data on the frontend
-			if(lastChunkRequest)
-				sessionStorage.setItem('pageImageData', JSON.stringify(pageImageData));
 
 			refreshCurrentPage();
 		});
 	}
 
 	function getClearPagesOverlaid() {
-		if(sessionStorage.getItem('overlaidPagesImageData') != null)
-			return;
-		
 		// getting clear pages image for the overlaid workbench mode
 		$.get('/getClearOverlaid', function(data) {
 
