@@ -5,20 +5,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.Set;
-import java.util.Timer;
-import java.util.TimerTask;
 
 import com.nomadbooks.utils.Utils;
 
 public class ImageCacheList {
 	private List<ImageWrapper> images;
 	private Utils utils;	
-	private Timer timer;
+	private String imagesOverlaid;
 
 	public ImageCacheList(int size, Utils utils) {
 		initImageList(size);
 		this.utils = utils;
-		timer = new Timer();
 	}
 
 	public void setImageData(int index, String image, short ppi, int width, int height, boolean isLoadPlaceholder) {
@@ -125,4 +122,14 @@ public class ImageCacheList {
 	public void clear() {
 		images.clear();
 	}
+
+	public String getImagesOverlaid() {
+		return imagesOverlaid;
+	}
+
+	public void setImagesOverlaid(String imagesOverlaid) {
+		this.imagesOverlaid = imagesOverlaid;
+	}
+	
+	
 }

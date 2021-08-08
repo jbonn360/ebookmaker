@@ -24,7 +24,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttribute;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.itextpdf.text.DocumentException;
 import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.service.DocumentPreviewService;
@@ -110,7 +109,7 @@ public class WorkbenchController {
 	@PostMapping("/download")
 	public ResponseEntity<Resource> downloadBook(final @RequestParam("workbenchData") String dataString,
 			final @SessionAttribute("device") String deviceId,
-			final @SessionAttribute("pdfDocument") PdfDocument pdfDocument) throws IOException, DocumentException {
+			final @SessionAttribute("pdfDocument") PdfDocument pdfDocument) throws IOException {
 
 		// parsing the json string
 		final WorkbenchData workbenchData = new ObjectMapper().readValue(dataString, WorkbenchData.class);

@@ -10,8 +10,6 @@ import java.security.InvalidParameterException;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
 import javax.annotation.PreDestroy;
 import javax.imageio.ImageIO;
@@ -19,6 +17,7 @@ import javax.imageio.ImageIO;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.lang.Nullable;
@@ -32,18 +31,19 @@ import com.nomadbooks.utils.Utils;
 @Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
 @Service
 public class DocumentPreviewService {
-	private ImageCacheList documentPagePreviews;
-	private String overlaidPagesImage;
+	private ImageCacheList documentPreviewsCache;	
+	
+	@Value("${app.workbench.cache-retention-preiod}")
+	private int CACHE_RETENTION_PREIOD;
 
 	// was cache updated on this load/reload instance?
-	private boolean cacheUpdatedOnThisLoad = false;
+	private boolean cacheUpdated = false;
+	
 	private Timer timer;
 	private final Utils utils;
 
 	@Autowired
 	public DocumentPreviewService(Utils utils) throws IOException {
-		overlaidPagesImage = null;
-
 		this.utils = utils;
 		timer = new Timer();
 	}
@@ -71,8 +71,8 @@ public class DocumentPreviewService {
 					"Invalid 'pageTo' value: " + pageTo + ", total pages is: " + pdDocument.getNumberOfPages());
 
 		// checking if this is a new book
-		if (documentPagePreviews == null || isNewBook)
-			documentPagePreviews = new ImageCacheList(pdDocument.getNumberOfPages(), utils);
+		if (documentPreviewsCache == null || isNewBook)
+			documentPreviewsCache = new ImageCacheList(pdDocument.getNumberOfPages(), utils);
 
 		// loading the images
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
@@ -80,7 +80,7 @@ public class DocumentPreviewService {
 			final BufferedImage previewLoadingImage = utils.getPreviewLoadingImage();
 
 			for (int i = from; i <= to; i++) {
-				final ImageWrapper curImageData = documentPagePreviews.getImageData(i);
+				final ImageWrapper curImageData = documentPreviewsCache.getImageData(i);
 
 				if (curImageData != null) {
 					boolean imageExists = (curImageData.getImage() != null && !curImageData.getImage().isEmpty());
@@ -92,8 +92,6 @@ public class DocumentPreviewService {
 					// that requested
 					if (imageExists && ppiMatches && placeholderMatches)
 						continue;
-					else
-						cacheUpdatedOnThisLoad = true;
 				}
 
 				if (createPagePlaceholder)
@@ -103,24 +101,25 @@ public class DocumentPreviewService {
 					image = renderer.renderImageWithDPI(i, imagePpi);
 
 				ImageIO.write(image, "png", baos);
-				documentPagePreviews.setImageData(i, utils.generateImageDataPng(baos), imagePpi, image.getWidth(),
+				documentPreviewsCache.setImageData(i, utils.generateImageDataPng(baos), imagePpi, image.getWidth(),
 						image.getHeight(), createPagePlaceholder);
+				cacheUpdated = true;
 				baos.reset();
 			}
 		} finally {
 			// pdDocument.close();
 		}
 
-		return documentPagePreviews.getImageDataSegment(from, to);
+		return documentPreviewsCache.getImageDataSegment(from, to);
 	}
 
 	// creates the placeholder for the 'overlaid' workbench mode
-	public String createOverlaidPlaceholderImage() {				
-		if (documentPagePreviews == null || documentPagePreviews.getSize() < 1)
+	public String createOverlaidPlaceholderImage() {
+		if (documentPreviewsCache == null || documentPreviewsCache.getSize() < 1)
 			return null;
 
-		final int height = documentPagePreviews.getMostFrequentPageHeight();
-		final int width = documentPagePreviews.getMaxPageWidthScaled(height);
+		final int height = documentPreviewsCache.getMostFrequentPageHeight();
+		final int width = documentPreviewsCache.getMaxPageWidthScaled(height);
 
 		final BufferedImage previewLoadingImage = utils.createPagePreviewLoadingImage(width, height,
 				utils.getPreviewLoadingImage());
@@ -138,12 +137,10 @@ public class DocumentPreviewService {
 
 	// overlays the actual preview images
 	public String overlayPageImages() throws IOException {
-		if(!cacheUpdatedOnThisLoad)
-			return overlaidPagesImage;
-		else
-			cacheUpdatedOnThisLoad = false;
-		
-		if (documentPagePreviews == null || documentPagePreviews.getSize() < 1)
+		if (!cacheUpdated)
+			return documentPreviewsCache.getImagesOverlaid();
+
+		if (documentPreviewsCache == null || documentPreviewsCache.getSize() < 1)
 			return null;
 
 		final AlphaComposite acOpaque = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f);
@@ -153,8 +150,8 @@ public class DocumentPreviewService {
 		SeeThroughImageWrapper currentPageImageWrapper = null;
 
 		// getting max width & height
-		final int canvasHeight = documentPagePreviews.getMostFrequentPageHeight();
-		final int canvasWidth = documentPagePreviews.getMaxPageWidthScaled(canvasHeight);
+		final int canvasHeight = documentPreviewsCache.getMostFrequentPageHeight();
+		final int canvasWidth = documentPreviewsCache.getMaxPageWidthScaled(canvasHeight);
 
 		// setting the canvas size
 		BufferedImage overlaid = new BufferedImage(canvasWidth, canvasHeight, BufferedImage.TYPE_INT_ARGB);
@@ -162,11 +159,9 @@ public class DocumentPreviewService {
 
 		// adding the images
 		int scaledWidth = 0;
-		for (int i = 0; i < documentPagePreviews.getSize(); i++) {
-			currentPageImage = utils.getImageFromBase64(documentPagePreviews.getImage(i));
+		for (int i = 0; i < documentPreviewsCache.getSize(); i++) {
+			currentPageImage = utils.getImageFromBase64(documentPreviewsCache.getImage(i));
 
-			// scaledWidth = (maxHeight / currentPageImage.getHeight()) *
-			// currentPageImage.getWidth();
 			scaledWidth = utils.getScaledValue(currentPageImage.getWidth(), currentPageImage.getHeight(), canvasHeight);
 
 			// if page height is equal to canvas height, we don't need to resize
@@ -186,7 +181,7 @@ public class DocumentPreviewService {
 			g.drawImage(currentPageImageWrapper.getImage(), 0, 0, null);
 		}
 
-		// put logic here to create a blank white page the size of overlaid
+		// create a blank white page the size of overlaid
 		// and copy overlaid on top of it so we have a white background
 		final BufferedImage backgroundImage = new BufferedImage(overlaid.getWidth(), overlaid.getHeight(),
 				BufferedImage.TYPE_INT_ARGB);
@@ -197,47 +192,46 @@ public class DocumentPreviewService {
 
 		g.dispose();
 
-		// String result = "";
 		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 			ImageIO.write(backgroundImage, "png", baos);
-			overlaidPagesImage = utils.generateImageDataPng(baos);
+			documentPreviewsCache.setImagesOverlaid(utils.generateImageDataPng(baos));
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
+
+		scheduleCacheClear(CACHE_RETENTION_PREIOD);
 		
-		//schedule a cache clear in 15mins
-		scheduleCacheClear(1);
+		cacheUpdated = false;
 
-		return overlaidPagesImage;
+		return documentPreviewsCache.getImagesOverlaid();
 	}
-	
+
 	public void scheduleCacheClear(int delayInMins) {
-	    this.timer.cancel(); //this will cancel the current task. if there is no active task, nothing happens
-	    this.timer = new Timer();
+		this.timer.cancel(); // this will cancel the current task; 									
+		this.timer = new Timer(); // if there is no active task, nothing happens.
 
-	    TimerTask action = new TimerTask() {
-	        public void run() {
-	        	clearCache();
-	        }
-	    };
+		final TimerTask task = new TimerTask() {
+			public void run() {
+				clearCache();
+			}
+		};
 
-	    this.timer.schedule(action, delayInMins * 60 * 1000); //this starts the task
+		this.timer.schedule(task, delayInMins * 60 * 1000);
 	}
 
 	public void clearCache() {
-		System.out.println("Clearing cache...");
-
 		// clearing cache to save server memory
-		documentPagePreviews.clear();
-		overlaidPagesImage = null;
+		documentPreviewsCache = null;
+		
+		// running (or rather suggesting) garbage collection
+		System.gc();
 	}
 
 	@PreDestroy
-	public void destroySessionObjects() {
-		documentPagePreviews = null;
-		overlaidPagesImage = null;
+	public void destroySessionObjects() {		
 		timer.cancel();
 		timer.purge();
 		timer = null;
+		clearCache();
 	}
 }
