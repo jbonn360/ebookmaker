@@ -15,24 +15,45 @@ import org.springframework.lang.Nullable;
 @Configuration
 public class SecurityConfig {
 	@Nullable
-	@Value("${tomcat.connector.port}")
+	@Value("${tomcat.connector.port:#{null}}")
 	Integer tomcatConnectorPort;
-
-	@Value("${tomcat.ajp.enabled}")
-	boolean tomcatAJPEnabled;
 
 	@Value("${tomcat.tls.force}")
 	boolean tomcatForceTLS;
 
 	@Nullable
-	@Value("${tomcat.tls.port}")
+	@Value("${tomcat.tls.port:#{null}}")
 	Integer tomcatTLSPort;
+
+	@Nullable
+	@Value("${server.ssl.key-store:#{null}}")
+	String tlsKeyStoreURL;
+
+	@Nullable
+	@Value("${server.ssl.key-store-password:#{null}}")
+	String tlsKeyStorePassword;
+
+	@Nullable
+	@Value("${server.ssl.key-store-type:#{null}}")
+	String tlsKeyStoreType;
 
 	@Bean
 	public ServletWebServerFactory servletContainer() {
 		TomcatServletWebServerFactory tomcat = new TomcatServletWebServerFactory();
 
 		if (tomcatForceTLS) {
+			if (tomcatConnectorPort == null) {
+				System.out.print("Tomcat connector port is null but TLS enforcement is on.");
+				System.out.println(" Defaulting to port 80");
+				tomcatConnectorPort = 80;
+			}
+
+			if (tomcatTLSPort == null) {
+				System.out.print("Tomcat TLS connector port is null but TLS enforcement is on.");
+				System.out.println(" Defaulting to port 443");
+				tomcatConnectorPort = 443;
+			}
+
 			tomcat = new TomcatServletWebServerFactory() {
 				@Override
 				protected void postProcessContext(Context context) {
@@ -44,27 +65,30 @@ public class SecurityConfig {
 					context.addConstraint(securityConstraint);
 				}
 			};
-			tomcat.addAdditionalTomcatConnectors(createTLSConnector());
-			tomcat.addAdditionalTomcatConnectors(createTLSRedirectConnector());
-		} else if (tomcatAJPEnabled)
-			tomcat.addAdditionalTomcatConnectors(createAJPConnector());
+			tomcat.addAdditionalTomcatConnectors(createHTTPSConnector());
+			tomcat.addAdditionalTomcatConnectors(createHTTPSRedirectConnector());
+		} else if (tomcatConnectorPort != null)
+			tomcat.addAdditionalTomcatConnectors(createHTTPConnector());
 
 		return tomcat;
 	}
 
-	private Connector createAJPConnector() {
-		final Connector ajpConnector = new Connector("AJP/1.3");
+	private Connector createHTTPConnector() {
+		final Connector httpConnector = new Connector("org.apache.coyote.http11.Http11NioProtocol");
 
 		// ajpConnector.setProtocol("AJP/1.3");
-		ajpConnector.setScheme("http");
-		ajpConnector.setPort(tomcatConnectorPort);
-		ajpConnector.setSecure(false);
-		ajpConnector.setAllowTrace(false);
+		httpConnector.setScheme("http");
+		httpConnector.setPort(tomcatConnectorPort);
+		httpConnector.setSecure(false);
+		httpConnector.setAllowTrace(false);
 
-		return ajpConnector;
+		// ((AbstractAjpProtocol)
+		// ajpConnector.getProtocolHandler()).setSecretRequired(false);
+
+		return httpConnector;
 	}
 
-	private Connector createTLSRedirectConnector() {
+	private Connector createHTTPSRedirectConnector() {
 		final Connector redirectConnector = new Connector("org.apache.coyote.http11.Http11NioProtocol");
 
 		redirectConnector.setScheme("http");
@@ -75,23 +99,25 @@ public class SecurityConfig {
 		return redirectConnector;
 	}
 
-	private Connector createTLSConnector() {
-		final Connector tlsConnector = new Connector("org.apache.coyote.http11.Http11NioProtocol");
+	private Connector createHTTPSConnector() {
+		final Connector httpsConnector = new Connector("org.apache.coyote.http11.Http11NioProtocol");
 
-		Http11NioProtocol protocol = (Http11NioProtocol) tlsConnector.getProtocolHandler();
-		// URL keystore = ResourceUtils.getURL("keystore");
+		Http11NioProtocol protocol = (Http11NioProtocol) httpsConnector.getProtocolHandler();
+
 		// URL truststore = ResourceUtils.getURL("truststore");
-		tlsConnector.setScheme("https");
-		tlsConnector.setSecure(true);
-		tlsConnector.setPort(tomcatTLSPort);
+		httpsConnector.setScheme("https");
+		httpsConnector.setSecure(true);
+		httpsConnector.setPort(tomcatTLSPort);
 
 		protocol.setSSLEnabled(true);
-		// protocol.setKeystoreFile(keystore.toString());
-		// protocol.setKeystorePass("changeit");
+		protocol.setKeystoreFile(tlsKeyStoreURL);
+		protocol.setKeystorePass(tlsKeyStorePassword);
+		protocol.setKeystoreType(tlsKeyStoreType);
+
 		// protocol.setTruststoreFile(truststore.toString());
 		// protocol.setTruststorePass("changeit");
 		// protocol.setKeyAlias("apitester");
-		
-		return tlsConnector;
+
+		return httpsConnector;
 	}
 }
