@@ -252,24 +252,28 @@ $(function() {
 		pageObject.on('mouseup touchend', function() {
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
+			debounce(saveWorkbenchProgress(WORKBENCH_DATA), 10000);
 		});
 
 		pageObject.on('rotationChange', function() {
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].rotation = pageObject.rotation();
+			debounce(saveWorkbenchProgress(WORKBENCH_DATA), 10000);
 		});
 
 		pageObject.on('scaleXChange', function() {
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].scaleX = pageObject.scaleX();
+			debounce(saveWorkbenchProgress(WORKBENCH_DATA), 10000);
 		});
 
 		pageObject.on('scaleYChange', function() {
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].scaleY = pageObject.scaleY();
+			debounce(saveWorkbenchProgress(WORKBENCH_DATA), 10000);
 		});
 
 		pageObject = loadCurrentPageObject(pageObject);
@@ -457,10 +461,14 @@ $(function() {
 	// populates workbench data with initial values
 	function initWorkbenchData() {
 		var result = [];
+		var wbProgress = getWorkbenchProgress();
 
 		// init the pages data for scroll mode
 		for (var i = 0; i < pageImageData.length; i++) {
-			result[i] = initPageData(pageImageData[i]);
+			if(wbProgress)
+				result[i] = initPageData(pageImageData[i], wbProgress[i]);
+			else
+				result[i] = initPageData(pageImageData[i], null);
 		}
 
 		// init data for overlaid mode
@@ -469,7 +477,7 @@ $(function() {
 		return result;
 	}
 
-	function initPageData(pageImageData) {
+	function initPageData(pageImageData, wbProgress) {
 		var naturalAspectRatio = -1;
 		var result = {
 			image: new Image(),
@@ -483,20 +491,43 @@ $(function() {
 				scaleY: 1,
 			}],
 		};
-
+		
 		// set page image source & height
-		result.image.src = pageImageData;
-		result.image.height = startHeight;
-
-		// natural aspect ratio of the image
-		naturalAspectRatio = result.image.naturalHeight / result.image.naturalWidth;
-
-		//set width of the object and image according to startHeight and natural
-		// aspect ratio
-		result.width = result.image.width = result.height
+		result.image.src = pageImageData;		
+		
+		if(wbProgress){
+			result.width = wbProgress.width;
+			result.height = wbProgress.height;		
+			result.crops = wbProgress.crops;
+		} else{			
+			result.image.height = startHeight;
+	
+			// natural aspect ratio of the image
+			naturalAspectRatio = result.image.naturalHeight / result.image.naturalWidth;
+	
+			//set width of the object and image according to startHeight and natural
+			// aspect ratio
+			result.width = result.image.width = result.height
 			/ naturalAspectRatio;
-
+		}
+		
 		return result;
+	}
+	
+	function getWorkbenchProgress(){
+		var wbProgress = $.get('/workbench/progress');
+		
+		if(wbProgress)
+			return JSON.parse(wbProgress);
+		else
+			return null;
+	}
+	
+	function saveWorkbenchProgress(wbProgress){
+		console.log('Saving progres...');
+		$.post('/workbench/progress', wbProgress, function(){
+			console.log('Progress saved successfully.');
+		});
 	}
 
 	// initialise the 2 zoom buttons at the bottom left

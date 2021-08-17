@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
@@ -21,9 +22,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.SessionAttribute;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nomadbooks.model.BookPage;
 import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.WorkbenchData;
 import com.nomadbooks.service.DocumentPreviewService;
@@ -102,7 +105,7 @@ public class WorkbenchController {
 	@ResponseBody
 	public String getOverlaidPages(ModelMap modelMap) throws IOException {
 		String result = previewService.overlayPageImages();
-		
+
 		return result;
 	}
 
@@ -138,5 +141,17 @@ public class WorkbenchController {
 	public String logMessage(@RequestBody String message) {
 		System.out.println(URLDecoder.decode(message, StandardCharsets.UTF_8));
 		return "success";
+	}
+
+	@PostMapping("/workbench/progress")
+	@ResponseStatus(code = HttpStatus.OK)
+	public void saveWorkbenchProgress(final @RequestParam("wbProgress") BookPage[] wbProgress,
+			final HttpSession session) {
+		session.setAttribute("wbProgress", wbProgress);
+	}
+
+	@GetMapping("/workbench/progress")
+	public String getWorkbenchProgress(final @SessionAttribute("wbProgress") String wbProgress) {
+		return wbProgress;
 	}
 }
