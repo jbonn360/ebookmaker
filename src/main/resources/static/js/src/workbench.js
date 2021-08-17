@@ -423,7 +423,10 @@ $(function() {
 	}
 
 	function initPreviewSelect() {
-		$("#previewSelect").change(function() {
+		var previewSelect = $("#previewSelect");		
+		previewSelect.val('Page-by-page').change();
+
+		previewSelect.change(function() {
 			var previewMode = $("#previewSelect").val();
 
 			var individualPagesScrollContainer = $("#pagesImages");
@@ -948,12 +951,16 @@ $(function() {
 	function goToCrop(cropNumber) {
 		currentCropNumber = cropNumber;
 
-		var pageNumber = currentPageNumber + 1;
+		var pageNumber = currentPageNumber + 1;		
 		var totalPages = WORKBENCH_DATA.length - 1;
 		var pageIndicatorText = pageNumber + '/' + totalPages;
+		
+		// if we have the overlaid pages preview selected
+		if(currentPageNumber === OVERLAID_OBJECT_INDEX)
+			pageIndicatorText = 'ALL';
 
 		var currentCropsAmount = WORKBENCH_DATA[currentPageNumber].crops.length;
-		var cropsIndicatorText = (currentCropNumber + 1) + '/' + currentCropsAmount
+		var cropsIndicatorText = (currentCropNumber + 1) + '/' + currentCropsAmount		
 
 		$('#currPage').text(pageIndicatorText);
 		$('#currCrop').text(cropsIndicatorText);
