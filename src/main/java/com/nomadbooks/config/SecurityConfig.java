@@ -1,19 +1,26 @@
 package com.nomadbooks.config;
 
+import java.io.IOException;
+
 import org.apache.catalina.Context;
 import org.apache.catalina.connector.Connector;
 import org.apache.coyote.http11.Http11NioProtocol;
 import org.apache.tomcat.util.descriptor.web.SecurityCollection;
 import org.apache.tomcat.util.descriptor.web.SecurityConstraint;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
 import org.springframework.boot.web.servlet.server.ServletWebServerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.lang.Nullable;
 
 @Configuration
 public class SecurityConfig {
+	@Autowired
+	private ResourceLoader resourceLoader;
+
 	@Nullable
 	@Value("${tomcat.connector.port:#{null}}")
 	Integer tomcatConnectorPort;
@@ -36,6 +43,10 @@ public class SecurityConfig {
 	@Nullable
 	@Value("${server.ssl.key-store-type:#{null}}")
 	String tlsKeyStoreType;
+
+	// generate self signed certificate
+//	openssl req -x509 -days 9999 -newkey rsa:3076 -keyout cert.pem -out server-cert.pem
+//	openssl pkcs12 -export -in server-cert.pem -inkey cert.pem -out cert.pfx
 
 	@Bean
 	public ServletWebServerFactory servletContainer() {
@@ -76,14 +87,10 @@ public class SecurityConfig {
 	private Connector createHTTPConnector() {
 		final Connector httpConnector = new Connector("org.apache.coyote.http11.Http11NioProtocol");
 
-		// ajpConnector.setProtocol("AJP/1.3");
 		httpConnector.setScheme("http");
 		httpConnector.setPort(tomcatConnectorPort);
 		httpConnector.setSecure(false);
 		httpConnector.setAllowTrace(false);
-
-		// ((AbstractAjpProtocol)
-		// ajpConnector.getProtocolHandler()).setSecretRequired(false);
 
 		return httpConnector;
 	}
@@ -101,22 +108,22 @@ public class SecurityConfig {
 
 	private Connector createHTTPSConnector() {
 		final Connector httpsConnector = new Connector("org.apache.coyote.http11.Http11NioProtocol");
+		final Http11NioProtocol protocol = (Http11NioProtocol) httpsConnector.getProtocolHandler();
 
-		Http11NioProtocol protocol = (Http11NioProtocol) httpsConnector.getProtocolHandler();
-
-		// URL truststore = ResourceUtils.getURL("truststore");
 		httpsConnector.setScheme("https");
 		httpsConnector.setSecure(true);
 		httpsConnector.setPort(tomcatTLSPort);
 
 		protocol.setSSLEnabled(true);
-		protocol.setKeystoreFile(tlsKeyStoreURL);
-		protocol.setKeystorePass(tlsKeyStorePassword);
-		protocol.setKeystoreType(tlsKeyStoreType);
 
-		// protocol.setTruststoreFile(truststore.toString());
-		// protocol.setTruststorePass("changeit");
-		// protocol.setKeyAlias("apitester");
+		try {
+			protocol.setKeystoreFile(resourceLoader.getResource(tlsKeyStoreURL).getURL().toString());
+			protocol.setKeystorePass(tlsKeyStorePassword);
+			protocol.setKeystoreType(tlsKeyStoreType);
+		} catch (IOException e) {
+			System.out.printf("Failed to load TLS keystore from configured value '%s' in application.properties",
+					tlsKeyStoreURL);
+		}
 
 		return httpsConnector;
 	}
