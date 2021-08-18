@@ -5,6 +5,7 @@ public enum SessionParams {
 	DEVICE_INFO("device"),	
 	IS_NEW_BOOK("isNewBook"),
 	ANALYTICS_SESSION_ID("sessionId"),	
+	WORKBENCH_PROGRESS("wbProgress"),
 	;
 	
 	private String value;

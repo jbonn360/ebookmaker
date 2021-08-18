@@ -2,9 +2,12 @@ package com.nomadbooks.model;
 
 import java.util.List;
 
+import org.springframework.lang.Nullable;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class BookPage {
+	@Nullable
 	@JsonProperty("image")
 	private Object image;
 	

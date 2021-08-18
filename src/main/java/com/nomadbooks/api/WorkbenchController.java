@@ -14,6 +14,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.SessionAttribute;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nomadbooks.model.BookPage;
 import com.nomadbooks.model.PdfDocument;
@@ -77,6 +79,9 @@ public class WorkbenchController {
 		final List<String> pagesImageData = previewService.getDocumentPagesImageData(documentService.getDocument(),
 				previewInitPpi, null, null, isNewBook, true);
 		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPlaceholderImage();
+		
+		if(isNewBook)
+			session.setAttribute(SessionParams.WORKBENCH_PROGRESS.value(), null);
 
 		session.setAttribute(SessionParams.IS_NEW_BOOK.value(), false);
 
@@ -104,9 +109,7 @@ public class WorkbenchController {
 	@GetMapping("/getClearOverlaid")
 	@ResponseBody
 	public String getOverlaidPages(ModelMap modelMap) throws IOException {
-		String result = previewService.overlayPageImages();
-
-		return result;
+		return previewService.overlayPageImages();
 	}
 
 	@PostMapping("/download")
@@ -145,13 +148,13 @@ public class WorkbenchController {
 
 	@PostMapping("/workbench/progress")
 	@ResponseStatus(code = HttpStatus.OK)
-	public void saveWorkbenchProgress(final @RequestParam("wbProgress") BookPage[] wbProgress,
-			final HttpSession session) {
+	public void saveWorkbenchProgress(final @RequestBody BookPage[] wbProgress, final HttpSession session) {
 		session.setAttribute("wbProgress", wbProgress);
 	}
 
 	@GetMapping("/workbench/progress")
-	public String getWorkbenchProgress(final @SessionAttribute("wbProgress") String wbProgress) {
+	@ResponseBody
+	public BookPage[] getWorkbenchProgress(final @Nullable @SessionAttribute("wbProgress") BookPage[] wbProgress) {
 		return wbProgress;
 	}
 }

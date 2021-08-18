@@ -1,7 +1,7 @@
 $(function() {
 	// Used for debug
 	//TouchEmulator();
-	
+
 	// // ------------------------------------------------ INIT VARIABLES -----------------------------------------------------------------
 	const ORANGE_COLOUR = "#F78536";
 
@@ -33,12 +33,11 @@ $(function() {
 	var startHeight = (72 / 100) * BASE_STAGE_HEIGHT;
 	var startX = (BASE_STAGE_WIDTH / 2) - ((startHeight / ASPECT_RATIO) / 2);
 	var startY = (BASE_STAGE_HEIGHT / 2) - (startHeight / 2);
-	
-	//checkForCachedImageData();
 
 	// index of the overlaid pages object should be at end of array
 	const OVERLAID_OBJECT_INDEX = pageImageData.length;
 	// holds data about all transformations done to each page
+
 	const WORKBENCH_DATA = initWorkbenchData();
 
 	// the currently selected page number
@@ -52,6 +51,7 @@ $(function() {
 	var currentPage = initPageObject();
 
 	var submittingForm = false;
+	var workbenchStateChanged = false;
 
 	// these must come AFTER page init
 	initAnchorLayer();		// top most layer - anchors here
@@ -72,20 +72,21 @@ $(function() {
 	initCropControls();
 	initTrashButton();
 	initResetButton();
-
 	initSaveButton();
-
 	initAreYouSurePrompt();
+	initProgressUpdateChecker();
+
+	checkForSavedProgress();
 
 	goToCrop(currentCropNumber);
 
 	//counter to keep track of the amount of high detail images
 	var DETAILED_IMG_LOADED = 0;
-	
-	loadPageImagesDetailed(5);	
-	
-	stage.findOne(pageLayerSelector).draw();+
-	stage.findOne(anchorLayerSelector).draw();
+
+	loadPageImagesDetailed(5);
+
+	stage.findOne(pageLayerSelector).draw(); +
+		stage.findOne(anchorLayerSelector).draw();
 
 	// ------------------------------------------------- EVENT BINDING -----------------------------------------------------------
 
@@ -161,7 +162,10 @@ $(function() {
 				return undefined;
 			}
 
-			var confirmationMessage = 'Are you sure you\'d like to leave? Any modifications made will NOT be saved.';
+			saveWorkbenchProgress();
+
+			var confirmationMessage = 'Are you sure you\'d like to leave? Your ' +
+				'most recent changes may not be saved.';
 
 			(e || window.event).returnValue = confirmationMessage; //Gecko + IE
 			return confirmationMessage; //Gecko + Webkit, Safari, Chrome etc.
@@ -252,28 +256,28 @@ $(function() {
 		pageObject.on('mouseup touchend', function() {
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
-			debounce(saveWorkbenchProgress(WORKBENCH_DATA), 10000);
+			workbenchStateChanged = true;
 		});
 
 		pageObject.on('rotationChange', function() {
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].rotation = pageObject.rotation();
-			debounce(saveWorkbenchProgress(WORKBENCH_DATA), 10000);
+			workbenchStateChanged = true;
 		});
 
 		pageObject.on('scaleXChange', function() {
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].scaleX = pageObject.scaleX();
-			debounce(saveWorkbenchProgress(WORKBENCH_DATA), 10000);
+			workbenchStateChanged = true;
 		});
 
 		pageObject.on('scaleYChange', function() {
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].x = pageObject.x();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].y = pageObject.y();
 			WORKBENCH_DATA[currentPageNumber].crops[currentCropNumber].scaleY = pageObject.scaleY();
-			debounce(saveWorkbenchProgress(WORKBENCH_DATA), 10000);
+			workbenchStateChanged = true;
 		});
 
 		pageObject = loadCurrentPageObject(pageObject);
@@ -306,13 +310,13 @@ $(function() {
 			currentPage.draggable(false);
 		});
 
-		currentPage.on('rotate', (ev) => {			
+		currentPage.on('rotate', (ev) => {
 			// if this input is of type 4 (INPUT_END), don't acknowledge it
 			// as it will return a 180 deg rotation vector, messing it up
 			// docs here: https://hammerjs.github.io/api/#event-object
-			if(ev.evt.gesture.eventType === 4)
-				return;		
-				
+			if (ev.evt.gesture.eventType === 4)
+				return;
+
 			// rotation
 			var delta = oldRotation - ev.evt.gesture.rotation;
 
@@ -336,14 +340,15 @@ $(function() {
 
 		currentPage.on('rotateend rotatecancel', () => {
 			currentPage.draggable(true);
+			workbenchStateChanged = true;
 		});
 	}
 
 	// sends log messages from frontend to backend for viewing on server
 	function serverLog(msg) {
 		var m = new Date();
-		var timeStamp = (m.getUTCHours() + 2) + ":" + m.getUTCMinutes() + ":" 
-							+ m.getUTCSeconds() + ":" + m.getUTCMilliseconds();				
+		var timeStamp = (m.getUTCHours() + 2) + ":" + m.getUTCMinutes() + ":"
+			+ m.getUTCSeconds() + ":" + m.getUTCMilliseconds();
 		var log = timeStamp + ': ' + msg;
 
 		$.post('/workbench/log', log);
@@ -404,6 +409,8 @@ $(function() {
 		$("#page0").parent().css("background-color", ORANGE_COLOUR);
 
 		$("#scroll .scrollPageContainer").click(function() {
+			saveWorkbenchProgress();
+
 			var previewMode = $("#previewSelect").val();
 
 			if (previewMode === "Page-by-page") {
@@ -419,6 +426,17 @@ $(function() {
 		});
 	}
 
+	function initProgressUpdateChecker() {
+		window.setInterval(function() {
+			if (workbenchStateChanged) {
+				console.log('workbench state was changed, saving changes...');
+				saveWorkbenchProgress();
+			} else {
+				console.log('workbench state was NOT changed');
+			}
+		}, 10000);
+	}
+
 	function switchToNewPage(pageIndex) {
 		currentPageNumber = pageIndex;
 		goToCrop(0);
@@ -427,7 +445,7 @@ $(function() {
 	}
 
 	function initPreviewSelect() {
-		var previewSelect = $("#previewSelect");		
+		var previewSelect = $("#previewSelect");
 		previewSelect.val('Page-by-page').change();
 
 		previewSelect.change(function() {
@@ -457,22 +475,16 @@ $(function() {
 		});
 	}
 
-
 	// populates workbench data with initial values
 	function initWorkbenchData() {
 		var result = [];
-		var wbProgress = getWorkbenchProgress();
 
 		// init the pages data for scroll mode
-		for (var i = 0; i < pageImageData.length; i++) {
-			if(wbProgress)
-				result[i] = initPageData(pageImageData[i], wbProgress[i]);
-			else
-				result[i] = initPageData(pageImageData[i], null);
-		}
+		for (var i = 0; i < pageImageData.length; i++)
+			result[i] = initPageData(pageImageData[i], null);
 
 		// init data for overlaid mode
-		result[OVERLAID_OBJECT_INDEX] = initPageData(overlaidPagesImageData)
+		result[OVERLAID_OBJECT_INDEX] = initPageData(overlaidPagesImageData, null)
 
 		return result;
 	}
@@ -491,43 +503,65 @@ $(function() {
 				scaleY: 1,
 			}],
 		};
-		
+
 		// set page image source & height
-		result.image.src = pageImageData;		
-		
-		if(wbProgress){
-			result.width = wbProgress.width;
-			result.height = wbProgress.height;		
-			result.crops = wbProgress.crops;
-		} else{			
-			result.image.height = startHeight;
-	
-			// natural aspect ratio of the image
-			naturalAspectRatio = result.image.naturalHeight / result.image.naturalWidth;
-	
-			//set width of the object and image according to startHeight and natural
-			// aspect ratio
-			result.width = result.image.width = result.height
+		result.image.src = pageImageData;
+		result.image.height = startHeight;
+
+		// natural aspect ratio of the image
+		naturalAspectRatio = result.image.naturalHeight / result.image.naturalWidth;
+
+		//set width of the object and image according to startHeight and natural
+		// aspect ratio
+		result.width = result.image.width = result.height
 			/ naturalAspectRatio;
-		}
-		
+
+
 		return result;
 	}
-	
-	function getWorkbenchProgress(){
-		var wbProgress = $.get('/workbench/progress');
-		
-		if(wbProgress)
-			return JSON.parse(wbProgress);
-		else
-			return null;
-	}
-	
-	function saveWorkbenchProgress(wbProgress){
-		console.log('Saving progres...');
-		$.post('/workbench/progress', wbProgress, function(){
-			console.log('Progress saved successfully.');
+
+	function checkForSavedProgress() {
+		$.get('/workbench/progress', (wbProgress) => {
+			if (wbProgress) {
+				updateWorkbenchPageData(currentPageNumber, wbProgress[currentPageNumber]);
+				refreshCurrentPage();
+
+				for (var i = 0; i < wbProgress.length; i++)
+					updateWorkbenchPageData(i, wbProgress[i]);
+
+				refreshCurrentPage();
+			}
 		});
+	}
+
+	function updateWorkbenchPageData(pageIndex, wbPageProgress) {
+		WORKBENCH_DATA[pageIndex].width = wbPageProgress.width;
+		WORKBENCH_DATA[pageIndex].height = wbPageProgress.height;
+		WORKBENCH_DATA[pageIndex].crops = wbPageProgress.crops;
+	}
+
+	function saveWorkbenchProgress() {
+		if (workbenchStateChanged) {
+			$.ajax({
+				url: "/workbench/progress",
+				contentType: 'application/json',
+				method: 'POST',
+				data: JSON.stringify(getWorkbenchDataNoImages()),
+				success: () => workbenchStateChanged = false,
+			});
+		}
+	}
+
+	function getWorkbenchDataNoImages() {
+		var result = [WORKBENCH_DATA.length];
+
+		for (var i = 0; i < WORKBENCH_DATA.length; i++) {
+			// cloning WORKBENCH_DATA
+			result[i] = Object.assign({}, WORKBENCH_DATA[i]);
+			delete result[i].image;
+		}
+
+		return result;
 	}
 
 	// initialise the 2 zoom buttons at the bottom left
@@ -982,16 +1016,16 @@ $(function() {
 	function goToCrop(cropNumber) {
 		currentCropNumber = cropNumber;
 
-		var pageNumber = currentPageNumber + 1;		
+		var pageNumber = currentPageNumber + 1;
 		var totalPages = WORKBENCH_DATA.length - 1;
 		var pageIndicatorText = pageNumber + '/' + totalPages;
-		
+
 		// if we have the overlaid pages preview selected
-		if(currentPageNumber === OVERLAID_OBJECT_INDEX)
+		if (currentPageNumber === OVERLAID_OBJECT_INDEX)
 			pageIndicatorText = 'ALL';
 
 		var currentCropsAmount = WORKBENCH_DATA[currentPageNumber].crops.length;
-		var cropsIndicatorText = (currentCropNumber + 1) + '/' + currentCropsAmount		
+		var cropsIndicatorText = (currentCropNumber + 1) + '/' + currentCropsAmount
 
 		$('#currPage').text(pageIndicatorText);
 		$('#currCrop').text(cropsIndicatorText);

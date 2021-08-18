@@ -44,10 +44,6 @@ public class SecurityConfig {
 	@Value("${server.ssl.key-store-type:#{null}}")
 	String tlsKeyStoreType;
 
-	// generate self signed certificate
-//	openssl req -x509 -days 9999 -newkey rsa:3076 -keyout cert.pem -out server-cert.pem
-//	openssl pkcs12 -export -in server-cert.pem -inkey cert.pem -out cert.pfx
-
 	@Bean
 	public ServletWebServerFactory servletContainer() {
 		TomcatServletWebServerFactory tomcat = new TomcatServletWebServerFactory();
