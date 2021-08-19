@@ -139,7 +139,6 @@ $(function() {
 	}
 	
 	function resetStatusLabel(){
-		console.log('removing class');
 		feedbackMsgLbl.removeClass();
 		feedbackMsgLbl.html('');
 	}

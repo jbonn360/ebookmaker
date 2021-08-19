@@ -428,12 +428,8 @@ $(function() {
 
 	function initProgressUpdateChecker() {
 		window.setInterval(function() {
-			if (workbenchStateChanged) {
-				console.log('workbench state was changed, saving changes...');
+			if (workbenchStateChanged)
 				saveWorkbenchProgress();
-			} else {
-				console.log('workbench state was NOT changed');
-			}
 		}, 10000);
 	}
 
@@ -481,15 +477,15 @@ $(function() {
 
 		// init the pages data for scroll mode
 		for (var i = 0; i < pageImageData.length; i++)
-			result[i] = initPageData(pageImageData[i], null);
+			result[i] = initPageData(pageImageData[i]);
 
 		// init data for overlaid mode
-		result[OVERLAID_OBJECT_INDEX] = initPageData(overlaidPagesImageData, null)
+		result[OVERLAID_OBJECT_INDEX] = initPageData(overlaidPagesImageData)
 
 		return result;
 	}
 
-	function initPageData(pageImageData, wbProgress) {
+	function initPageData(pageImageData) {
 		var naturalAspectRatio = -1;
 		var result = {
 			image: new Image(),
@@ -685,7 +681,7 @@ $(function() {
 		$("#btnSave").click(function(event) {
 			event.preventDefault();
 
-			var customMatrix = getRelativeMatrix();
+			//var customMatrix = getRelativeMatrix();
 			var workbenchMode = $("#previewSelect").val();
 
 			var workbenchData = {
@@ -937,7 +933,7 @@ $(function() {
 		return aspectRatio;
 	}
 
-	function debounce(func, interval) {
+/*	function debounce(func, interval) {
 		var lastCall = -1;
 		return function() {
 			clearTimeout(lastCall);
@@ -947,7 +943,7 @@ $(function() {
 				func.apply(self, args);
 			}, interval);
 		};
-	}
+	}*/
 
 	function syncPagePreview() {
 		const pageLayer = stage.findOne(pageLayerSelector);
