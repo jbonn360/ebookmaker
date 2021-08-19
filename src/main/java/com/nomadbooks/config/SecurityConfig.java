@@ -1,5 +1,6 @@
 package com.nomadbooks.config;
 
+import java.io.File;
 import java.io.IOException;
 
 import org.apache.catalina.Context;
@@ -18,31 +19,39 @@ import org.springframework.lang.Nullable;
 
 @Configuration
 public class SecurityConfig {
-	@Autowired
-	private ResourceLoader resourceLoader;
+	private final ResourceLoader resourceLoader;
 
 	@Nullable
 	@Value("${tomcat.connector.port:#{null}}")
-	Integer tomcatConnectorPort;
+	private Integer tomcatConnectorPort;
 
 	@Value("${tomcat.tls.force}")
-	boolean tomcatForceTLS;
+	private boolean tomcatForceTLS;
 
 	@Nullable
 	@Value("${tomcat.tls.port:#{null}}")
-	Integer tomcatTLSPort;
+	private Integer tomcatTLSPort;
 
 	@Nullable
-	@Value("${server.ssl.key-store:#{null}}")
-	String tlsKeyStoreURL;
+	// @Value("${server.ssl.key-store:#{null}}")
+	private String tlsKeyStoreURL;
 
 	@Nullable
 	@Value("${server.ssl.key-store-password:#{null}}")
-	String tlsKeyStorePassword;
+	private String tlsKeyStorePassword;
 
 	@Nullable
 	@Value("${server.ssl.key-store-type:#{null}}")
-	String tlsKeyStoreType;
+	private String tlsKeyStoreType;
+
+	@Autowired
+	public SecurityConfig(@Nullable @Value("${server.ssl.key-store:#{null}}") String tlsKeyStoreURL,
+			ResourceLoader resourceLoader) {
+		this.resourceLoader = resourceLoader;
+		
+		if (tlsKeyStoreURL != null)
+			this.tlsKeyStoreURL = processTLSKeystoreDirectory(tlsKeyStoreURL);
+	}
 
 	@Bean
 	public ServletWebServerFactory servletContainer() {
@@ -111,16 +120,25 @@ public class SecurityConfig {
 		httpsConnector.setPort(tomcatTLSPort);
 
 		protocol.setSSLEnabled(true);
-
-		try {
-			protocol.setKeystoreFile(resourceLoader.getResource(tlsKeyStoreURL).getURL().toString());
-			protocol.setKeystorePass(tlsKeyStorePassword);
-			protocol.setKeystoreType(tlsKeyStoreType);
-		} catch (IOException e) {
-			System.out.printf("Failed to load TLS keystore from configured value '%s' in application.properties",
-					tlsKeyStoreURL);
-		}
+		protocol.setKeystoreFile(tlsKeyStoreURL);
+		protocol.setKeystorePass(tlsKeyStorePassword);
+		protocol.setKeystoreType(tlsKeyStoreType);
 
 		return httpsConnector;
+	}
+
+	private String processTLSKeystoreDirectory(String url) {
+		String result = url;
+
+		if (!new File(url).isAbsolute()) {
+			try {
+				result = resourceLoader.getResource(url).getURL().toString();
+			} catch (IOException e) {
+				System.out.printf("Failed to load TLS keystore from configured value '%s' in application.properties",
+						tlsKeyStoreURL);
+			}
+		}
+
+		return result;
 	}
 }
