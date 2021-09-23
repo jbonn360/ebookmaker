@@ -23,22 +23,33 @@ body#workbench, html#workbench {
 	overflow-y: hidden;
 }
 
-#acknowledgementsDiv {
+body h5 {
+	color: #fff;
+	text-decoration: none;
+	font-family: inherit;
+	font-weight: 400;
+	margin-bottom: 0.5rem;
+}
+
+#attributionDiv {
 	color: white;
 	font-size: 0.6rem;
-	margin-top: 1rem;
 }
 
-#acknowledgementsDiv dl dt{
-	margin-top: 1rem;
+#attributionDiv dl dd{
+	margin-bottom: 1rem;
 }
 
-#acknowledgementsDiv dl a {
+#attributionDiv dl a {
 	color: white;
 }
 
 *, *:before, *:after {
 	box-sizing: inherit;
+}
+
+#attributionDiv .note{
+	font-style: italic;
 }
 
 #mainContainer {

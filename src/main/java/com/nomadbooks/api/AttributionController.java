@@ -4,10 +4,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
-public class AcknowledgementsController {
+public class AttributionController {
 	
-	@GetMapping("/Acknowledgements")
+	@GetMapping("/Attribution")
 	public String loadAcknoledgementsPage() {
-		return "acknowledgements";
+		return "attribution";
 	}
 }

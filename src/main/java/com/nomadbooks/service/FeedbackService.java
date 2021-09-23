@@ -46,7 +46,7 @@ public class FeedbackService {
 			final String subject = String.format("[Feedback] New Message by %s", feedback.getEmailAddress());			
 			final String submissionDTString = feedback.getDateTimeSubmitted().toLocalDateTime()
 					.format(DateTimeFormatter.ofPattern("EEE, dd MMMM yyyy HH:mm"));			
-			final String body = String.format("%s left the following message at %s:\n\n%s", feedback.getEmailAddress(),
+			final String body = String.format("%s left the following message on %s:\n\n%s", feedback.getEmailAddress(),
 					submissionDTString, feedback.getMessage());
 			
 			try {
