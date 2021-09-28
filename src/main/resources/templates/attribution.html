@@ -25,37 +25,46 @@
 
 </head>
 <body>
-	<th:block th:if="${@environment.getProperty('app.feedback.allow-submissions') eq 'true'}">
+	<th:block
+		th:if="${@environment.getProperty('app.feedback.allow-submissions') eq 'true'}">
 		<div id="feedbackBox" th:insert="fragments/feedbackBox.html"></div>
 	</th:block>
 	<div id='mainContainer' class='middle'>
 		<header>
 			<a href="/" class="logo">eBookMaker.io</a>
 			<div id="headerMid"></div>
-			<th:block th:if="${@environment.getProperty('app.donate.show-button') eq 'true'}">
+			<th:block
+				th:if="${@environment.getProperty('app.donate.show-button') eq 'true'}">
 				<div id="headerRight" th:insert="fragments/donateButton.html"></div>
-			</th:block>			
+			</th:block>
 		</header>
-		<h5>Many Thanks to the Artists Below 🙏</h5>
-		<div id="attributionDiv">
-			<dl>
-				<dt>File Upload Icon</dt>
-				<dd>↳ Made by <a href="https://www.flaticon.com/free-icon/file_1092220?term=file%20upload&page=2&position=16" title="Kiranshastry">Kiranshastry</a> 
-					from <a href="https://www.flaticon.com/" title="Flaticon">www.flaticon.com</a>
-				</dd>
-				
-				<dt>Workbench Zoom Button Icons</dt>
-				<dd>↳ Made by <a href="https://www.freepik.com" title="Freepik">Freepik</a> 
-					from <a href="https://www.flaticon.com/" title="Flaticon">www.flaticon.com</a>
-				</dd>
-				
-				<dt>Home Page Illustrations</dt>
-				<dd>↳ Made by <a href="https://undraw.co">undraw.co</a></dd>
-			</dl>
-			<br/>
-			<span class='note'>If I used one of your illustrations and didn't mention it above, 
-		   		kindly let me know via the feedback box below.
-		   	</span>
+		<div>
+			<h5>Many Thanks to the Artists Below 🙏</h5>
+			<div class="wordyDiv">
+				<dl>
+					<dt>File Upload Icon</dt>
+					<dd>
+						↳ Made by <a
+							href="https://www.flaticon.com/free-icon/file_1092220?term=file%20upload&page=2&position=16"
+							title="Kiranshastry">Kiranshastry</a> from <a
+							href="https://www.flaticon.com/" title="Flaticon">www.flaticon.com</a>
+					</dd>
+
+					<dt>Workbench Zoom Button Icons</dt>
+					<dd>
+						↳ Made by <a href="https://www.freepik.com" title="Freepik">Freepik</a>
+						from <a href="https://www.flaticon.com/" title="Flaticon">www.flaticon.com</a>
+					</dd>
+
+					<dt>Home Page Illustrations</dt>
+					<dd>
+						↳ Made by <a href="https://undraw.co">undraw.co</a>
+					</dd>
+				</dl>
+				<br /> <span class='note'>If I used one of your illustrations
+					and didn't mention it above, kindly let me know via the feedback
+					box below. </span>
+			</div>
 		</div>
 		<footer>
 			<span>© 2021 - eBookMaker.io | <a href="/">Home</a></span>

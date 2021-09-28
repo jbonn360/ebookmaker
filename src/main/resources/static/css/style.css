@@ -26,41 +26,47 @@ body#workbench, html#workbench {
 body h5 {
 	color: #fff;
 	text-decoration: none;
+	
 	font-family: inherit;
 	font-weight: 400;
-	margin-bottom: 0.5rem;
+	font-size: 0.9rem;
+	
+	margin-top: 2rem;
+	margin-bottom: 1.7rem;
 }
 
-#attributionDiv {
+.wordyDiv {
 	color: white;
 	font-size: 0.6rem;
 }
 
-#attributionDiv dl dd{
+.wordyDiv dl dd{
 	margin-bottom: 1rem;
 }
 
-#attributionDiv dl a {
+.wordyDiv dl a {
 	color: white;
+}
+
+.wordyDiv .note{
+	font-style: italic;
 }
 
 *, *:before, *:after {
 	box-sizing: inherit;
 }
 
-#attributionDiv .note{
-	font-style: italic;
-}
-
 #mainContainer {
 	display: grid;
-	/* grid-template-rows: 35px auto; */
-	grid-template-rows: 1.3rem auto;
+	/* grid-template-rows: 1.3rem auto */
+	grid-template-rows: 1.3rem auto auto;
 	grid-template-columns: 100%;
 	grid-gap: 0.5rem;
 	width: 93%;
 	max-width: 1500px;
 	margin-top: 10px;
+	margin-bottom: 1rem;
+	min-height: 98vh;
 }
 
 #workbench #mainContainer {
@@ -204,9 +210,10 @@ footer {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	justify-content: center;
+	/* justify-content: center; */
+	justify-content: flex-end;
 	font-size: 0.6rem;
-	height: 8rem;
+	height: 100%;
 	color: white;
 }
 

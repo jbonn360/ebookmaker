@@ -1,0 +1,55 @@
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+<title>Welcome</title>
+
+<!-- JS -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script
+	src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.js">
+	
+</script>
+<script type="text/javascript" src="/js/src/dropzoneOptions.js"></script>
+<script type="text/javascript" src="/js/src/home.js"></script>
+<script type="text/javascript" src="/js/src/feedbackBox.js"></script>
+
+
+<!-- CSS -->
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.1/min/dropzone.min.css"></link>
+<link rel="stylesheet" href="/css/style.css" />
+
+
+</head>
+<body>
+	<th:block
+		th:if="${@environment.getProperty('app.feedback.allow-submissions') eq 'true'}">
+		<div id="feedbackBox" th:insert="fragments/feedbackBox.html"></div>
+	</th:block>
+	<div id='mainContainer' class='middle'>
+		<header>
+			<a href="/" class="logo">eBookMaker.io</a>
+			<div id="headerMid"></div>
+			<th:block
+				th:if="${@environment.getProperty('app.donate.show-button') eq 'true'}">
+				<div id="headerRight" th:insert="fragments/donateButton.html"></div>
+			</th:block>
+		</header>
+		<div>
+			<h5>Welcome to the Newsletter! 👋</h5>
+
+			<div class="wordyDiv">
+				<span>Your subscription to the newsletter has been confirmed.</span>
+				<br />
+				<br /> <span>Thanks and welcome aboard!</span>
+			</div>
+		</div>
+		<footer>
+			<span>© 2021 - eBookMaker.io | <a href="/">Home</a></span>
+		</footer>
+	</div>
+</body>
+</html>
