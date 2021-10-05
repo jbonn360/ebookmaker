@@ -1,6 +1,7 @@
 package com.nomadbooks.api;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -26,7 +27,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.SessionAttribute;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nomadbooks.model.BookPage;
 import com.nomadbooks.model.PdfDocument;
@@ -63,15 +63,17 @@ public class WorkbenchController {
 	}
 
 	@GetMapping("/workbench")
-	public String loadWorkbench(float width, float height, ModelMap modelMap, HttpSession session) throws IOException {
+	public String loadWorkbench(@Nullable BigDecimal width, @Nullable BigDecimal height, ModelMap modelMap,
+			HttpSession session) throws IOException {
 		final PdfDocument pdfDocument = (PdfDocument) session.getAttribute(SessionParams.PDF_DOCUMENT.value());
 
 		// if doc is null go to home page
-		if (pdfDocument == null)
+		if (pdfDocument == null || width == null || height == null)
 			return "redirect:/";
 
 		// if url parameters don't satisfy min/max requirements
-		if (width < minScreenSize || height < minScreenSize || width > maxScreenSize || height > maxScreenSize)
+		if (width.floatValue() < minScreenSize || height.floatValue() < minScreenSize
+				|| width.floatValue() > maxScreenSize || height.floatValue() > maxScreenSize)
 			return "redirect:/";
 
 		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK.value(), session);
@@ -79,8 +81,8 @@ public class WorkbenchController {
 		final List<String> pagesImageData = previewService.getDocumentPagesImageData(documentService.getDocument(),
 				previewInitPpi, null, null, isNewBook, true);
 		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPlaceholderImage();
-		
-		if(isNewBook)
+
+		if (isNewBook)
 			session.setAttribute(SessionParams.WORKBENCH_PROGRESS.value(), null);
 
 		session.setAttribute(SessionParams.IS_NEW_BOOK.value(), false);

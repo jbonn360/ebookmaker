@@ -27,7 +27,7 @@ public class HttpSessionController {
 		this.sessionConfig = sessionConfig;
 	}
 
-	@GetMapping("/sessions")
+	//@GetMapping("/sessions")
 	public String getActiveSessionsData(ModelMap modelMap) {
 		final List<HttpSession> sessionsList = sessionConfig.getActiveSessions();
 		final List<String> result = new ArrayList<String>(sessionsList.size());

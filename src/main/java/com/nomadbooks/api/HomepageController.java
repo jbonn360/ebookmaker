@@ -29,14 +29,14 @@ import com.nomadbooks.utils.Utils;
 
 //@RestController
 @Controller
-public class FileUploadController {
+public class HomepageController {
 	private final DocumentProcessingService documentService;
 	private final DeviceInfoService deviceService;
 	private final AnalyticsService analyticsService;
 	private final Utils utils;
 
 	@Autowired
-	public FileUploadController(DocumentProcessingService documentService, DeviceInfoService deviceService, Utils utils,
+	public HomepageController(DocumentProcessingService documentService, DeviceInfoService deviceService, Utils utils,
 			AnalyticsService analyticsService) {
 		this.documentService = documentService;
 		this.deviceService = deviceService;
