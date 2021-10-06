@@ -24,7 +24,8 @@
 
 </head>
 <body>
-	<th:block th:if="${@environment.getProperty('app.feedback.allow-submissions') eq 'true'}">
+	<th:block
+		th:if="${@environment.getProperty('app.feedback.allow-submissions') eq 'true'}">
 		<div id="feedbackBox" th:insert="fragments/feedbackBox.html"></div>
 	</th:block>
 	<div id='mainContainer' class='middle'>
@@ -32,25 +33,26 @@
 			<!-- <div class="logo">NomadBooks.io</div> -->
 			<a href="/" class="logo">eBookMaker.io</a>
 			<div id="headerMid"></div>
-			<th:block th:if="${@environment.getProperty('app.donate.show-button') eq 'true'}">
+			<th:block
+				th:if="${@environment.getProperty('app.donate.show-button') eq 'true'}">
 				<div id="headerRight" th:insert="fragments/donateButton.html"></div>
-			</th:block>			
+			</th:block>
 		</header>
 		<main>
 			<div id="homeContentContainer">
-				<th:block th:if="${@environment.getProperty('app.newsletter.allow-subscriptions') eq 'true'}">
-					<div id="newsLetterContainer" th:insert="fragments/newsletterSubscription.html"></div>	
-				</th:block>	
+				<th:block
+					th:if="${@environment.getProperty('app.newsletter.allow-subscriptions') eq 'true'}">
+					<div id="newsLetterContainer"
+						th:insert="fragments/newsletterSubscription.html"></div>
+				</th:block>
 				<div id="dropBox" class="noselect">
 					<div id="message">
-						<span>eBook Maker lets you turn scanned pdf documents into
-							eBooks that fit comfortably on your eReader device of choice.</span> <br />
-						<br /> <span>Simply drop your document into this area or
-							use the button below to start.</span> <br /> <br />
+						<h1>eBookMaker lets you adapt and crop PDF documents into
+							eBooks that fit comfortably on your e-ink device of choice.</h1>
+						<h1>Simply upload your document to start.</h1>
 						<div class="dropBoxButton orangeButton">
 							<img src="/img/Upload.svg" /><span>Select File</span>
 						</div>
-						<br />
 						<div id="errorMessage"></div>
 					</div>
 
@@ -68,7 +70,8 @@
 										</div>
 										<span class="cardTitle">Target Device</span>
 										<div class="cardBody">
-											<img src="/img/DefaultDevice.svg"></img> <select id="device" class="whiteBorderDDL">
+											<img src="/img/DefaultDevice.svg"></img> <select id="device"
+												class="whiteBorderDDL">
 												<option value="kindlepw2018">Kindle Paperwhite
 													(2018)</option>
 												<option value="kindle2019">Kindle (2019)</option>
@@ -86,11 +89,11 @@
 											<div class="dimensions">
 												<div>
 													<label for="width">Width (px)</label> <input id="width"
-														type="text" class="whiteBorderTextBox"/>
+														type="text" class="whiteBorderTextBox" />
 												</div>
 												<div>
 													<label for="height">Height (px)</label> <input id="height"
-														type="text" class="whiteBorderTextBox"/>
+														type="text" class="whiteBorderTextBox" />
 												</div>
 											</div>
 
@@ -140,7 +143,7 @@
 								and Enjoy</span>
 						</div>
 					</div>
-				</div>		
+				</div>
 				<div id="promoContainer">
 					<div class="promoRow">
 						<div class="promoImage">
@@ -173,11 +176,11 @@
 								content is simply hidden and never discarded. </span>
 						</div>
 					</div>
-				</div>				
+				</div>
 			</div>
 		</main>
 		<footer>
-			<span>© 2021 - eBookMaker.io  |  <a href="attribution">Attribution</a></span>
+			<span>© 2021 - eBookMaker.io | <a href="attribution">Attribution</a></span>
 		</footer>
 	</div>
 </body>

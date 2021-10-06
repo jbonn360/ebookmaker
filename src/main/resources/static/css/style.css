@@ -506,8 +506,15 @@ footer a {
 	/* padding: 2rem 0 2rem; */
 }
 
+#dropBox #message h1 {
+	font-size: 0.9rem;
+	font-weight: 400;
+	margin-bottom: 1.5rem;
+	margin-top: 0;
+}
+
 #dropBox .dropBoxButton {	
-	margin-top: 2%;	
+	margin-top: 2.5%;	
 	font-size: 1.2rem;
 }
 
