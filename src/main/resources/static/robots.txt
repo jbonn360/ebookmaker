@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /$
+Disallow: /attribution
+Disallow: /welcome
+Disallow: /workbench
+
+Sitemap: https://ebookmaker.io/sitemap.xml
