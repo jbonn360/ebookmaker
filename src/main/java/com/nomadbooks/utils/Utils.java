@@ -171,7 +171,7 @@ public class Utils {
 	}
 	
 	public BufferedImage getPreviewLoadingImage() {
-		final Resource resource = new ClassPathResource("static/img/previewLoading.png");
+		final Resource resource = new ClassPathResource("static/img/workbench/preview-loading.png");
 		BufferedImage previewLoadingImg = null;
 		
 		try {			

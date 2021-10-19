@@ -73,6 +73,7 @@ body h5 {
 	/* height: calc(100% - 5px); */
 	height: 100%;
 	padding-bottom: 10px;
+	grid-template-rows: 1.3rem auto;
 }
 
 /* Header */

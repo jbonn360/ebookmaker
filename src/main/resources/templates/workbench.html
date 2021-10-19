@@ -32,7 +32,7 @@
 <body id="workbench">
 	<th:block th:if="${@environment.getProperty('app.feedback.allow-submissions') eq 'true'}">
 		<div id='feedbackButtonVertical' class='orangeButton'>		
-			<img src="/img/noun_feedback_2044720.svg" />	
+			<img src="/img/feedback-icon.svg" />	
 		</div>
 		<div id="feedbackBox" th:insert="fragments/feedbackBox.html"></div>	
 	</th:block>
@@ -93,8 +93,8 @@
 						</div>
 					 	<div id="bottomControls">
 							<div id="zoomControls">
-								<button id="btnZoomIn" class='wbControl'><img src="/img/zoomIn.svg"></img></button>
-								<button id="btnZoomOut" class='wbControl'><img src="/img/zoomOut.svg"></img></button>
+								<button id="btnZoomIn" class='wbControl'><img src="/img/workbench/zoom-in-icon.svg"></img></button>
+								<button id="btnZoomOut" class='wbControl'><img src="/img/workbench/zoom-out-icon.svg"></img></button>
 							</div>
 							<div style='text-align: center;'>
 								<label class="static">Page: </label>
@@ -104,8 +104,8 @@
 							</div>
 							<div>
 								<div style='float: right;'>
-									<button id="btnReset" class='wbControl'><img src="/img/workbenchReset.svg"></img></button>
-									<button id="btnTrash" class='wbControl'><img src="/img/workbenchTrash.svg"></img></button>
+									<button id="btnReset" class='wbControl'><img src="/img/workbench/reset-icon.svg"></img></button>
+									<button id="btnTrash" class='wbControl'><img src="/img/workbench/trash-icon.svg"></img></button>
 								</div>
 							</div>
 						</div>

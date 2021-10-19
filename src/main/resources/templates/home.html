@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="description"
 	content="A free online converter to crop and rotate PDFs and make them fit your reader device of choice including any Kindle, Kobo, tablet, and everything else.">
+<meta name="robots" content="max-image-preview:large">
 
 <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
 <title>eBookMaker.io</title>
@@ -49,11 +50,13 @@
 				</th:block>
 				<div id="dropBox" class="noselect">
 					<div id="message">
-						<h1>eBookMaker lets you crop and rotate PDF documents to turn them into
-							eBooks that fit comfortably on your reader device of choice.</h1>
-						<h1>Simply upload your document to start.</h1>
+						<h1>eBookMaker.io is a free online converter that lets you
+							crop and rotate PDFs to make them fit your reader device of
+							choice including any Kindle, Kobo, tablet, and everything else</h1>
+						<h1>Simply drag and drop your PDF into this area or click the
+							button below to start.</h1>
 						<div class="dropBoxButton orangeButton">
-							<img src="/img/Upload.svg" /><span>Select File</span>
+							<img src="/img/upload-icon.svg" /><span>Select File</span>
 						</div>
 						<div id="errorMessage"></div>
 					</div>
@@ -72,7 +75,7 @@
 										</div>
 										<span class="cardTitle">Target Device</span>
 										<div class="cardBody">
-											<img src="/img/DefaultDevice.svg"></img> <select id="device"
+											<img src="/img/upload/kindle.svg"></img> <select id="device"
 												class="whiteBorderDDL">
 												<option value="kindlepw2018">Kindle Paperwhite
 													(2018)</option>
@@ -115,7 +118,7 @@
 							<div id="removeFileWrapper">
 								<span id="removeFile" data-dz-remove>X</span>
 							</div>
-							<img data-dz-thumbnail src="img/FilePreview.svg" /> <span
+							<img data-dz-thumbnail src="img/upload/book.svg" /> <span
 								data-dz-name></span>
 						</div>
 					</div>
@@ -123,59 +126,67 @@
 				<div id="workflowContainer">
 					<div class="workflowStep">
 						<div>
-							<img src="/img/workflow_step1.svg" /><br /> <h3>Upload
-								Your Book</h3>
+							<img src="/img/workflow/upload-pdf.svg"
+								alt="PDF file uploading to cloud" /><br />
+							<h3>Upload Your PDF</h3>
 						</div>
 					</div>
 					<div class="arrow">
-						<img src="/img/workflow_arrow.svg" />
+						<img src="/img/workflow/arrow.svg" alt="Arrow" />
 					</div>
 					<div class="workflowStep">
 						<div>
-							<img src="/img/workflow_step2.svg" /><br /> <h3>Tweak
-								it at the Workbench</h3>
+							<img src="/img/workflow/crop-rotate-workbench.svg"
+								alt="Cropping and rotating PDF document in workbench" /><br />
+							<h3>Tweak it at the Workbench</h3>
 						</div>
 					</div>
 					<div class="arrow">
-						<img src="/img/workflow_arrow.svg" />
+						<img src="/img/workflow/arrow.svg" alt="Arrow" />
 					</div>
 					<div class="workflowStep">
 						<div>
-							<img src="/img/workflow_step3.svg" /><br /> <h3>Download
-								and Enjoy</h3>
+							<img src="/img/workflow/download-device.svg"
+								alt="eBook readable on Kindle device" /><br />
+							<h3>Download to Device and Enjoy</h3>
 						</div>
 					</div>
 				</div>
 				<div id="promoContainer">
 					<div class="promoRow">
 						<div class="promoImage">
-							<img src="/img/promo_book.svg" />
+							<img src="/img/promo/pdf-support.svg"
+								alt="Open book with handwriting" />
 						</div>
 						<div class="promoText">
-							<h2>Extensive PDF Support.</h2> <h3>Support
-								for <em>all</em> PDFs including textual documents, handwritten
-								books, hieroglyphs, and everything in between.<br />
+							<h2>Extensive PDF Support.</h2>
+							<h3>
+								Support for <em>all</em> PDFs including textual documents,
+								handwritten books, hieroglyphs, and everything in between.<br />
 							</h3>
 						</div>
 					</div>
 
 					<div class="promoRow">
 						<div class="promoText">
-							<h2>Platform Independent.</h2> <h3>eBook
-								Maker lives on the web, making it compatible with any platform
-								that can run a web browser. </h3>
+							<h2>Platform Independent.</h2>
+							<h3>eBook Maker lives on the web, making it compatible with
+								any platform that can run a web browser.</h3>
 						</div>
 						<div class="promoImage">
-							<img src="/img/promo_platforms.svg" />
+							<img src="/img/promo/platform-independent.svg"
+								alt="Responsive website running on mobile and laptop" />
 						</div>
 					</div>
 					<div class="promoRow">
 						<div class="promoImage">
-							<img src="/img/promo_secure.svg" />
+							<img src="/img/promo/pdf-data-safe.svg"
+								alt="Document pages secured by lock" />
 						</div>
 						<div class="promoText">
-							<h2>Your Data is Safe.</h2> <h3>Cropped-out
-								content is simply hidden and never discarded. </h3>
+							<h2>Your Data is Safe.</h2>
+							<h3>Cropped-out content is simply hidden and never
+								discarded.</h3>
 						</div>
 					</div>
 				</div>
