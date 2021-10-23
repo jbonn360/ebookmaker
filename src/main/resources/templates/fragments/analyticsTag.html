@@ -1,0 +1,15 @@
+<th:block
+	th:if="${@environment.getProperty('app.seo.allow-google-analytics') eq 'true'}">
+	<!-- Global site tag (gtag.js) - Google Analytics -->
+	<script async
+		src="https://www.googletagmanager.com/gtag/js?id=G-GYLDFHP7WR"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag() {
+			dataLayer.push(arguments);
+		}
+		gtag('js', new Date());
+
+		gtag('config', 'G-GYLDFHP7WR');
+	</script>
+</th:block>
