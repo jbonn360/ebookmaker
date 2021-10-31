@@ -28,6 +28,7 @@ import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.ScreenSize;
 import com.nomadbooks.model.ViewPort;
 import com.nomadbooks.model.WorkbenchData;
+import com.nomadbooks.repository.DeviceRepository;
 import com.nomadbooks.utils.Utils;
 
 @Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
@@ -37,10 +38,13 @@ public class DocumentProcessingService {
 	private byte[] documentBytes;
 	private PDDocument document;
 	private final Utils utils;
+	
+	private final DeviceRepository deviceRepo;
 
 	@Autowired
-	public DocumentProcessingService(Utils utils) throws IOException {
+	public DocumentProcessingService(Utils utils, DeviceRepository deviceRepo) throws IOException {
 		this.utils = utils;
+		this.deviceRepo = deviceRepo;
 	}
 
 	public void loadDocument(byte[] documentBytes) throws IOException {
@@ -129,20 +133,7 @@ public class DocumentProcessingService {
 		return byteArrayOutputStream.toByteArray();
 	}
 
-	public String getDocumentNameForDownload(final String deviceId, final String fileName) {
-		String deviceName = null;
-
-		if (deviceId != null) {
-			final String deviceFullName = utils.getDeviceFullName(deviceId);
-
-			if (deviceFullName == null) {
-				// either a custom size or invalid, injected name
-				// but we already checked for the latter and stopped it so its custom
-				deviceName = deviceId;
-			} else
-				deviceName = deviceFullName;
-		}
-
+	public String getDocumentNameForDownload(final String deviceName, final String fileName) {
 		// return utils.getFilenameForDownload(document.getPdftitle(), deviceName);
 		return utils.getFilenameForDownload(fileName, deviceName);
 	}

@@ -50,21 +50,20 @@ $(function(){
 	
 	dropBox.on('sending', function(file, xhr, formData) {
 		var presetOptionsCardRadioSelected = $("#presetOptionsCard .customRadio .radioSelected");	
-		var device = "";
+		var deviceId = -1;
 		var width = -1;
 		var height = -1;
 		
 		if(presetOptionsCardRadioSelected.is(":visible")){
 			// preset selected
-			device = $("#device").val();
+			deviceId = $("#device").val();
 		}else{
 			// custom selected			
-			device = "custom";
 			width = $(".dimensions #width").val();
 			height = $(".dimensions #height").val();			
 		}
 		
-		formData.append("device", device);
+		formData.append("deviceId", deviceId);
 		formData.append("width", width);
 		formData.append("height", height);
 	});

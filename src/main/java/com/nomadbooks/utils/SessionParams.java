@@ -2,7 +2,7 @@ package com.nomadbooks.utils;
 
 public enum SessionParams {
 	PDF_DOCUMENT("pdfDocument"),
-	DEVICE_INFO("device"),	
+	DEVICE("device"),	
 	IS_NEW_BOOK("isNewBook"),
 	ANALYTICS_SESSION_ID("sessionId"),	
 	WORKBENCH_PROGRESS("wbProgress"),
