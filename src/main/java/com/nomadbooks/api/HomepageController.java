@@ -62,7 +62,7 @@ public class HomepageController {
 			short height, HttpServletRequest request) throws IOException {
 		// String deviceInfo = null;
 
-		final Device device = deviceService.getDeviceById(deviceId, width, height);
+		final Device device = deviceService.getOrConstructDevice(deviceId, width, height);
 
 		// if (device.equals("custom")) {
 		// deviceInfo = deviceService.produceCustomDeviceName(width, height, "px"); //
@@ -95,32 +95,12 @@ public class HomepageController {
 				documentService.getDocument().getNumberOfPages(), file.getSize(), device);
 
 		// redirecting to workbench
-		final String workbenchUrl = String.format("/workbench?width=%.2f&height=%.2f", (float) device.getWidth(),
-				(float) device.getHeight());
+		final String workbenchUrl = String.format("/workbench?width=%d&height=%d", device.getWidth(),
+				device.getHeight());
 
 		final JSONObject json = new JSONObject();
 		json.put("callback", workbenchUrl);
 
 		return new ResponseEntity<Object>(json.toString(), HttpStatus.CREATED);
 	}
-
-	@ExceptionHandler(StorageFileNotFoundException.class)
-	public ResponseEntity<?> handleStorageFileNotFound(StorageFileNotFoundException exc) {
-		return ResponseEntity.notFound().build();
-	}
-
-//	@PostMapping("/remove")
-//	public void removeUploadedFile(@RequestParam("fileName") String fileName) {
-//		storageService.delete(fileName);
-//	}
-
-//	@GetMapping("/files/{filename:.+}")
-//	@ResponseBody
-//	public ResponseEntity<Resource> serveFile(@PathVariable String filename) {
-//		Resource file = storageService.loadAsResource(filename);
-//
-//		return ResponseEntity.ok()
-//				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.getFilename() + "\"")
-//				.body(file);
-//	}
 }

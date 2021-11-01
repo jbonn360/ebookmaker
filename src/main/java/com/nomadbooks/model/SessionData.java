@@ -49,6 +49,7 @@ public class SessionData {
 
 	public SessionData(Device device, int bookPages, long bookFileSize, Timestamp uploadStartTime,
 			Session parentSession) {
+		// TODO: add condition here for custom/standard devices
 		this.device = device;
 		this.bookPages = bookPages;
 		this.bookFileSize = bookFileSize;

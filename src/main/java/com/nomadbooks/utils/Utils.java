@@ -7,13 +7,10 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 import javax.imageio.ImageIO;
@@ -28,7 +25,6 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.lang.NonNull;
 
-import com.nomadbooks.model.ScreenSize;
 import com.nomadbooks.model.SeeThroughImageWrapper;
 
 public class Utils {
@@ -39,11 +35,6 @@ public class Utils {
 			isNewBook = Boolean.parseBoolean(session.getAttribute(attributeName).toString());
 		
 		return isNewBook;
-	}
-
-	public String generateImageDataJpg(@NonNull final ByteArrayOutputStream baos) throws IOException {
-		final String formatPart = "data:image/jpg;base64,";
-		return formatPart + Base64.getEncoder().encodeToString(baos.toByteArray());
 	}
 
 	public String generateImageDataPng(@NonNull final ByteArrayOutputStream baos) throws IOException {
@@ -100,28 +91,6 @@ public class Utils {
 		imageOut.setRGB(0, 0, imageIn.getWidth(), imageIn.getHeight(), pixels, 0, imageIn.getWidth());
 
 		return new SeeThroughImageWrapper(imageOut, pixels.length, pixelsChanged);
-	}
-
-	public Map<String, ScreenSize> getDeviceScreenSizeList() {
-		Map<String, ScreenSize> devices = new HashMap<String, ScreenSize>();
-
-		devices.put("kindlepw2018", new ScreenSize(1072, 1448));
-		devices.put("kindle2019", new ScreenSize(600, 800));
-
-		return devices;
-	}
-
-	public String getDeviceFullName(String deviceId) {
-		switch (deviceId) {
-		case "kindlepw2018": {
-			return "Kindle PW 2018";
-		}
-		case "kindle2019": {
-			return "Kindle 2019";
-		}
-		}
-
-		return null;
 	}
 
 	public String generateUuidFileName(String fileName) {

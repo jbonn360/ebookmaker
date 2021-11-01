@@ -29,7 +29,7 @@ public class Device {
 	@Min(1)
 	private short ppi;
 
-	private boolean custom;
+	private boolean customDevice;
 
 	public short getWidth() {
 		return width;
@@ -58,9 +58,9 @@ public class Device {
 		return name;
 	}
 
-//	public Device(@NotBlank String name) {
-//		this.name = name;
-//	}
+	public boolean isCustomDevice() {
+		return customDevice;
+	}
 
 	public Device() {
 
@@ -76,7 +76,7 @@ public class Device {
 		this.name = String.format("%dx%d", width, height);
 		this.width = width;
 		this.height = height;
-		this.custom = true;
+		this.customDevice = true;
 	}
 
 }

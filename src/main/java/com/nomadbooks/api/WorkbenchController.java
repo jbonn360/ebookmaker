@@ -50,10 +50,10 @@ public class WorkbenchController {
 	private short previewFinalPpi;
 
 	@Value("${app.workbench.min-screen-size}")
-	private float minScreenSize;
+	private short minScreenSize;
 
 	@Value("${app.workbench.max-screen-size}")
-	private float maxScreenSize;
+	private short maxScreenSize;
 
 	@Autowired
 	public WorkbenchController(DocumentProcessingService documentService, DocumentPreviewService previewService,
@@ -64,7 +64,7 @@ public class WorkbenchController {
 	}
 
 	@GetMapping("/workbench")
-	public String loadWorkbench(@Nullable BigDecimal width, @Nullable BigDecimal height, ModelMap modelMap,
+	public String loadWorkbench(@Nullable Integer width, @Nullable Integer height, ModelMap modelMap,
 			HttpSession session) throws IOException {
 		final PdfDocument pdfDocument = (PdfDocument) session.getAttribute(SessionParams.PDF_DOCUMENT.value());
 
@@ -73,8 +73,8 @@ public class WorkbenchController {
 			return "redirect:/";
 
 		// if url parameters don't satisfy min/max requirements
-		if (width.floatValue() < minScreenSize || height.floatValue() < minScreenSize
-				|| width.floatValue() > maxScreenSize || height.floatValue() > maxScreenSize)
+		if (width.shortValue() < minScreenSize || height.shortValue() < minScreenSize
+				|| width.shortValue() > maxScreenSize || height.shortValue() > maxScreenSize)
 			return "redirect:/";
 
 		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK.value(), session);

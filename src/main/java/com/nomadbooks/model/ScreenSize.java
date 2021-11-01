@@ -4,16 +4,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class ScreenSize {
 	@JsonProperty("width")
-	private float width;
+	private short width;
 	
 	@JsonProperty("height")
-	private float height;
+	private short height;
 	
-	public float getWidth() {
+	public short getWidth() {
 		return width;
 	}
 
-	public float getHeight() {
+	public short getHeight() {
 		return height;
 	}
 	
@@ -21,7 +21,7 @@ public class ScreenSize {
 		
 	}
 
-	public ScreenSize(float width, float height) {
+	public ScreenSize(short width, short height) {
 		this.width = width;
 		this.height = height;
 	}

@@ -1,6 +1,5 @@
 package com.nomadbooks.service;
 
-import java.awt.Color;
 import java.awt.geom.AffineTransform;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -24,27 +23,22 @@ import org.springframework.stereotype.Service;
 
 import com.nomadbooks.model.BookPage;
 import com.nomadbooks.model.CroppedPage;
-import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.ScreenSize;
 import com.nomadbooks.model.ViewPort;
 import com.nomadbooks.model.WorkbenchData;
-import com.nomadbooks.repository.DeviceRepository;
 import com.nomadbooks.utils.Utils;
 
 @Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
 @Service
 public class DocumentProcessingService {
-	//private PdfDocument document;
-	private byte[] documentBytes;
-	private PDDocument document;
 	private final Utils utils;
 	
-	private final DeviceRepository deviceRepo;
+	private byte[] documentBytes;
+	private PDDocument document;	
 
 	@Autowired
-	public DocumentProcessingService(Utils utils, DeviceRepository deviceRepo) throws IOException {
+	public DocumentProcessingService(Utils utils) throws IOException {
 		this.utils = utils;
-		this.deviceRepo = deviceRepo;
 	}
 
 	public void loadDocument(byte[] documentBytes) throws IOException {
@@ -229,16 +223,16 @@ public class DocumentProcessingService {
 		contentStream.transform(Matrix.getScaleInstance(scaleX, scaleY));
 	}
 
-	private void drawDebugRect(PDPageContentStream contentStream, Color color) throws IOException {
-		contentStream.addRect(-25, 0, 25, 25);
-		contentStream.addRect(0, -25, 25, 25);
-		contentStream.setNonStrokingColor(Color.GRAY);
-		contentStream.fill();
-		contentStream.addRect(-25, -25, 25, 25);
-		contentStream.addRect(0, 0, 25, 25);
-		contentStream.setNonStrokingColor(color);
-		contentStream.fill();
-	}
+//	private void drawDebugRect(PDPageContentStream contentStream, Color color) throws IOException {
+//		contentStream.addRect(-25, 0, 25, 25);
+//		contentStream.addRect(0, -25, 25, 25);
+//		contentStream.setNonStrokingColor(Color.GRAY);
+//		contentStream.fill();
+//		contentStream.addRect(-25, -25, 25, 25);
+//		contentStream.addRect(0, 0, 25, 25);
+//		contentStream.setNonStrokingColor(color);
+//		contentStream.fill();
+//	}
 
 	private float getScale(float previewPageSize, float previewPageScale, float workbenchScalingFactor,
 			float documentPageSize) {

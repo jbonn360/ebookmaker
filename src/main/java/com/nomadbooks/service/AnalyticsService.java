@@ -19,14 +19,12 @@ import com.nomadbooks.utils.SessionParams;
 public class AnalyticsService {
 	private final SessionRepository sessionRepo;
 	private final SessionDataRepository sessionDataRepo;
-	private final DeviceRepository deviceRepo;
 
 	@Autowired
 	public AnalyticsService(SessionRepository sessionRepo, SessionDataRepository sessionDataRepo,
 			DeviceRepository deviceRepo) {
 		this.sessionRepo = sessionRepo;
 		this.sessionDataRepo = sessionDataRepo;
-		this.deviceRepo = deviceRepo;
 	}
 
 	public int logInitialSessionObject(Timestamp startTime) {
