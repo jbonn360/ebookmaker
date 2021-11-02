@@ -12,71 +12,15 @@ import javax.validation.constraints.NotBlank;
  *
  */
 @Entity
-public class Device {
+public interface Device {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
-	private Integer id;
-
-	@NotBlank
-	private String name;
+	public Integer id;
 
 	@Min(1)
-	private short width;
+	public short width;
 
 	@Min(1)
-	private short height;
-
-	@Min(1)
-	private short ppi;
-
-	private boolean customDevice;
-
-	public short getWidth() {
-		return width;
-	}
-
-	public short getHeight() {
-		return height;
-	}
-
-	public short getPpi() {
-		return ppi;
-	}
-
-	public short getYear() {
-		return year;
-	}
-
-	@Min(1950)
-	private short year;
-
-	public Integer getId() {
-		return id;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public boolean isCustomDevice() {
-		return customDevice;
-	}
-
-	public Device() {
-
-	}
-
-	
-	//
-	/** Creates an instance for a custom device
-	 * @param width
-	 * @param height
-	 */
-	public Device(@Min(1) short width, @Min(1) short height) {
-		this.name = String.format("%dx%d", width, height);
-		this.width = width;
-		this.height = height;
-		this.customDevice = true;
-	}
+	short height;
 
 }
