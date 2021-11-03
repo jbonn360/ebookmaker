@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import com.nomadbooks.model.Device;
 import com.nomadbooks.model.Session;
 import com.nomadbooks.model.SessionData;
-import com.nomadbooks.repository.DeviceRepository;
+import com.nomadbooks.repository.StandardDeviceRepository;
 import com.nomadbooks.repository.SessionDataRepository;
 import com.nomadbooks.repository.SessionRepository;
 import com.nomadbooks.utils.SessionParams;
@@ -22,7 +22,7 @@ public class AnalyticsService {
 
 	@Autowired
 	public AnalyticsService(SessionRepository sessionRepo, SessionDataRepository sessionDataRepo,
-			DeviceRepository deviceRepo) {
+			StandardDeviceRepository deviceRepo) {
 		this.sessionRepo = sessionRepo;
 		this.sessionDataRepo = sessionDataRepo;
 	}

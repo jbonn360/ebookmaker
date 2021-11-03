@@ -51,7 +51,7 @@ public class HomepageController {
 	public String loadHomePage(HttpSession session, ModelMap modelMap) throws IOException {
 		analyticsService.getOrCreateSessionIdIfNotExist(session);
 
-		modelMap.addAttribute("deviceMap", deviceService.getAllDeviceIdNamesMap());
+		modelMap.addAttribute("deviceMap", deviceService.getAllStandardDeviceIdNamesMap());
 
 		return "home";
 	}

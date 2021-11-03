@@ -6,8 +6,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.nomadbooks.model.CustomDevice;
 import com.nomadbooks.model.Device;
-import com.nomadbooks.repository.DeviceRepository;
+import com.nomadbooks.repository.StandardDeviceRepository;
 
 /**
  * @author darrow
@@ -24,12 +25,12 @@ import com.nomadbooks.repository.DeviceRepository;
 @Service
 public class DeviceInfoService {
 
-	private final DeviceRepository deviceRepo;
+	private final StandardDeviceRepository standardDeviceRepo;
 	//private final Utils utils;
 
 	@Autowired
-	public DeviceInfoService(DeviceRepository deviceRepo/* , Utils utils */) {
-		this.deviceRepo = deviceRepo;
+	public DeviceInfoService(StandardDeviceRepository deviceRepo/* , Utils utils */) {
+		this.standardDeviceRepo = deviceRepo;
 		//this.utils = utils;
 	}
 
@@ -37,10 +38,10 @@ public class DeviceInfoService {
 //		return utils.getDeviceScreenSizeList().get(device);
 //	}
 
-	public Map<Integer, String> getAllDeviceIdNamesMap() {
+	public Map<Integer, String> getAllStandardDeviceIdNamesMap() {
 		final Map<Integer, String> result = new HashMap<Integer, String>();
 
-		deviceRepo.findAll().forEach(device -> result.put(device.getId(), device.getName()));
+		standardDeviceRepo.findAll().forEach(device -> result.put(device.getId(), device.getName()));
 
 		return result;
 	}
@@ -54,9 +55,9 @@ public class DeviceInfoService {
 	 */
 	public Device getOrConstructDevice(int deviceId, short width, short height) {
 		if(deviceId < 0)
-			return new Device(width, height);
+			return new CustomDevice(width, height);
 		else
-			return deviceRepo.findById(deviceId).get();
+			return standardDeviceRepo.findById(deviceId).get();
 	}
 
 }

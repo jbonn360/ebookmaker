@@ -1,26 +1,24 @@
 package com.nomadbooks.model;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotBlank;
-
-/**
- * @author darrow
- *
- */
-@Entity
-public interface Device {
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
+public abstract class Device {
 	public Integer id;
-
-	@Min(1)
 	public short width;
+	public short height;
+	public String name;
 
-	@Min(1)
-	short height;
+	public boolean isCustomDevice() {
+		return this.getClass().equals(CustomDevice.class);
+	}
+	
+	public String getName() {
+		return name;
+	}
 
+	public short getWidth() {
+		return width;
+	}
+
+	public short getHeight() {
+		return height;
+	}
 }
