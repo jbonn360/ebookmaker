@@ -4,4 +4,4 @@ echo -n "Please enter a password: "
 read password
 
 mysqldump -d -u $username -p$password ebookmakerdb > ./schema.sql
-mysqldump -u $username -p$password –no-create-info ebookmakerdb device > ./data.sql
+mysqldump -t -u $username -p$password ebookmakerdb device_standard > ./data.sql

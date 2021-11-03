@@ -10,15 +10,9 @@ public abstract class Device {
 		return this.getClass().equals(CustomDevice.class);
 	}
 	
-	public String getName() {
-		return name;
-	}
+	public abstract String getName();
 
-	public short getWidth() {
-		return width;
-	}
+	public abstract short getWidth();
 
-	public short getHeight() {
-		return height;
-	}
+	public abstract short getHeight();
 }

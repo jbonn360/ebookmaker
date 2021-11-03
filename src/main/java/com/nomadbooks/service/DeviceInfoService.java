@@ -14,14 +14,6 @@ import com.nomadbooks.repository.StandardDeviceRepository;
  * @author darrow
  *
  */
-/**
- * @author darrow
- *
- */
-/**
- * @author darrow
- *
- */
 @Service
 public class DeviceInfoService {
 

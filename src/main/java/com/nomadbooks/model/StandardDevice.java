@@ -7,25 +7,52 @@ import javax.persistence.Id;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
 
-@Entity
+@Entity(name = "device_standard")
 public class StandardDevice extends Device{
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
-	public Integer id;
+	private Integer id;
 	
 	@NotBlank
-	public String name;
+	private String name;
 
 	@Min(1)
-	public short width;
+	private short width;
 
 	@Min(1)
-	public short height;
+	private short height;
 
 	@Min(1)
-	public short ppi;
+	private short ppi;
 
 	@Min(1950)
-	public short year;
+	private short year;
 
+	public Integer getId() {
+		return id;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public short getWidth() {
+		return width;
+	}
+
+	public short getHeight() {
+		return height;
+	}
+
+	public short getPpi() {
+		return ppi;
+	}
+
+	public short getYear() {
+		return year;
+	}
+	
+	
+	
+	
 }

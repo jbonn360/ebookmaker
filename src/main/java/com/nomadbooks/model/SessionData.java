@@ -21,9 +21,11 @@ public class SessionData {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	@NotNull
 	@ManyToOne
-	private Device device;
+	private StandardDevice standardDevice;
+	
+	@ManyToOne
+	private CustomDevice customDevice;
 
 	@Min(1)
 	private int bookPages;
@@ -50,7 +52,11 @@ public class SessionData {
 	public SessionData(Device device, int bookPages, long bookFileSize, Timestamp uploadStartTime,
 			Session parentSession) {
 		// TODO: add condition here for custom/standard devices
-		this.device = device;
+		if(device.isCustomDevice())
+			this.customDevice = (CustomDevice) device;
+		else
+			this.standardDevice = (StandardDevice) device;
+		
 		this.bookPages = bookPages;
 		this.bookFileSize = bookFileSize;
 		this.uploadStartTime = uploadStartTime;
@@ -78,7 +84,7 @@ public class SessionData {
 	}
 
 	public Device getDevice() {
-		return device;
+		return standardDevice;
 	}
 
 	public int getBookPages() {
