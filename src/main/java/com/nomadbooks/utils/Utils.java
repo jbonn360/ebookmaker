@@ -24,11 +24,12 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.lang.NonNull;
+import org.springframework.stereotype.Component;
 
 import com.nomadbooks.model.SeeThroughImageWrapper;
 
-public class Utils {
-	
+@Component
+public class Utils {	
 	public boolean getBooleanSessionAttributeValue(String attributeName, HttpSession session) {
 		boolean isNewBook = false;
 		if(session.getAttribute(attributeName) != null)

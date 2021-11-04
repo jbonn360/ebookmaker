@@ -12,22 +12,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.nomadbooks.exception.StorageFileNotFoundException;
 import com.nomadbooks.model.Device;
 import com.nomadbooks.model.PdfDocument;
-import com.nomadbooks.model.ScreenSize;
 import com.nomadbooks.service.AnalyticsService;
 import com.nomadbooks.service.DeviceInfoService;
 import com.nomadbooks.service.DocumentProcessingService;
 import com.nomadbooks.utils.SessionParams;
-import com.nomadbooks.utils.Utils;
 
 //@RestController
 @Controller
@@ -35,15 +31,12 @@ public class HomepageController {
 	private final DocumentProcessingService documentService;
 	private final DeviceInfoService deviceService;
 	private final AnalyticsService analyticsService;
-	private final Utils utils;
 
 	@Autowired
-	public HomepageController(DocumentProcessingService documentService, DeviceInfoService deviceService, Utils utils,
+	public HomepageController(DocumentProcessingService documentService, DeviceInfoService deviceService,
 			AnalyticsService analyticsService) {
 		this.documentService = documentService;
 		this.deviceService = deviceService;
-		this.utils = utils;
-
 		this.analyticsService = analyticsService;
 	}
 
@@ -84,9 +77,9 @@ public class HomepageController {
 				documentService.getDocument().getNumberOfPages());
 
 		// saving session data
-		request.getSession().setAttribute(SessionParams.PDF_DOCUMENT.value(), pdfDocument);
-		request.getSession().setAttribute(SessionParams.DEVICE.value(), device);
-		request.getSession().setAttribute(SessionParams.IS_NEW_BOOK.value(), true);
+		request.getSession().setAttribute(SessionParams.PDF_DOCUMENT, pdfDocument);
+		request.getSession().setAttribute(SessionParams.DEVICE, device);
+		request.getSession().setAttribute(SessionParams.IS_NEW_BOOK, true);
 
 		// PdfDocument document = storageService.load();
 		final int sessionId = analyticsService.getOrCreateSessionIdIfNotExist(request.getSession());

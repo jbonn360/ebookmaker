@@ -4,7 +4,6 @@ public abstract class Device {
 	public Integer id;
 	public short width;
 	public short height;
-	public String name;
 
 	public boolean isCustomDevice() {
 		return this.getClass().equals(CustomDevice.class);

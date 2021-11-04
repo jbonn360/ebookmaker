@@ -1,20 +1,9 @@
 package com.nomadbooks.utils;
 
-public enum SessionParams {
-	PDF_DOCUMENT("pdfDocument"),
-	DEVICE("device"),	
-	IS_NEW_BOOK("isNewBook"),
-	ANALYTICS_SESSION_ID("sessionId"),	
-	WORKBENCH_PROGRESS("wbProgress"),
-	;
-	
-	private String value;
-	
-	private SessionParams(String value) {
-		this.value = value;
-	}
-	
-	public String value() {
-		return value;
-	}
+public class SessionParams {
+	public static final String PDF_DOCUMENT = "pdfDocument";
+	public static final String DEVICE = "device";
+	public static final String IS_NEW_BOOK = "isNewBook";
+	public static final String ANALYTICS_SESSION_ID = "sessionId";
+	public static final String WORKBENCH_PROGRESS = "wbProgress";
 }

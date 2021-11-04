@@ -8,7 +8,7 @@ import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
 
 @Entity(name = "device_standard")
-public class StandardDevice extends Device{
+public class StandardDevice extends Device {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
@@ -51,8 +51,4 @@ public class StandardDevice extends Device{
 	public short getYear() {
 		return year;
 	}
-	
-	
-	
-	
 }

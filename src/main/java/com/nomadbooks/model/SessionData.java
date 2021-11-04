@@ -22,9 +22,11 @@ public class SessionData {
 	private Integer id;
 
 	@ManyToOne
+	@JoinColumn(name = "device_standard_id", nullable = true)
 	private StandardDevice standardDevice;
 	
 	@ManyToOne
+	@JoinColumn(name = "device_custom_id", nullable = true)
 	private CustomDevice customDevice;
 
 	@Min(1)
@@ -51,7 +53,6 @@ public class SessionData {
 
 	public SessionData(Device device, int bookPages, long bookFileSize, Timestamp uploadStartTime,
 			Session parentSession) {
-		// TODO: add condition here for custom/standard devices
 		if(device.isCustomDevice())
 			this.customDevice = (CustomDevice) device;
 		else

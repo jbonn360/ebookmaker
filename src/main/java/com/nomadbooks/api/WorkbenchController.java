@@ -1,7 +1,6 @@
 package com.nomadbooks.api;
 
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -66,7 +65,7 @@ public class WorkbenchController {
 	@GetMapping("/workbench")
 	public String loadWorkbench(@Nullable Integer width, @Nullable Integer height, ModelMap modelMap,
 			HttpSession session) throws IOException {
-		final PdfDocument pdfDocument = (PdfDocument) session.getAttribute(SessionParams.PDF_DOCUMENT.value());
+		final PdfDocument pdfDocument = (PdfDocument) session.getAttribute(SessionParams.PDF_DOCUMENT);
 
 		// if doc is null go to home page
 		if (pdfDocument == null || width == null || height == null)
@@ -77,16 +76,16 @@ public class WorkbenchController {
 				|| width.shortValue() > maxScreenSize || height.shortValue() > maxScreenSize)
 			return "redirect:/";
 
-		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK.value(), session);
+		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK, session);
 
 		final List<String> pagesImageData = previewService.getDocumentPagesImageData(documentService.getDocument(),
 				previewInitPpi, null, null, isNewBook, true);
 		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPlaceholderImage();
 
 		if (isNewBook)
-			session.setAttribute(SessionParams.WORKBENCH_PROGRESS.value(), null);
+			session.setAttribute(SessionParams.WORKBENCH_PROGRESS, null);
 
-		session.setAttribute(SessionParams.IS_NEW_BOOK.value(), false);
+		session.setAttribute(SessionParams.IS_NEW_BOOK, false);
 
 		modelMap.addAttribute("pages", pagesImageData);
 		modelMap.addAttribute("overlaid", overlaidPagesPreviewLoadingData);

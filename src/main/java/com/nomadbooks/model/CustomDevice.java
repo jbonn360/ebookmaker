@@ -5,16 +5,12 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.validation.constraints.Min;
-import javax.validation.constraints.NotBlank;
 
 @Entity(name = "device_custom")
 public class CustomDevice extends Device {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
-	@NotBlank
-	private String name;	
 	
 	@Min(1)
 	private short width;
@@ -26,10 +22,6 @@ public class CustomDevice extends Device {
 		return id;
 	}
 
-	public String getName() {
-		return name;
-	}
-
 	public short getWidth() {
 		return width;
 	}
@@ -37,10 +29,15 @@ public class CustomDevice extends Device {
 	public short getHeight() {
 		return height;
 	}
+	
+	public String getName() {
+		return String.format("%dx%d", width, height);
+	}
 
 	public CustomDevice(@Min(1) short width, @Min(1) short height) {
-		this.name = String.format("%dx%d", width, height);
 		this.width = width;
 		this.height = height;
 	}
+	
+	public CustomDevice() {		}
 }

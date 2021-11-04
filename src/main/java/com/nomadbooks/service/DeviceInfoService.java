@@ -2,12 +2,14 @@ package com.nomadbooks.service;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.nomadbooks.model.CustomDevice;
 import com.nomadbooks.model.Device;
+import com.nomadbooks.repository.CustomDeviceRepository;
 import com.nomadbooks.repository.StandardDeviceRepository;
 
 /**
@@ -18,17 +20,13 @@ import com.nomadbooks.repository.StandardDeviceRepository;
 public class DeviceInfoService {
 
 	private final StandardDeviceRepository standardDeviceRepo;
-	//private final Utils utils;
+	private final CustomDeviceRepository customDeviceRepo;
 
 	@Autowired
-	public DeviceInfoService(StandardDeviceRepository deviceRepo/* , Utils utils */) {
+	public DeviceInfoService(StandardDeviceRepository deviceRepo, CustomDeviceRepository customDeviceRepo) {
 		this.standardDeviceRepo = deviceRepo;
-		//this.utils = utils;
+		this.customDeviceRepo = customDeviceRepo;
 	}
-
-//	public ScreenSize getScreenSizeForDevice(String device) {
-//		return utils.getDeviceScreenSizeList().get(device);
-//	}
 
 	public Map<Integer, String> getAllStandardDeviceIdNamesMap() {
 		final Map<Integer, String> result = new HashMap<Integer, String>();
@@ -38,18 +36,27 @@ public class DeviceInfoService {
 		return result;
 	}
 
-		
 	/**
 	 * @param deviceId id of the device, or -1 if custom
-	 * @param width only relevant if constructing custom device
-	 * @param height only relevant if constructing custom device
+	 * @param width    only relevant if constructing custom device
+	 * @param height   only relevant if constructing custom device
 	 * @return
 	 */
 	public Device getOrConstructDevice(int deviceId, short width, short height) {
-		if(deviceId < 0)
+		if (deviceId < 0)
 			return new CustomDevice(width, height);
 		else
 			return standardDeviceRepo.findById(deviceId).get();
+	}
+
+	public Device persistOrLoadCustomDeviceInstance(final CustomDevice device) {
+		final Optional<CustomDevice> result = customDeviceRepo.findByWidthAndHeight(device.getWidth(),
+				device.getHeight());
+
+		if (result.isEmpty())
+			return customDeviceRepo.save(device);
+		else
+			return result.get();
 	}
 
 }

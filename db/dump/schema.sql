@@ -26,7 +26,6 @@ CREATE TABLE `device_custom` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `width` smallint(4) unsigned NOT NULL,
   `height` smallint(4) unsigned NOT NULL,
-  `name` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -88,18 +87,6 @@ CREATE TABLE `feedback_submission` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `hibernate_sequence`
---
-
-DROP TABLE IF EXISTS `hibernate_sequence`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `hibernate_sequence` (
-  `next_val` bigint(20) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Table structure for table `session`
 --
 
@@ -153,7 +140,7 @@ CREATE TABLE `session_data` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`darrow`@`localhost`*/ /*!50003 TRIGGER insert_one_device_type_not_null BEFORE INSERT ON ebookmakerdb.session_data 
+/*!50003 CREATE*/ /*!50003 TRIGGER insert_one_device_type_not_null BEFORE INSERT ON ebookmakerdb.session_data 
 FOR EACH ROW BEGIN
   IF (NEW.device_standard_id IS NULL AND NEW.device_custom_id IS NULL) THEN
     SIGNAL SQLSTATE '45000'
@@ -178,7 +165,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`darrow`@`localhost`*/ /*!50003 TRIGGER update_one_device_type_not_null BEFORE UPDATE ON ebookmakerdb.session_data 
+/*!50003 CREATE*/ /*!50003 TRIGGER update_one_device_type_not_null BEFORE UPDATE ON ebookmakerdb.session_data 
 FOR EACH ROW BEGIN
   IF (NEW.device_standard_id IS NULL AND NEW.device_custom_id IS NULL) THEN
     SIGNAL SQLSTATE '45000'
