@@ -45,6 +45,7 @@ public class HomepageController {
 		analyticsService.getOrCreateSessionIdIfNotExist(session);
 
 		modelMap.addAttribute("deviceMap", deviceService.getAllStandardDeviceIdNamesMap());
+		modelMap.addAttribute("deviceMapDefaultId", deviceService.getMostPopularDeviceId());
 
 		return "home";
 	}

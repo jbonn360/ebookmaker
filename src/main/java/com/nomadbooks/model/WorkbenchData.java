@@ -59,4 +59,13 @@ public class WorkbenchData {
 	public int getOverlaidObjectIndex() {
 		return overlaidObjectIndex;
 	}
+	
+	public int getNumberOfCropsTaken() {
+		int count = 0;
+		
+		for(int i = 0; i < getPages().size(); i++)
+			count += getPages().get(i).getCrops().size();
+		
+		return count;
+	}
 }

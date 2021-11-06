@@ -10,8 +10,10 @@ import org.springframework.stereotype.Service;
 
 import com.nomadbooks.model.CustomDevice;
 import com.nomadbooks.model.Device;
+import com.nomadbooks.model.DownloadData;
 import com.nomadbooks.model.Session;
 import com.nomadbooks.model.SessionData;
+import com.nomadbooks.repository.DownloadDataRepository;
 import com.nomadbooks.repository.SessionDataRepository;
 import com.nomadbooks.repository.SessionRepository;
 import com.nomadbooks.repository.StandardDeviceRepository;
@@ -22,13 +24,16 @@ public class AnalyticsService {
 	private final SessionRepository sessionRepo;
 	private final SessionDataRepository sessionDataRepo;
 	private final DeviceInfoService deviceInfoService;
+	private final DownloadDataRepository downloadDataRepo;
 
 	@Autowired
 	public AnalyticsService(SessionRepository sessionRepo, SessionDataRepository sessionDataRepo,
-			StandardDeviceRepository deviceRepo, DeviceInfoService deviceInfoService) {
+			StandardDeviceRepository deviceRepo, DeviceInfoService deviceInfoService,
+			DownloadDataRepository downloadDataRepo) {
 		this.sessionRepo = sessionRepo;
 		this.sessionDataRepo = sessionDataRepo;
 		this.deviceInfoService = deviceInfoService;
+		this.downloadDataRepo = downloadDataRepo;
 	}
 
 	public int logInitialSessionObject(Timestamp startTime) {
@@ -41,12 +46,17 @@ public class AnalyticsService {
 	public void addUploadSessionData(int sessionId, Timestamp uploadTime, int pages, long bookSizeBytes,
 			Device device) {
 		final Session session = sessionRepo.findById(sessionId).get();
-		
-		if(device.isCustomDevice())
-			device = deviceInfoService.persistOrLoadCustomDeviceInstance((CustomDevice)device);
-		
+
+		if (device.isCustomDevice())
+			device = deviceInfoService.persistOrLoadCustomDeviceInstance((CustomDevice) device);
+
 		final SessionData sessionData = new SessionData(device, pages, bookSizeBytes, uploadTime, session);
 		sessionDataRepo.save(sessionData);
+	}
+
+	public void addDownloadSessionData(int sessionId, int cropsTaken, int workbenchModeId, Timestamp timestamp) {
+		DownloadData downloadData = new DownloadData(null, timestamp, cropsTaken);
+		downloadData = downloadDataRepo.save(downloadData);
 	}
 
 	public int getOrCreateSessionIdIfNotExist(HttpSession session) {

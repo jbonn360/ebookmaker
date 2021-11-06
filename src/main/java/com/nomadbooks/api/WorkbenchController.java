@@ -3,6 +3,7 @@ package com.nomadbooks.api;
 import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
 import java.util.List;
 
 import javax.servlet.http.HttpSession;
@@ -31,6 +32,7 @@ import com.nomadbooks.model.BookPage;
 import com.nomadbooks.model.Device;
 import com.nomadbooks.model.PdfDocument;
 import com.nomadbooks.model.WorkbenchData;
+import com.nomadbooks.service.AnalyticsService;
 import com.nomadbooks.service.DocumentPreviewService;
 import com.nomadbooks.service.DocumentProcessingService;
 import com.nomadbooks.utils.SessionParams;
@@ -40,6 +42,7 @@ import com.nomadbooks.utils.Utils;
 public class WorkbenchController {
 	private final DocumentProcessingService documentService;
 	private final DocumentPreviewService previewService;
+	private final AnalyticsService analyticsService;
 	private final Utils utils;
 
 	@Value("${app.workbench.preview-image-ppi.init}")
@@ -56,9 +59,11 @@ public class WorkbenchController {
 
 	@Autowired
 	public WorkbenchController(DocumentProcessingService documentService, DocumentPreviewService previewService,
-			Utils utils) {
+			AnalyticsService analyticsService, Utils utils) {
 		this.documentService = documentService;
 		this.previewService = previewService;
+		this.analyticsService = analyticsService;
+
 		this.utils = utils;
 	}
 
@@ -129,6 +134,12 @@ public class WorkbenchController {
 		final String documentName = documentService.getDocumentNameForDownload(device.getName(),
 				pdfDocument.getFileName());
 
+		// saving analytics log to database
+		final Timestamp now = new Timestamp(System.currentTimeMillis());
+		//analyticsService.addDownloadSessionData(-1, workbenchData.getNumberOfCropsTaken(), -1,
+		//		now);
+
+		// generating the headers and downloadable file bytes
 		final HttpHeaders header = new HttpHeaders();
 		header.add(HttpHeaders.CONTENT_TYPE, "application/download"); // can also set to pdf
 		header.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + documentName);

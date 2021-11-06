@@ -20,4 +20,22 @@ public class DownloadData {
 	private Timestamp time;
 	
 	private int cropsTaken;
+
+	public DownloadData(WorkbenchMode workbenchMode, Timestamp time, int cropsTaken) {
+		this.workbenchMode = workbenchMode;
+		this.time = time;
+		this.cropsTaken = cropsTaken;
+	}
+
+	public WorkbenchMode getWorkbenchMode() {
+		return workbenchMode;
+	}
+
+	public Timestamp getTime() {
+		return time;
+	}
+
+	public int getCropsTaken() {
+		return cropsTaken;
+	}
 }

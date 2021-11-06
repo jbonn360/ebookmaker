@@ -77,20 +77,11 @@
 										</div>
 										<span class="cardTitle">Target Device</span>
 										<div class="cardBody">
-											<img src="/img/upload/kindle.svg"></img>
-
-											<!-- <select id="device" class="whiteBorderDDL"> -->
-											<!-- 												<option value="kindlepw2018">Kindle Paperwhite
-													(2018)</option>
-												<option value="kindle2019">Kindle (2019)</option> -->
-											<!-- <th:block th:each="device : ${deviceMap}">
-													<option th:value="${device.key}">${device.key}
-														</td>
-														</tr>
-											</select>  -->
-											<select id="device" class="whiteBorderDDL">
+											<img src="/img/upload/kindle.svg"></img> <select id="device"
+												class="whiteBorderDDL">
 												<option th:each="device : ${deviceMap}"
-													th:value="${device.key}" th:text="${device.value}"></option>
+													th:value="${device.key}" th:text="${device.value}"
+													th:selected="(${device.key} == ${deviceMapDefaultId})"></option>
 											</select>
 										</div>
 									</div>
@@ -196,8 +187,8 @@
 						</div>
 						<div class="promoText">
 							<h2>Your Data is Safe.</h2>
-							<h3>Extra content is simply taken out of the PDF's crop
-								box and never deleted. It can be restored at any time.</h3>
+							<h3>Extra content is simply taken out of the PDF's crop box
+								and never deleted. It can be restored at any time.</h3>
 						</div>
 					</div>
 				</div>
