@@ -122,7 +122,8 @@ public class WorkbenchController {
 	@PostMapping("/download")
 	public ResponseEntity<Resource> downloadBook(final @RequestParam("workbenchData") String dataString,
 			final @SessionAttribute("device") Device device,
-			final @SessionAttribute("pdfDocument") PdfDocument pdfDocument) throws IOException {
+			final @SessionAttribute("pdfDocument") PdfDocument pdfDocument, final HttpSession httpSession)
+			throws IOException {
 
 		// parsing the json string
 		final WorkbenchData workbenchData = new ObjectMapper().readValue(dataString, WorkbenchData.class);
@@ -136,8 +137,7 @@ public class WorkbenchController {
 
 		// saving analytics log to database
 		final Timestamp now = new Timestamp(System.currentTimeMillis());
-		//analyticsService.addDownloadSessionData(-1, workbenchData.getNumberOfCropsTaken(), -1,
-		//		now);
+		analyticsService.logDownloadSessionData(workbenchData, now, httpSession);
 
 		// generating the headers and downloadable file bytes
 		final HttpHeaders header = new HttpHeaders();

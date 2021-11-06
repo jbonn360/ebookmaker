@@ -17,12 +17,16 @@ public class DownloadData {
 	@ManyToOne
 	private WorkbenchMode workbenchMode;
 	
+	@ManyToOne
+	private SessionData sessionData;
+	
 	private Timestamp time;
 	
 	private int cropsTaken;
 
-	public DownloadData(WorkbenchMode workbenchMode, Timestamp time, int cropsTaken) {
+	public DownloadData(WorkbenchMode workbenchMode, SessionData sessionData, Timestamp time, int cropsTaken) {
 		this.workbenchMode = workbenchMode;
+		this.sessionData = sessionData;
 		this.time = time;
 		this.cropsTaken = cropsTaken;
 	}

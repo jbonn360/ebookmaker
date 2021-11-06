@@ -85,8 +85,8 @@ public class HomepageController {
 		// PdfDocument document = storageService.load();
 		final int sessionId = analyticsService.getOrCreateSessionIdIfNotExist(request.getSession());
 
-		analyticsService.addUploadSessionData(sessionId, new Timestamp(System.currentTimeMillis()),
-				documentService.getDocument().getNumberOfPages(), file.getSize(), device);
+		analyticsService.logUploadSessionData(sessionId, new Timestamp(System.currentTimeMillis()),
+				documentService.getDocument().getNumberOfPages(), file.getSize(), device, request.getSession());
 
 		// redirecting to workbench
 		final String workbenchUrl = String.format("/workbench?width=%d&height=%d", device.getWidth(),

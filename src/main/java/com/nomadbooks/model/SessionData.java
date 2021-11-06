@@ -40,9 +40,6 @@ public class SessionData {
 
 	private Timestamp workbenchOpenTime;
 
-	@OneToMany
-	private List<DownloadData> downloadData;
-
 	@ManyToOne
 	@JoinColumn(name = "session_id", nullable = false)
 	private Session parentSession;
@@ -70,14 +67,6 @@ public class SessionData {
 
 	public void setWorkbenchOpenTime(Timestamp workbenchOpenTime) {
 		this.workbenchOpenTime = workbenchOpenTime;
-	}
-
-	public List<DownloadData> getDownloadData() {
-		return downloadData;
-	}
-
-	public void setDownloadData(List<DownloadData> downloadData) {
-		this.downloadData = downloadData;
 	}
 
 	public Integer getId() {
