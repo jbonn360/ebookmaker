@@ -13,6 +13,7 @@ import org.openjdk.jol.info.ClassLayout;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.GetMapping;
 
 import com.nomadbooks.config.HttpSessionConfig;
 
@@ -25,7 +26,7 @@ public class HttpSessionController {
 		this.sessionConfig = sessionConfig;
 	}
 
-	//@GetMapping("/sessions")
+	@GetMapping("/sessions")
 	public String getActiveSessionsData(ModelMap modelMap) {
 		final List<HttpSession> sessionsList = sessionConfig.getActiveSessions();
 		final List<String> result = new ArrayList<String>(sessionsList.size());

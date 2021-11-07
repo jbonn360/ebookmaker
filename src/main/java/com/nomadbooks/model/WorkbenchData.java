@@ -51,7 +51,7 @@ public class WorkbenchData {
 	public ScreenSize getScreenSize() {
 		return screenSize;
 	}
-	
+
 	public String getWorkbenchMode() {
 		return workbenchMode;
 	}
@@ -59,13 +59,19 @@ public class WorkbenchData {
 	public int getOverlaidObjectIndex() {
 		return overlaidObjectIndex;
 	}
-	
+
 	public int getNumberOfCropsTaken() {
 		int count = 0;
 		
-		for(int i = 0; i < getPages().size(); i++)
-			count += getPages().get(i).getCrops().size();
-		
+		int pages = getPages().size() - 1; // -1 for the overlaid mode extra page
+
+		if (workbenchMode.toLowerCase().equals(WorkbenchMode.OVERLAID.toLowerCase()))
+			count =  pages * getPages().get(overlaidObjectIndex).getCrops().size();
+		else
+			for (int i = 0; i < getPages().size(); i++)
+				if (i != overlaidObjectIndex)
+					count += getPages().get(i).getCrops().size();
+
 		return count;
 	}
 }

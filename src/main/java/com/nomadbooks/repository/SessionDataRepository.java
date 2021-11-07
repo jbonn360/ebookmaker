@@ -1,5 +1,7 @@
 package com.nomadbooks.repository;
 
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -17,5 +19,5 @@ public interface SessionDataRepository extends CrudRepository<SessionData, Integ
 			+ "GROUP BY device_standard_id\n"
 			+ "ORDER BY COUNT(device_standard_id) DESC\n"
 			+ "LIMIT 1", nativeQuery = true)
-	public int findMostPopularStandardDeviceId();
+	public Optional<Integer> findMostPopularStandardDeviceId();
 }

@@ -70,6 +70,9 @@ public class WorkbenchController {
 	@GetMapping("/workbench")
 	public String loadWorkbench(@Nullable Integer width, @Nullable Integer height, ModelMap modelMap,
 			HttpSession session) throws IOException {
+		analyticsService.logWorkbenchOpenTime((int) session.getAttribute(SessionParams.ANALYTICS_SESSION_ID),
+				new Timestamp(System.currentTimeMillis()));
+
 		final PdfDocument pdfDocument = (PdfDocument) session.getAttribute(SessionParams.PDF_DOCUMENT);
 
 		// if doc is null go to home page

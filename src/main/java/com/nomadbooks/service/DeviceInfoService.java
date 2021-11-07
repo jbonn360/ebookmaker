@@ -92,7 +92,12 @@ public class DeviceInfoService {
 	}
 
 	public int getMostPopularDeviceId() {
-		return sessionDataRepo.findMostPopularStandardDeviceId();
+		final Optional<Integer> mostPopularDevice = sessionDataRepo.findMostPopularStandardDeviceId();
+		
+		if(mostPopularDevice.isPresent())
+			return mostPopularDevice.get();
+		else
+			return standardDeviceRepo.findTopByOrderByYearDesc().getId();
 	}
 
 }

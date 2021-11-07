@@ -60,6 +60,13 @@ public class AnalyticsService {
 
 		httpSession.setAttribute(SessionParams.ANALYTICS_SESSION_ID, sessionData.getId());
 	}
+	
+	public void logWorkbenchOpenTime(int sessionDataId, final Timestamp openTime) {
+		final SessionData sessionData = sessionDataRepo.findById(sessionDataId).get();
+		
+		sessionData.setWorkbenchOpenTime(openTime);
+		sessionDataRepo.save(sessionData);
+	}
 
 	@Transactional
 	public void logDownloadSessionData(WorkbenchData workbenchData, Timestamp timestamp, HttpSession httpsSession) {
