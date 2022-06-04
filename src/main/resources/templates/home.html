@@ -16,11 +16,15 @@
 <script type="text/javascript" src="/js/lib/jquery-3.4.1.min.js"></script>
 <script type="text/javascript" src="/js/lib/dropzone.min.js"></script>
 
+<!-- Load Property from application.properties -->
+<script th:inline="javascript">
+	var maxFileUploadSize = [[${@environment.getProperty('spring.servlet.multipart.max-file-size')}]];
+</script>
+
 <!-- Source Files -->
 <script type="text/javascript" src="/js/src/dropzoneOptions.js"></script>
 <script type="text/javascript" src="/js/src/home.js"></script>
 <script type="text/javascript" src="/js/src/feedbackBox.js"></script>
-
 
 <!-- CSS -->
 <link rel="stylesheet" href="/css/dropzone.min.css"></link>
