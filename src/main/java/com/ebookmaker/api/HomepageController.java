@@ -6,6 +6,7 @@ import java.sql.Timestamp;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
+import org.apache.pdfbox.pdmodel.PDDocument;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,20 +23,17 @@ import com.ebookmaker.model.Device;
 import com.ebookmaker.model.PdfDocument;
 import com.ebookmaker.service.AnalyticsService;
 import com.ebookmaker.service.DeviceInfoService;
-import com.ebookmaker.service.DocumentProcessingService;
 import com.ebookmaker.utils.SessionParams;
 
 //@RestController
 @Controller
 public class HomepageController {
-	private final DocumentProcessingService documentService;
 	private final DeviceInfoService deviceService;
 	private final AnalyticsService analyticsService;
 
 	@Autowired
-	public HomepageController(DocumentProcessingService documentService, DeviceInfoService deviceService,
+	public HomepageController(DeviceInfoService deviceService,
 			AnalyticsService analyticsService) {
-		this.documentService = documentService;
 		this.deviceService = deviceService;
 		this.analyticsService = analyticsService;
 	}
@@ -73,9 +71,13 @@ public class HomepageController {
 		// height = deviceSize.getHeight();
 		// }
 
-		documentService.loadDocument(file.getBytes());
-		final PdfDocument pdfDocument = new PdfDocument(file.getBytes(), file.getOriginalFilename(), file.getSize(),
-				documentService.getDocument().getNumberOfPages());
+		final byte[] documentBytes = file.getBytes();
+		final int pageCount;
+		try (PDDocument document = PDDocument.load(documentBytes)) {
+			pageCount = document.getNumberOfPages();
+		}
+		final PdfDocument pdfDocument = new PdfDocument(documentBytes, file.getOriginalFilename(), file.getSize(),
+				pageCount);
 
 		// saving session data
 		request.getSession().setAttribute(SessionParams.PDF_DOCUMENT, pdfDocument);
@@ -86,7 +88,7 @@ public class HomepageController {
 		final int sessionId = analyticsService.getOrCreateSessionIdIfNotExist(request.getSession());
 
 		analyticsService.logUploadSessionData(sessionId, new Timestamp(System.currentTimeMillis()),
-				documentService.getDocument().getNumberOfPages(), file.getSize(), device, request.getSession());
+				pageCount, file.getSize(), device, request.getSession());
 
 		// redirecting to workbench
 		final String workbenchUrl = String.format("/workbench?width=%d&height=%d", device.getWidth(),
