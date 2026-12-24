@@ -66,3 +66,30 @@ function removeAnyValidationMsg(id){
 		component.removeClass('validationSuccess');
 	}
 }
+
+$(function() {
+    var workflowLink = document.querySelector('.site-header nav a[href$="#workflowContainer"]');
+    var workflow = document.getElementById("workflowContainer");
+    if (!workflowLink || !workflow) return;
+
+    function showWorkflow() {
+        var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        workflow.scrollIntoView({
+            behavior: reducedMotion ? "auto" : "smooth",
+            block: workflow.offsetHeight > window.innerHeight ? "start" : "center"
+        });
+    }
+
+    workflowLink.addEventListener("click", function(event) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (window.location.hash !== "#workflowContainer") {
+            window.history.pushState(null, "", "#workflowContainer");
+        }
+        showWorkflow();
+    });
+
+    if (window.location.hash === "#workflowContainer") {
+        window.addEventListener("load", showWorkflow);
+    }
+});

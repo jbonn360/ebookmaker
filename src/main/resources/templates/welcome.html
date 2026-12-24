@@ -32,12 +32,8 @@
 	</th:block>
 	<div id='mainContainer' class='middle'>
 		<header>
-			<a href="/" class="logo">eBookMaker.io</a>
+			<a href="/" class="logo">eBookMaker<span>.io</span></a>
 			<div id="headerMid"></div>
-			<th:block
-				th:if="${@environment.getProperty('app.donate.show-button') eq 'true'}">
-				<div id="headerRight" th:insert="fragments/donateButton.html"></div>
-			</th:block>
 		</header>
 		<div>
 			<h5>Welcome to the Newsletter! 👋</h5>
@@ -49,7 +45,7 @@
 			</div>
 		</div>
 		<footer>
-			<span>© 2024 - eBookMaker.io | <a href="/">Home</a></span>
+			<span>© 2027 - eBookMaker.io | <a href="/">Home</a></span>
 		</footer>
 	</div>
 </body>
