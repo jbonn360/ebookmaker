@@ -1,0 +1,14 @@
+<header class="site-header" th:fragment="siteHeader(home)" xmlns:th="https://www.thymeleaf.org">
+    <div class="site-header-inner">
+        <a class="site-brand" th:href="@{/}" href="/">eBookMaker<span>.io</span></a>
+        <nav th:if="${home}" aria-label="Home navigation">
+            <a th:href="@{/#workflowContainer}" href="/#workflowContainer">How it works</a>
+            <a th:href="@{/#promoContainer}" href="/#promoContainer">Features</a>
+        </nav>
+        <nav th:unless="${home}" aria-label="Portfolio navigation">
+            <a th:href="@{/portfolio#project}" href="/portfolio#project">The project</a>
+            <a th:href="@{/portfolio#engineering}" href="/portfolio#engineering">Engineering</a>
+            <a class="site-header-action" th:href="@{/#dropBox}" href="/#dropBox">Open app <span aria-hidden="true">↗</span></a>
+        </nav>
+    </div>
+</header>

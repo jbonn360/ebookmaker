@@ -10,6 +10,8 @@
 
 <!-- CSS -->
 <link href="/css/style.css" rel="stylesheet" />
+<link href="/css/site-header.css" rel="stylesheet" th:href="@{/css/site-header.css}" />
+<link href="/css/workbench-header.css" rel="stylesheet" th:href="@{/css/workbench-header.css}" />
 
 <!-- JS -->
 <th:block th:insert="fragments/analyticsTag.html"></th:block>
@@ -39,9 +41,9 @@
 		</div>
 		<div id="feedbackBox" th:insert="fragments/feedbackBox.html"></div>	
 	</th:block>
-	<div id='mainContainer' class='middle'>
-		<header>
-			<a href="/" class="logo">eBookMaker.io</a> 
+		<header class="site-header workbench-header">
+            <div class="site-header-inner workbench-header-inner">
+			<a href="/" class="site-brand" th:href="@{/}">eBookMaker<span>.io</span></a>
 			<div id="headerMid">
 				<div>
 					<select id="previewSelect">			
@@ -53,11 +55,14 @@
 				
 			</div>
 			<div id="headerRight">
-				<div id="btnSave" class="orangeButton">
+				<button type="button" id="btnSave" class="orangeButton">
 					<span>SAVE</span>
-				</div>
+				</button>
 			</div>			
-		</header>
+            </div>
+    </header>
+	<div id='mainContainer' class='middle'>
+
 		<div id='workspaceMain'>		
 			<form id="pageLeaveDetector" hidden="true"></form>	
 			<aside>

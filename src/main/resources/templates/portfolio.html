@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Justin Bonnici's engineering portfolio and the story behind eBookMaker, a PDF workbench for e-readers.">
+    <title>Engineering Portfolio | eBookMaker</title>
+    <link rel="icon" type="image/x-icon" th:href="@{/img/favicon.ico}" href="/img/favicon.ico">
+    <link rel="stylesheet" th:href="@{/css/portfolio.css}" href="/css/portfolio.css">
+    <link rel="stylesheet" th:href="@{/css/site-header.css}" href="/css/site-header.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <th:block th:replace="~{fragments/siteHeader :: siteHeader(false)}"></th:block>
+
+    <main id="main">
+        <section class="hero shell" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="status-dot"></span> Engineering portfolio</p>
+                <div class="hero-identity">
+                    <h1 id="hero-title">Justin<br>Bonnici<span class="accent">.</span></h1>
+                    <img class="hero-portrait" th:src="@{/img/portfolio/justin-bonnici.jpg}"
+                         src="/img/portfolio/justin-bonnici.jpg" alt="Portrait of Justin Bonnici"
+                         width="800" height="800">
+                </div>
+                <p class="hero-role">Software engineer</p>
+                <p class="hero-description">I have over 10 years of software engineering experience building backend services and web applications. eBookMaker is a personal project that brings together Java, document processing and an interactive browser workbench.</p>
+                <div class="actions">
+                    <a class="button button-primary" href="#project">Explore the project <span aria-hidden="true">↓</span></a>
+                    <a class="button button-secondary" href="https://github.com/jbonn360">GitHub <span aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+
+            <figure class="workbench-figure">
+                <div class="workbench-art" aria-hidden="true">
+                    <div class="art-toolbar">
+                        <span class="art-dots"><i></i><i></i><i></i></span>
+                        <span>PDF workbench</span>
+                        <span class="art-save">Save</span>
+                    </div>
+                    <div class="art-body">
+                        <div class="art-rail">
+                            <div class="mini-page selected"><i></i><i></i><i></i></div>
+                            <div class="mini-page"><i></i><i></i><i></i></div>
+                            <div class="mini-page"><i></i><i></i><i></i></div>
+                        </div>
+                        <div class="art-canvas">
+                            <div class="art-paper">
+                                <div class="paper-kicker"></div>
+                                <div class="paper-title"></div>
+                                <div class="paper-title short"></div>
+                                <div class="paper-chart"><i></i><i></i><i></i><i></i><i></i></div>
+                                <div class="paper-lines"></div>
+                                <div class="crop-box"><i></i><i></i><i></i><i></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <figcaption><span class="caption-dot"></span> Workbench interface illustration</figcaption>
+            </figure>
+        </section>
+
+        <section id="project" class="section section-project">
+            <div class="shell">
+                <p class="eyebrow"><span class="section-index">01</span> Selected project</p>
+                <div class="project-grid">
+                    <div>
+                        <h2>eBookMaker</h2>
+                        <p class="lead">A browser-based PDF workbench for e-readers.</p>
+                    </div>
+                    <div class="project-detail">
+                        <p>Large page margins and fixed layouts can make PDFs difficult to read on small screens. eBookMaker lets readers choose a device size, adjust crops and rotation, and export a PDF sized for that display.</p>
+                        <ul class="tags" aria-label="Project technologies">
+                            <li>Java</li><li>Spring Boot</li><li>PDFBox</li><li>JavaScript</li><li>MariaDB</li><li>Flyway</li>
+                        </ul>
+                        <a class="text-link" th:href="@{/}" href="/">Try eBookMaker <span aria-hidden="true">↗</span></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="engineering" class="section">
+            <div class="shell">
+                <p class="eyebrow"><span class="section-index">02</span> Engineering notes</p>
+                <h2>Inside the workbench</h2>
+                <div class="notes-grid">
+                    <article class="note">
+                        <span class="note-number">01 / Document processing</span>
+                        <h3>PDF transformations</h3>
+                        <p>Translate browser crop coordinates into PDF page space, account for page rotation and scale content to the selected device dimensions using PDFBox.</p>
+                    </article>
+                    <article class="note">
+                        <span class="note-number">02 / Browser interface</span>
+                        <h3>Interactive previews</h3>
+                        <p>Render page previews and support individual or overlaid editing. The workbench sends crop geometry back to the server for export.</p>
+                    </article>
+                    <article class="note">
+                        <span class="note-number">03 / Persistence</span>
+                        <h3>Devices and activity</h3>
+                        <p>Store device profiles and application activity in MariaDB. Flyway manages the schema and reference data as versioned SQL migrations.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="contact-section">
+            <div class="shell contact-inner">
+                <div>
+                    <p class="eyebrow">Get in touch</p>
+                    <h2>Explore my work</h2>
+                    <p>Find me on GitHub for code and other projects.</p>
+                </div>
+                <a class="button button-primary" href="https://github.com/jbonn360">Visit GitHub <span aria-hidden="true">↗</span></a>
+            </div>
+        </section>
+    </main>
+    <footer class="portfolio-footer">
+        <div class="shell footer-inner">
+            <span>Justin Bonnici · Engineering portfolio</span>
+            <a th:href="@{/}" href="/">Back to eBookMaker</a>
+        </div>
+    </footer>
+</body>
+</html>
