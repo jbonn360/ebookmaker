@@ -17,8 +17,6 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.util.Matrix;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Scope;
-import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.stereotype.Service;
 
 import com.ebookmaker.model.BookPage;
@@ -28,38 +26,23 @@ import com.ebookmaker.model.ViewPort;
 import com.ebookmaker.model.WorkbenchData;
 import com.ebookmaker.utils.Utils;
 
-@Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
 @Service
 public class DocumentProcessingService {
 	private final Utils utils;
 	
-	private byte[] documentBytes;
-	private PDDocument document;	
 
 	@Autowired
 	public DocumentProcessingService(Utils utils) throws IOException {
 		this.utils = utils;
 	}
 
-	public void loadDocument(byte[] documentBytes) throws IOException {
-		//this.document = document;
-		this.documentBytes = documentBytes;
-		this.document = PDDocument.load(documentBytes);
+	public byte[] processDocument(byte[] documentBytes, WorkbenchData data) throws IOException {
+		try (PDDocument source = PDDocument.load(documentBytes)) {
+			return processDocument(source, data);
+		}
 	}
 
-	public PDDocument getDocument() throws IOException {
-		if(this.document == null)
-			return null;
-		
-		if(this.document.getDocument().isClosed())
-			loadDocument(documentBytes);
-		
-		return this.document;
-	}
-
-	public byte[] processDocument(WorkbenchData data) throws IOException {
-		final PDDocument source = getDocument();
-
+	private byte[] processDocument(PDDocument source, WorkbenchData data) throws IOException {
 		final List<PDPage> pages = new ArrayList<PDPage>();
 		source.getDocumentCatalog().getPages().forEach(pages::add);
 
@@ -120,7 +103,6 @@ public class DocumentProcessingService {
 			}
 			target.save(byteArrayOutputStream);
 		} finally {
-			source.close();
 			target.close();
 		}
 

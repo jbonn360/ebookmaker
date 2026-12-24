@@ -31,6 +31,7 @@ import com.ebookmaker.utils.Utils;
 @Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
 @Service
 public class DocumentPreviewService {
+	private byte[] cachedDocumentBytes;
 	private ImageCacheList documentPreviewsCache;	
 	
 	@Value("${app.workbench.cache-retention-preiod}")
@@ -45,10 +46,21 @@ public class DocumentPreviewService {
 	@Autowired
 	public DocumentPreviewService(Utils utils) throws IOException {
 		this.utils = utils;
-		timer = new Timer();
 	}
 
-	public List<String> getDocumentPagesImageData(PDDocument pdDocument, short imagePpi, @Nullable Integer pageFrom,
+	public synchronized List<String> getDocumentPagesImageData(byte[] documentBytes, short imagePpi,
+			@Nullable Integer pageFrom, @Nullable Integer pageTo, boolean isNewBook, boolean createPagePlaceholder)
+			throws IOException {
+		if (cachedDocumentBytes != documentBytes || isNewBook) {
+			clearCache();
+			cachedDocumentBytes = documentBytes;
+		}
+		try (PDDocument document = PDDocument.load(documentBytes)) {
+			return renderDocumentPagesImageData(document, imagePpi, pageFrom, pageTo, isNewBook, createPagePlaceholder);
+		}
+	}
+
+	private List<String> renderDocumentPagesImageData(PDDocument pdDocument, short imagePpi, @Nullable Integer pageFrom,
 			@Nullable Integer pageTo, boolean isNewBook, boolean createPagePlaceholder) throws IOException {
 		final PDFRenderer renderer = new PDFRenderer(pdDocument);
 
@@ -114,7 +126,10 @@ public class DocumentPreviewService {
 	}
 
 	// creates the placeholder for the 'overlaid' workbench mode
-	public String createOverlaidPlaceholderImage() {
+	public synchronized String createOverlaidPlaceholderImage(byte[] documentBytes) {
+		if (cachedDocumentBytes != documentBytes)
+			return null;
+		
 		if (documentPreviewsCache == null || documentPreviewsCache.getSize() < 1)
 			return null;
 
@@ -136,7 +151,10 @@ public class DocumentPreviewService {
 	}
 
 	// overlays the actual preview images
-	public String overlayPageImages() throws IOException {
+	public synchronized String overlayPageImages(byte[] documentBytes) throws IOException {
+		if (cachedDocumentBytes != documentBytes || documentPreviewsCache == null)
+			return null;
+		
 		if (!cacheUpdated)
 			return documentPreviewsCache.getImagesOverlaid();
 
@@ -206,32 +224,36 @@ public class DocumentPreviewService {
 		return documentPreviewsCache.getImagesOverlaid();
 	}
 
-	public void scheduleCacheClear(int delayInMins) {
-		this.timer.cancel(); // this will cancel the current task; 									
-		this.timer = new Timer(); // if there is no active task, nothing happens.
+	private synchronized void scheduleCacheClear(int delayInMins) {
+		if (timer != null)
+			timer.cancel();
+		
+		timer = new Timer(true);
 
+		final Timer scheduledTimer = this.timer;
 		final TimerTask task = new TimerTask() {
 			public void run() {
-				clearCache();
+			synchronized (DocumentPreviewService.this) {
+				if (timer == scheduledTimer) clearCache();
+			}
 			}
 		};
 
 		this.timer.schedule(task, delayInMins * 60 * 1000);
 	}
 
-	public void clearCache() {
-		// clearing cache to save server memory
+	public synchronized void clearCache() {
+		if (timer != null) {
+			timer.cancel();
+			timer = null;
+		}
 		documentPreviewsCache = null;
-		
-		// running (or rather suggesting) garbage collection
-		System.gc();
+		cachedDocumentBytes = null;
+		cacheUpdated = false;
 	}
 
 	@PreDestroy
-	public void destroySessionObjects() {		
-		timer.cancel();
-		timer.purge();
-		timer = null;
+	public synchronized void destroySessionObjects() {
 		clearCache();
 	}
 }

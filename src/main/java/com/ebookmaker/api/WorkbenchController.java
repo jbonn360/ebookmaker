@@ -86,9 +86,9 @@ public class WorkbenchController {
 
 		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK, session);
 
-		final List<String> pagesImageData = previewService.getDocumentPagesImageData(documentService.getDocument(),
+		final List<String> pagesImageData = previewService.getDocumentPagesImageData(pdfDocument.getBytearray(),
 				previewInitPpi, null, null, isNewBook, true);
-		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPlaceholderImage();
+		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPlaceholderImage(pdfDocument.getBytearray());
 
 		if (isNewBook)
 			session.setAttribute(SessionParams.WORKBENCH_PROGRESS, null);
@@ -109,8 +109,8 @@ public class WorkbenchController {
 	@GetMapping("/getClearPages")
 	@ResponseBody
 	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
-			ModelMap modelMap) throws IOException {
-		return previewService.getDocumentPagesImageData(documentService.getDocument(), previewFinalPpi, pageFrom,
+			@SessionAttribute(SessionParams.PDF_DOCUMENT) PdfDocument pdfDocument) throws IOException {
+		return previewService.getDocumentPagesImageData(pdfDocument.getBytearray(), previewFinalPpi, pageFrom,
 				pageTo, false, false);
 	}
 
@@ -118,8 +118,8 @@ public class WorkbenchController {
 	// or else the images won't be clear
 	@GetMapping("/getClearOverlaid")
 	@ResponseBody
-	public String getOverlaidPages(ModelMap modelMap) throws IOException {
-		return previewService.overlayPageImages();
+	public String getOverlaidPages(@SessionAttribute(SessionParams.PDF_DOCUMENT) PdfDocument pdfDocument) throws IOException {
+		return previewService.overlayPageImages(pdfDocument.getBytearray());
 	}
 
 	@PostMapping("/download")
@@ -132,7 +132,7 @@ public class WorkbenchController {
 		final WorkbenchData workbenchData = new ObjectMapper().readValue(dataString, WorkbenchData.class);
 
 		// processing the workbench data
-		final byte[] processedBookData = documentService.processDocument(workbenchData);
+		final byte[] processedBookData = documentService.processDocument(pdfDocument.getBytearray(), workbenchData);
 
 		// constructing the filename
 		final String documentName = documentService.getDocumentNameForDownload(device.getName(),
