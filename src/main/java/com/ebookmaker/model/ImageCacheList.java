@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map.Entry;
-import java.util.Set;
 
 import com.ebookmaker.utils.Utils;
 
@@ -13,12 +12,12 @@ public class ImageCacheList {
 	private Utils utils;	
 	private String imagesOverlaid;
 
-	public ImageCacheList(int size, Utils utils) {
+	public ImageCacheList(final int size, final Utils utils) {
 		initImageList(size);
 		this.utils = utils;
 	}
 
-	public void setImageData(int index, String image, short ppi, int width, int height, boolean isLoadPlaceholder) {
+	public void setImageData(final int index, final String image, final short ppi, final int width, final int height, final boolean isLoadPlaceholder) {
 		images.set(index, new ImageWrapper(image, ppi, width, height, isLoadPlaceholder));
 	}
 
@@ -30,7 +29,7 @@ public class ImageCacheList {
 		return result;
 	}
 
-	public List<String> getImageDataSegment(int from, int to) {
+	public List<String> getImageDataSegment(final int from, final int to) {
 		final List<String> result = new ArrayList<String>(to - from + 1);
 
 		for (int i = from; i <= to; i++)
@@ -39,11 +38,11 @@ public class ImageCacheList {
 		return result;
 	}
 
-	public String getImage(int index) {
+	public String getImage(final int index) {
 		return getImageData(index).getImage();
 	}
 
-	public ImageWrapper getImageData(int index) {
+	public ImageWrapper getImageData(final int index) {
 		return (index >= images.size() ? null : images.get(index));
 	}
 
@@ -51,7 +50,7 @@ public class ImageCacheList {
 		return images.size();
 	}
 
-	public void initImageList(int size) {
+	public void initImageList(final int size) {
 		images = new ArrayList<ImageWrapper>(size);
 
 		for (int i = 0; i < size; i++)
@@ -75,8 +74,8 @@ public class ImageCacheList {
 		// arbitrary key
 		int mostPopular = images.get(0).getHeight();
 
-		final Set<Entry<Integer, Integer>> entrySet = hashMap.entrySet();
-		for (Entry<Integer, Integer> entry : entrySet) {
+		final var entrySet = hashMap.entrySet();
+		for (final Entry<Integer, Integer> entry : entrySet) {
 			if (entry.getValue() > hashMap.get(mostPopular))
 				mostPopular = entry.getKey();
 		}
@@ -84,11 +83,11 @@ public class ImageCacheList {
 		return mostPopular;
 	}
 
-	public int getMaxPageWidthScaled(int targetHeight) {
+	public int getMaxPageWidthScaled(final int targetHeight) {
 		int result = -1;
 		int curWidth = -1;
 
-		for (ImageWrapper image : images) {
+		for (final ImageWrapper image : images) {
 			curWidth = utils.getScaledValue(image.getWidth(), image.getHeight(), targetHeight);
 			if (curWidth > result)
 				result = curWidth;
@@ -100,7 +99,7 @@ public class ImageCacheList {
 	public int getMaxWidth() {
 		int result = -1;
 
-		for (ImageWrapper image : images) {
+		for (final ImageWrapper image : images) {
 			if (image.getWidth() > result)
 				result = image.getWidth();
 		}
@@ -111,7 +110,7 @@ public class ImageCacheList {
 	public int getMaxHeight() {
 		int result = -1;
 
-		for (ImageWrapper image : images) {
+		for (final ImageWrapper image : images) {
 			if (image.getHeight() > result)
 				result = image.getHeight();
 		}
@@ -127,7 +126,7 @@ public class ImageCacheList {
 		return imagesOverlaid;
 	}
 
-	public void setImagesOverlaid(String imagesOverlaid) {
+	public void setImagesOverlaid(final String imagesOverlaid) {
 		this.imagesOverlaid = imagesOverlaid;
 	}
 	

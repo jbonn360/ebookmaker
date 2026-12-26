@@ -7,5 +7,5 @@ import org.springframework.data.repository.CrudRepository;
 import com.ebookmaker.model.CustomDevice;
 
 public interface CustomDeviceRepository extends CrudRepository<CustomDevice, Integer> {
-	public Optional<CustomDevice> findByWidthAndHeight(short width, short height);
+	public Optional<CustomDevice> findByWidthAndHeight(final short width, final short height);
 }

@@ -19,7 +19,6 @@ import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
-import okhttp3.Response;
 
 @Service
 public class NewsletterService {
@@ -37,21 +36,21 @@ public class NewsletterService {
 	private final Utils utils;
 
 	@Autowired
-	public NewsletterService(Utils utils) {
+	public NewsletterService(final Utils utils) {
 		httpClient = new OkHttpClient();
 		this.utils = utils;
 	}
 
-	public boolean subscribeUser(@NotEmpty @Email String email, @NotEmpty String updateCriterion) {
+	public boolean subscribeUser(final @NotEmpty @Email String email, final @NotEmpty String updateCriterion) {
 		if(!ALLOW_SUBSCRIPTIONS)
 			return false;
 		
-		final JSONObject userData = new JSONObject();
+		final var userData = new JSONObject();
 		userData.put("email_address", email);
 		//userData.put("status_if_new", MailchimpAPIConst.ADD_CONTACT_STATUS_SUBSCRIBED);
 		userData.put("status_if_new", MailchimpAPIConst.ADD_CONTACT_STATUS_PENDING);
 		
-		final JSONObject mergeFieldsData = new JSONObject();
+		final var mergeFieldsData = new JSONObject();
 		// UPDTCRITON = custom user field name in MailChimp
 		mergeFieldsData.put("UPDTCRITON", MailchimpUpdateCriterion.parse(updateCriterion));		
 		userData.put("merge_fields", mergeFieldsData);		
@@ -63,17 +62,17 @@ public class NewsletterService {
 		
 		/* emailHash += "a"; */
 		
-		final String subscribeUrlWithEmailHash = MAILCHIMP_API_SUBSCRIBE_URL.concat("/").concat(emailHash);
+		final var subscribeUrlWithEmailHash = MAILCHIMP_API_SUBSCRIBE_URL.concat("/").concat(emailHash);
 
-		final RequestBody requestBody = RequestBody.create(
+		final var requestBody = RequestBody.create(
 				MediaType.parse("application/json"), userData.toString());
 
-		final Request request = new Request.Builder().url(subscribeUrlWithEmailHash)
+		final var request = new Request.Builder().url(subscribeUrlWithEmailHash)
 				.addHeader("Authorization", "Basic " + MAILCHIMP_API_KEY).put(requestBody).build();
 
 		boolean result = false;
 
-		try (Response response = httpClient.newCall(request).execute()) {
+		try (final var response = httpClient.newCall(request).execute()) {
 
 			if (!response.isSuccessful())
 				throw new IOException("Unexpected code " + response.body().string());

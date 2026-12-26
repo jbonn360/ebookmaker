@@ -16,7 +16,7 @@ public class WorkbenchMode {
 	public static String OVERLAID = "overlaid";
 	public static String PAGE_BY_PAGE = "page-by-page";
 	
-	public boolean isThis(String mode) {
+	public boolean isThis(final String mode) {
 		return name.toLowerCase().equals(mode.toLowerCase());
 	}
 }

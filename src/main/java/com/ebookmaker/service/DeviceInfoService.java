@@ -5,7 +5,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -31,8 +30,8 @@ public class DeviceInfoService {
 	private final SessionDataRepository sessionDataRepo;
 
 	@Autowired
-	public DeviceInfoService(StandardDeviceRepository deviceRepo, CustomDeviceRepository customDeviceRepo,
-			SessionDataRepository sessionDataRepo) {
+	public DeviceInfoService(final StandardDeviceRepository deviceRepo, final CustomDeviceRepository customDeviceRepo,
+			final SessionDataRepository sessionDataRepo) {
 		this.standardDeviceRepo = deviceRepo;
 		this.customDeviceRepo = customDeviceRepo;
 		this.sessionDataRepo = sessionDataRepo;
@@ -44,13 +43,13 @@ public class DeviceInfoService {
 
 		Collections.sort(deviceList, new Comparator<StandardDevice>() {
 			@Override
-			public int compare(StandardDevice device1, StandardDevice device2) {
-				int modelNameCompare = device1.getModelName().compareToIgnoreCase(device2.getModelName());
+			public int compare(final StandardDevice device1, final StandardDevice device2) {
+				final var modelNameCompare = device1.getModelName().compareToIgnoreCase(device2.getModelName());
 
 				if (modelNameCompare != 0)
 					return modelNameCompare;
 				else {
-					int releaseYearCompare = Integer.compare(device1.getYear(), device2.getYear());
+					final var releaseYearCompare = Integer.compare(device1.getYear(), device2.getYear());
 
 					if (releaseYearCompare != 0)
 						return releaseYearCompare;
@@ -74,7 +73,7 @@ public class DeviceInfoService {
 	 * @param height   only relevant if constructing custom device
 	 * @return
 	 */
-	public Device getOrConstructDevice(int deviceId, short width, short height) {
+	public Device getOrConstructDevice(final int deviceId, final short width, final short height) {
 		if (deviceId < 0)
 			return new CustomDevice(width, height);
 		else
@@ -82,7 +81,7 @@ public class DeviceInfoService {
 	}
 
 	public Device persistOrLoadCustomDeviceInstance(final CustomDevice device) {
-		final Optional<CustomDevice> result = customDeviceRepo.findByWidthAndHeight(device.getWidth(),
+		final var result = customDeviceRepo.findByWidthAndHeight(device.getWidth(),
 				device.getHeight());
 
 		if (result.isEmpty())
@@ -92,7 +91,7 @@ public class DeviceInfoService {
 	}
 
 	public int getMostPopularDeviceId() {
-		final Optional<Integer> mostPopularDevice = sessionDataRepo.findMostPopularStandardDeviceId();
+		final var mostPopularDevice = sessionDataRepo.findMostPopularStandardDeviceId();
 		
 		if(mostPopularDevice.isPresent())
 			return mostPopularDevice.get();

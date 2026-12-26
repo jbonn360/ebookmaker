@@ -15,7 +15,7 @@ import org.springframework.web.servlet.resource.ResourceHttpRequestHandler;
 public class FaviconConfiguration {
     @Bean
     public SimpleUrlHandlerMapping customFaviconHandlerMapping() {
-        SimpleUrlHandlerMapping mapping = new SimpleUrlHandlerMapping();
+        final var mapping = new SimpleUrlHandlerMapping();
         mapping.setOrder(Integer.MIN_VALUE);
         mapping.setUrlMap(Collections.singletonMap(
           "/favicon.ico", faviconRequestHandler()));
@@ -24,11 +24,11 @@ public class FaviconConfiguration {
  
     @Bean
     protected ResourceHttpRequestHandler faviconRequestHandler() {
-        ResourceHttpRequestHandler requestHandler
+        final var requestHandler
           = new ResourceHttpRequestHandler();
-        ClassPathResource classPathResource 
+        final var classPathResource
           = new ClassPathResource("com/baeldung/images/");
-        List<Resource> locations = Arrays.asList(classPathResource);
+        final List<Resource> locations = Arrays.asList(classPathResource);
         requestHandler.setLocations(locations);
         return requestHandler;
     }

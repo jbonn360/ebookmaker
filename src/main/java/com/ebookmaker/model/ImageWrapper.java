@@ -7,7 +7,7 @@ public class ImageWrapper {
 	private int height;
 	private boolean isLoadPlaceholder;
 	
-	public ImageWrapper(String image, short ppi, int width, int height, boolean isLoadPlaceholder) {
+	public ImageWrapper(final String image, final short ppi, final int width, final int height, final boolean isLoadPlaceholder) {
 		this.image = image;
 		this.ppi = ppi;
 		this.width = width;
@@ -18,19 +18,19 @@ public class ImageWrapper {
 	public String getImage() {
 		return image;
 	}
-	public void setImage(String image) {
+	public void setImage(final String image) {
 		this.image = image;
 	}
 	public short getPpi() {
 		return ppi;
 	}
-	public void setPpi(short ppi) {
+	public void setPpi(final short ppi) {
 		this.ppi = ppi;
 	}
 	public boolean isLoadPlaceholder() {
 		return isLoadPlaceholder;
 	}
-	public void setLoadPlaceholder(boolean isLoadPlaceholder) {
+	public void setLoadPlaceholder(final boolean isLoadPlaceholder) {
 		this.isLoadPlaceholder = isLoadPlaceholder;
 	}
 
@@ -38,7 +38,7 @@ public class ImageWrapper {
 		return width;
 	}
 
-	public void setWidth(int width) {
+	public void setWidth(final int width) {
 		this.width = width;
 	}
 
@@ -46,7 +46,7 @@ public class ImageWrapper {
 		return height;
 	}
 
-	public void setHeight(int height) {
+	public void setHeight(final int height) {
 		this.height = height;
 	}
 	

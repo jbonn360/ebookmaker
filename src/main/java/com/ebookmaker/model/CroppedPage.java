@@ -23,7 +23,7 @@ public class CroppedPage {
 		
 	}
 	
-	public CroppedPage(float x, float y, float rotation, float scaleX, float scaleY) {
+	public CroppedPage(final float x, final float y, final float rotation, final float scaleX, final float scaleY) {
 		this.x = x;
 		this.y = y;
 		this.rotation = rotation;

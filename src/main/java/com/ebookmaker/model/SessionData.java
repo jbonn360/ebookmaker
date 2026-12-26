@@ -46,8 +46,8 @@ public class SessionData {
 
 	}
 
-	public SessionData(Device device, int bookPages, long bookFileSize, Timestamp uploadStartTime,
-			Session parentSession) {
+	public SessionData(final Device device, final int bookPages, final long bookFileSize, final Timestamp uploadStartTime,
+			final Session parentSession) {
 		if(device.isCustomDevice())
 			this.customDevice = (CustomDevice) device;
 		else
@@ -63,7 +63,7 @@ public class SessionData {
 		return workbenchOpenTime;
 	}
 
-	public void setWorkbenchOpenTime(Timestamp workbenchOpenTime) {
+	public void setWorkbenchOpenTime(final Timestamp workbenchOpenTime) {
 		this.workbenchOpenTime = workbenchOpenTime;
 	}
 

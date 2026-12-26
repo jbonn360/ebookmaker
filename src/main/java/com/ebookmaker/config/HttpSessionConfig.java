@@ -24,12 +24,12 @@ public class HttpSessionConfig {
     public HttpSessionListener httpSessionListener() {
         return new HttpSessionListener() {
             @Override
-            public void sessionCreated(HttpSessionEvent hse) {
+            public void sessionCreated(final HttpSessionEvent hse) {
                 sessions.put(hse.getSession().getId(), hse.getSession());
             }
 
             @Override
-            public void sessionDestroyed(HttpSessionEvent hse) {
+            public void sessionDestroyed(final HttpSessionEvent hse) {
                 sessions.remove(hse.getSession().getId());
             }
         };

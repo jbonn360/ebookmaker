@@ -6,7 +6,7 @@ public class PdfDocument {
     private long fileSize;
     private int pages;
     
-	public PdfDocument(byte[] bytearray, String fileName, long fileSize, int pages) {
+	public PdfDocument(final byte[] bytearray, final String fileName, final long fileSize, final int pages) {
 		this.bytearray = bytearray;
 		this.fileName = fileName;
 		this.fileSize = fileSize;

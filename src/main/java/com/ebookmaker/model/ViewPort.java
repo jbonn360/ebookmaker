@@ -19,7 +19,7 @@ public class ViewPort {
 		
 	}
 	
-	public ViewPort(float x, float y, float height, float width) {
+	public ViewPort(final float x, final float y, final float height, final float width) {
 		this.x = x;
 		this.y = y;
 		this.height = height;

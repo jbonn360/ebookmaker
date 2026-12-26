@@ -26,8 +26,8 @@ public class WorkbenchData {
 	public WorkbenchData() {
 	}
 
-	public WorkbenchData(ViewPort viewPort, String workbenchMode, List<BookPage> pages, int overlaidObjectIndex,
-			List<Number> matrix, ScreenSize screenSize) {
+	public WorkbenchData(final ViewPort viewPort, final String workbenchMode, final List<BookPage> pages, final int overlaidObjectIndex,
+			final List<Number> matrix, final ScreenSize screenSize) {
 		this.viewPort = viewPort;
 		this.workbenchMode = workbenchMode;
 		this.pages = pages;
@@ -63,7 +63,7 @@ public class WorkbenchData {
 	public int getNumberOfCropsTaken() {
 		int count = 0;
 		
-		int pages = getPages().size() - 1; // -1 for the overlaid mode extra page
+		final var pages = getPages().size() - 1; // -1 for the overlaid mode extra page
 
 		if (workbenchMode.toLowerCase().equals(WorkbenchMode.OVERLAID.toLowerCase()))
 			count =  pages * getPages().get(overlaidObjectIndex).getCrops().size();

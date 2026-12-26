@@ -16,13 +16,13 @@ public class NewsletterController {
 	private final NewsletterService newsletterService;
 
 	@Autowired
-	public NewsletterController(NewsletterService newsletterService) {
+	public NewsletterController(final NewsletterService newsletterService) {
 		this.newsletterService = newsletterService;
 	}
 
 	@ResponseBody
 	@PostMapping(path = "/subscribe")
-	public boolean subscribe(@NotEmpty @Email String email, @NotEmpty String updateCriterion) {
+	public boolean subscribe(final @NotEmpty @Email String email, final @NotEmpty String updateCriterion) {
 		return newsletterService.subscribeUser(email, updateCriterion);
 	}
 	

@@ -21,7 +21,7 @@ public class ScreenSize {
 		
 	}
 
-	public ScreenSize(short width, short height) {
+	public ScreenSize(final short width, final short height) {
 		this.width = width;
 		this.height = height;
 	}

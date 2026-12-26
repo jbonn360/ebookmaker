@@ -2,7 +2,6 @@ package com.ebookmaker.model;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Enumeration;
 import java.util.Hashtable;
 
 import javax.validation.constraints.NotBlank;
@@ -24,7 +23,7 @@ public class FeedbackSpamFilter {
 		ipData = new Hashtable<String, FeedbackSpamFilterData>();
 	}
 
-	public void logFeedbackSubmission(@NotBlank String ip) {
+	public void logFeedbackSubmission(final @NotBlank String ip) {
 		clearOldEntries();
 
 		if (ipData.containsKey(ip))
@@ -33,9 +32,9 @@ public class FeedbackSpamFilter {
 			ipData.put(ip, new FeedbackSpamFilterData(Instant.now()));
 	}
 
-	public boolean isSpam(@NotBlank String ip) {
+	public boolean isSpam(final @NotBlank String ip) {
 		if (ipData.containsKey(ip)) {
-			final FeedbackSpamFilterData data = ipData.get(ip);
+			final var data = ipData.get(ip);
 
 			// if allotted time period still has not passed
 			if (data.getFirstSubmissionTime().plus(Duration.ofMinutes(FILTER_RESET_PERIOD_MINS)).isAfter(Instant.now()))
@@ -47,10 +46,10 @@ public class FeedbackSpamFilter {
 	}
 
 	public void clearOldEntries() {
-		Enumeration<String> keys = ipData.keys();
+		final var keys = ipData.keys();
 
 		while (keys.hasMoreElements()) {
-			String key = keys.nextElement();
+			final var key = keys.nextElement();
 			if (ipData.get(key).getFirstSubmissionTime().plus(Duration.ofMinutes(FILTER_RESET_PERIOD_MINS))
 					.isBefore(Instant.now()))
 				ipData.remove(key);

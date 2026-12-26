@@ -34,7 +34,7 @@ public class CustomDevice extends Device {
 		return String.format("%dx%d", width, height);
 	}
 
-	public CustomDevice(@Min(1) short width, @Min(1) short height) {
+	public CustomDevice(final @Min(1) short width, final @Min(1) short height) {
 		this.width = width;
 		this.height = height;
 	}

@@ -3,7 +3,6 @@ package com.ebookmaker.api;
 import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.sql.Timestamp;
 import java.util.List;
 
 import javax.servlet.http.HttpSession;
@@ -27,23 +26,19 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.SessionAttribute;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ebookmaker.model.BookPage;
 import com.ebookmaker.model.Device;
 import com.ebookmaker.model.PdfDocument;
-import com.ebookmaker.model.WorkbenchData;
-import com.ebookmaker.service.AnalyticsService;
 import com.ebookmaker.service.DocumentPreviewService;
-import com.ebookmaker.service.DocumentProcessingService;
+import com.ebookmaker.service.WorkbenchDownloadService;
+import com.ebookmaker.service.WorkbenchSessionService;
 import com.ebookmaker.utils.SessionParams;
-import com.ebookmaker.utils.Utils;
 
 @Controller
 public class WorkbenchController {
-	private final DocumentProcessingService documentService;
 	private final DocumentPreviewService previewService;
-	private final AnalyticsService analyticsService;
-	private final Utils utils;
+	private final WorkbenchSessionService sessionService;
+	private final WorkbenchDownloadService downloadService;
 
 	@Value("${app.workbench.preview-image-ppi.init}")
 	private short previewInitPpi;
@@ -58,19 +53,17 @@ public class WorkbenchController {
 	private short maxScreenSize;
 
 	@Autowired
-	public WorkbenchController(DocumentProcessingService documentService, DocumentPreviewService previewService,
-			AnalyticsService analyticsService, Utils utils) {
-		this.documentService = documentService;
+	public WorkbenchController(final DocumentPreviewService previewService, final WorkbenchSessionService sessionService,
+			final WorkbenchDownloadService downloadService) {
 		this.previewService = previewService;
-		this.analyticsService = analyticsService;
-
-		this.utils = utils;
+		this.sessionService = sessionService;
+		this.downloadService = downloadService;
 	}
 
 	@GetMapping("/workbench")
-	public String loadWorkbench(@Nullable Integer width, @Nullable Integer height, ModelMap modelMap,
-			HttpSession session) throws IOException {
-		final PdfDocument pdfDocument = (PdfDocument) session.getAttribute(SessionParams.PDF_DOCUMENT);
+	public String loadWorkbench(final @Nullable Integer width, final @Nullable Integer height, final ModelMap modelMap,
+			final HttpSession session) throws IOException {
+		final var pdfDocument = (PdfDocument) session.getAttribute(SessionParams.PDF_DOCUMENT);
 
 		// if doc is null go to home page
 		if (pdfDocument == null || width == null || height == null)
@@ -81,35 +74,20 @@ public class WorkbenchController {
 				|| width.shortValue() > maxScreenSize || height.shortValue() > maxScreenSize)
 			return "redirect:/";
 		
-		analyticsService.logWorkbenchOpenTime((int) session.getAttribute(SessionParams.ANALYTICS_SESSION_ID),
-				new Timestamp(System.currentTimeMillis()));
-
-		final boolean isNewBook = utils.getBooleanSessionAttributeValue(SessionParams.IS_NEW_BOOK, session);
-
-		final List<String> pagesImageData = previewService.getDocumentPagesImageData(pdfDocument.getBytearray(),
-				previewInitPpi, null, null, isNewBook, true);
-		final String overlaidPagesPreviewLoadingData = previewService.createOverlaidPlaceholderImage(pdfDocument.getBytearray());
-
-		if (isNewBook)
-			session.setAttribute(SessionParams.WORKBENCH_PROGRESS, null);
-
-		session.setAttribute(SessionParams.IS_NEW_BOOK, false);
-
-		modelMap.addAttribute("pages", pagesImageData);
-		modelMap.addAttribute("overlaid", overlaidPagesPreviewLoadingData);
+		modelMap.addAllAttributes(sessionService.prepareWorkbench(pdfDocument, session, previewInitPpi));
 
 		return "workbench";
 	}
 
 	@ExceptionHandler(NumberFormatException.class)
-	public String handleNumberFormatException(NumberFormatException exc) {
+	public String handleNumberFormatException(final NumberFormatException exc) {
 		return "redirect:/";
 	}
 
 	@GetMapping("/getClearPages")
 	@ResponseBody
-	public List<String> getClearPageImages(@RequestParam("pageFrom") int pageFrom, @RequestParam("pageTo") int pageTo,
-			@SessionAttribute(SessionParams.PDF_DOCUMENT) PdfDocument pdfDocument) throws IOException {
+	public List<String> getClearPageImages(final @RequestParam("pageFrom") int pageFrom, final @RequestParam("pageTo") int pageTo,
+			final @SessionAttribute(SessionParams.PDF_DOCUMENT) PdfDocument pdfDocument) throws IOException {
 		return previewService.getDocumentPagesImageData(pdfDocument.getBytearray(), previewFinalPpi, pageFrom,
 				pageTo, false, false);
 	}
@@ -118,7 +96,7 @@ public class WorkbenchController {
 	// or else the images won't be clear
 	@GetMapping("/getClearOverlaid")
 	@ResponseBody
-	public String getOverlaidPages(@SessionAttribute(SessionParams.PDF_DOCUMENT) PdfDocument pdfDocument) throws IOException {
+	public String getOverlaidPages(final @SessionAttribute(SessionParams.PDF_DOCUMENT) PdfDocument pdfDocument) throws IOException {
 		return previewService.overlayPageImages(pdfDocument.getBytearray());
 	}
 
@@ -128,39 +106,17 @@ public class WorkbenchController {
 			final @SessionAttribute("pdfDocument") PdfDocument pdfDocument, final HttpSession httpSession)
 			throws IOException {
 
-		// parsing the json string
-		final WorkbenchData workbenchData = new ObjectMapper().readValue(dataString, WorkbenchData.class);
+		final var download = downloadService.prepareDownload(dataString, device, pdfDocument, httpSession);
+		final var headers = new HttpHeaders();
+		
+		headers.add(HttpHeaders.CONTENT_TYPE, "application/download");
+		headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + download.getName());
+		headers.add("Cache-Control", "no-cache, no-store, must-revalidate");
+		headers.add("Pragma", "no-cache");
+		headers.add("Expires", "0");
 
-		// processing the workbench data
-		final byte[] processedBookData = documentService.processDocument(pdfDocument.getBytearray(), workbenchData);
-
-		// constructing the filename
-		final String documentName = documentService.getDocumentNameForDownload(device.getName(),
-				pdfDocument.getFileName());
-
-		// saving analytics log to database
-		final Timestamp now = new Timestamp(System.currentTimeMillis());
-		analyticsService.logDownloadSessionData(workbenchData, now, httpSession);
-
-		// generating the headers and downloadable file bytes
-		final HttpHeaders header = new HttpHeaders();
-		header.add(HttpHeaders.CONTENT_TYPE, "application/download"); // can also set to pdf
-		header.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + documentName);
-		header.add("Cache-Control", "no-cache, no-store, must-revalidate");
-		header.add("Pragma", "no-cache");
-		header.add("Expires", "0");
-
-		final ByteArrayResource resource = new ByteArrayResource(processedBookData);
-
-		return ResponseEntity.ok().headers(header).contentLength(processedBookData.length).body(resource);
-	}
-
-	// Receives log messages from frontend and logs them on backend
-	// @PostMapping("/workbench/log")
-	@ResponseBody
-	public String logMessage(@RequestBody String message) {
-		System.out.println(URLDecoder.decode(message, StandardCharsets.UTF_8));
-		return "success";
+		final var resource = new ByteArrayResource(download.getBytes());
+		return ResponseEntity.ok().headers(headers).contentLength(download.getBytes().length).body(resource);
 	}
 
 	@PostMapping("/workbench/progress")

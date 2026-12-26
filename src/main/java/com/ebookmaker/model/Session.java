@@ -25,7 +25,7 @@ public class Session {
 		sessionData = new ArrayList<SessionData>();
 	}
 
-	public Session(Timestamp startTime) {
+	public Session(final Timestamp startTime) {
 		this.startTime = startTime;
 	}
 
@@ -41,7 +41,7 @@ public class Session {
 		return startTime;
 	}
 	
-	public void addSessionData(SessionData data) {
+	public void addSessionData(final SessionData data) {
 		sessionData.add(data);
 	}
 }

@@ -7,7 +7,7 @@ public class SeeThroughImageWrapper {
 	private final int totalPixels;
 	private final int pixelsTransparentised;	
 	
-	public SeeThroughImageWrapper(BufferedImage image, int totalPixels, int pixelsTransparentised) {		
+	public SeeThroughImageWrapper(final BufferedImage image, final int totalPixels, final int pixelsTransparentised) {
 		this.image = image;
 		this.totalPixels = totalPixels;
 		this.pixelsTransparentised = pixelsTransparentised;
@@ -15,7 +15,7 @@ public class SeeThroughImageWrapper {
 
 	public double getTransparentPixelPercent() {		
 		// calculate the percentage of pixels transparentised
-		double transparentPixelPercent = (((double)pixelsTransparentised) / totalPixels) * 100;			
+		final var transparentPixelPercent = (((double)pixelsTransparentised) / totalPixels) * 100;
 		return transparentPixelPercent;
 	}
 

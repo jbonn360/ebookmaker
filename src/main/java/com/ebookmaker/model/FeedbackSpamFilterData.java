@@ -14,7 +14,7 @@ public class FeedbackSpamFilterData {
 		return submissionsCount;
 	}
 
-	public FeedbackSpamFilterData(Instant firstSubmissionTime) {
+	public FeedbackSpamFilterData(final Instant firstSubmissionTime) {
 		this.firstSubmissionTime = firstSubmissionTime;
 		submissionsCount = 1;
 	}

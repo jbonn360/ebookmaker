@@ -27,7 +27,7 @@ public class FeedbackService {
 	private String EMAIL_NOTIFICATION_SENDER;
 
 	@Autowired
-	public FeedbackService(FeedbackRepository feedbackRepo, EmailService emailService, FeedbackSpamFilter spamFilter) {
+	public FeedbackService(final FeedbackRepository feedbackRepo, final EmailService emailService, final FeedbackSpamFilter spamFilter) {
 		this.emailService = emailService;
 		this.feedbackRepo = feedbackRepo;
 		this.spamFilter = spamFilter;
@@ -43,10 +43,10 @@ public class FeedbackService {
 			feedbackRepo.save(feedback);
 
 			// send email			
-			final String subject = String.format("[Feedback] New Message by %s", feedback.getEmailAddress());			
-			final String submissionDTString = feedback.getDateTimeSubmitted().toLocalDateTime()
+			final var subject = String.format("[Feedback] New Message by %s", feedback.getEmailAddress());
+			final var submissionDTString = feedback.getDateTimeSubmitted().toLocalDateTime()
 					.format(DateTimeFormatter.ofPattern("EEE, dd MMMM yyyy HH:mm"));			
-			final String body = String.format("%s left the following message on %s:\n\n%s", feedback.getEmailAddress(),
+			final var body = String.format("%s left the following message on %s:\n\n%s", feedback.getEmailAddress(),
 					submissionDTString, feedback.getMessage());
 			
 			try {

@@ -24,7 +24,6 @@ import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
 import com.ebookmaker.model.ImageCacheList;
-import com.ebookmaker.model.ImageWrapper;
 import com.ebookmaker.model.SeeThroughImageWrapper;
 import com.ebookmaker.utils.Utils;
 
@@ -44,25 +43,25 @@ public class DocumentPreviewService {
 	private final Utils utils;
 
 	@Autowired
-	public DocumentPreviewService(Utils utils) throws IOException {
+	public DocumentPreviewService(final Utils utils) throws IOException {
 		this.utils = utils;
 	}
 
-	public synchronized List<String> getDocumentPagesImageData(byte[] documentBytes, short imagePpi,
-			@Nullable Integer pageFrom, @Nullable Integer pageTo, boolean isNewBook, boolean createPagePlaceholder)
+	public synchronized List<String> getDocumentPagesImageData(final byte[] documentBytes, final short imagePpi,
+			final @Nullable Integer pageFrom, final @Nullable Integer pageTo, final boolean isNewBook, final boolean createPagePlaceholder)
 			throws IOException {
 		if (cachedDocumentBytes != documentBytes || isNewBook) {
 			clearCache();
 			cachedDocumentBytes = documentBytes;
 		}
-		try (PDDocument document = PDDocument.load(documentBytes)) {
+		try (final var document = PDDocument.load(documentBytes)) {
 			return renderDocumentPagesImageData(document, imagePpi, pageFrom, pageTo, isNewBook, createPagePlaceholder);
 		}
 	}
 
-	private List<String> renderDocumentPagesImageData(PDDocument pdDocument, short imagePpi, @Nullable Integer pageFrom,
-			@Nullable Integer pageTo, boolean isNewBook, boolean createPagePlaceholder) throws IOException {
-		final PDFRenderer renderer = new PDFRenderer(pdDocument);
+	private List<String> renderDocumentPagesImageData(final PDDocument pdDocument, final short imagePpi, final @Nullable Integer pageFrom,
+			final @Nullable Integer pageTo, final boolean isNewBook, final boolean createPagePlaceholder) throws IOException {
+		final var renderer = new PDFRenderer(pdDocument);
 
 		// validations
 		if (isNewBook && (pageTo != null || pageFrom != null))
@@ -87,17 +86,17 @@ public class DocumentPreviewService {
 			documentPreviewsCache = new ImageCacheList(pdDocument.getNumberOfPages(), utils);
 
 		// loading the images
-		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+		try (final var baos = new ByteArrayOutputStream()) {
 			BufferedImage image = null;
-			final BufferedImage previewLoadingImage = utils.getPreviewLoadingImage();
+			final var previewLoadingImage = utils.getPreviewLoadingImage();
 
 			for (int i = from; i <= to; i++) {
-				final ImageWrapper curImageData = documentPreviewsCache.getImageData(i);
+				final var curImageData = documentPreviewsCache.getImageData(i);
 
 				if (curImageData != null) {
-					boolean imageExists = (curImageData.getImage() != null && !curImageData.getImage().isEmpty());
-					boolean ppiMatches = (curImageData.getPpi() >= imagePpi);
-					boolean placeholderMatches = ((createPagePlaceholder == curImageData.isLoadPlaceholder())
+					final var imageExists = (curImageData.getImage() != null && !curImageData.getImage().isEmpty());
+					final var ppiMatches = (curImageData.getPpi() >= imagePpi);
+					final var placeholderMatches = ((createPagePlaceholder == curImageData.isLoadPlaceholder())
 							|| createPagePlaceholder && !curImageData.isLoadPlaceholder());
 
 					// if we have a cached copy of the image that has a ppi greater than or equal to
@@ -126,21 +125,21 @@ public class DocumentPreviewService {
 	}
 
 	// creates the placeholder for the 'overlaid' workbench mode
-	public synchronized String createOverlaidPlaceholderImage(byte[] documentBytes) {
+	public synchronized String createOverlaidPlaceholderImage(final byte[] documentBytes) {
 		if (cachedDocumentBytes != documentBytes)
 			return null;
 		
 		if (documentPreviewsCache == null || documentPreviewsCache.getSize() < 1)
 			return null;
 
-		final int height = documentPreviewsCache.getMostFrequentPageHeight();
-		final int width = documentPreviewsCache.getMaxPageWidthScaled(height);
+		final var height = documentPreviewsCache.getMostFrequentPageHeight();
+		final var width = documentPreviewsCache.getMaxPageWidthScaled(height);
 
-		final BufferedImage previewLoadingImage = utils.createPagePreviewLoadingImage(width, height,
+		final var previewLoadingImage = utils.createPagePreviewLoadingImage(width, height,
 				utils.getPreviewLoadingImage());
 
 		String result = "";
-		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+		try (final var baos = new ByteArrayOutputStream()) {
 			ImageIO.write(previewLoadingImage, "png", baos);
 			result = utils.generateImageDataPng(baos);
 		} catch (IOException e) {
@@ -151,7 +150,7 @@ public class DocumentPreviewService {
 	}
 
 	// overlays the actual preview images
-	public synchronized String overlayPageImages(byte[] documentBytes) throws IOException {
+	public synchronized String overlayPageImages(final byte[] documentBytes) throws IOException {
 		if (cachedDocumentBytes != documentBytes || documentPreviewsCache == null)
 			return null;
 		
@@ -161,18 +160,18 @@ public class DocumentPreviewService {
 		if (documentPreviewsCache == null || documentPreviewsCache.getSize() < 1)
 			return null;
 
-		final AlphaComposite acOpaque = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f);
-		final AlphaComposite acAlmostTransparent = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.1f);
+		final var acOpaque = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f);
+		final var acAlmostTransparent = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.1f);
 
 		BufferedImage currentPageImage = null;
 		SeeThroughImageWrapper currentPageImageWrapper = null;
 
 		// getting max width & height
-		final int canvasHeight = documentPreviewsCache.getMostFrequentPageHeight();
-		final int canvasWidth = documentPreviewsCache.getMaxPageWidthScaled(canvasHeight);
+		final var canvasHeight = documentPreviewsCache.getMostFrequentPageHeight();
+		final var canvasWidth = documentPreviewsCache.getMaxPageWidthScaled(canvasHeight);
 
 		// setting the canvas size
-		BufferedImage overlaid = new BufferedImage(canvasWidth, canvasHeight, BufferedImage.TYPE_INT_ARGB);
+		final var overlaid = new BufferedImage(canvasWidth, canvasHeight, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = overlaid.createGraphics();
 
 		// adding the images
@@ -201,7 +200,7 @@ public class DocumentPreviewService {
 
 		// create a blank white page the size of overlaid
 		// and copy overlaid on top of it so we have a white background
-		final BufferedImage backgroundImage = new BufferedImage(overlaid.getWidth(), overlaid.getHeight(),
+		final var backgroundImage = new BufferedImage(overlaid.getWidth(), overlaid.getHeight(),
 				BufferedImage.TYPE_INT_ARGB);
 		g = backgroundImage.createGraphics();
 		g.setColor(Color.WHITE);
@@ -210,7 +209,7 @@ public class DocumentPreviewService {
 
 		g.dispose();
 
-		try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+		try (final var baos = new ByteArrayOutputStream()) {
 			ImageIO.write(backgroundImage, "png", baos);
 			documentPreviewsCache.setImagesOverlaid(utils.generateImageDataPng(baos));
 		} catch (IOException e) {
@@ -224,13 +223,13 @@ public class DocumentPreviewService {
 		return documentPreviewsCache.getImagesOverlaid();
 	}
 
-	private synchronized void scheduleCacheClear(int delayInMins) {
+	private synchronized void scheduleCacheClear(final int delayInMins) {
 		if (timer != null)
 			timer.cancel();
 		
 		timer = new Timer(true);
 
-		final Timer scheduledTimer = this.timer;
+		final var scheduledTimer = this.timer;
 		final TimerTask task = new TimerTask() {
 			public void run() {
 			synchronized (DocumentPreviewService.this) {

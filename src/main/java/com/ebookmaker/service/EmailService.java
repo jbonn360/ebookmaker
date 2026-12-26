@@ -12,8 +12,8 @@ public class EmailService {
 	@Autowired
 	private JavaMailSender emailSender;
 
-	public void sendSimpleMessage(String to, String subject, String body, @Nullable String from) throws MailException {
-		final SimpleMailMessage message = new SimpleMailMessage();
+	public void sendSimpleMessage(final String to, final String subject, final String body, final @Nullable String from) throws MailException {
+		final var message = new SimpleMailMessage();
 
 		message.setTo(to);
 		message.setSubject(subject);

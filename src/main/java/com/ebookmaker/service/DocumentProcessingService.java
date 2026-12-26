@@ -3,8 +3,6 @@ package com.ebookmaker.service;
 import java.awt.geom.AffineTransform;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,7 +19,6 @@ import org.springframework.stereotype.Service;
 
 import com.ebookmaker.model.BookPage;
 import com.ebookmaker.model.CroppedPage;
-import com.ebookmaker.model.ScreenSize;
 import com.ebookmaker.model.ViewPort;
 import com.ebookmaker.model.WorkbenchData;
 import com.ebookmaker.utils.Utils;
@@ -32,24 +29,24 @@ public class DocumentProcessingService {
 	
 
 	@Autowired
-	public DocumentProcessingService(Utils utils) throws IOException {
+	public DocumentProcessingService(final Utils utils) throws IOException {
 		this.utils = utils;
 	}
 
-	public byte[] processDocument(byte[] documentBytes, WorkbenchData data) throws IOException {
-		try (PDDocument source = PDDocument.load(documentBytes)) {
+	public byte[] processDocument(final byte[] documentBytes, final WorkbenchData data) throws IOException {
+		try (final var source = PDDocument.load(documentBytes)) {
 			return processDocument(source, data);
 		}
 	}
 
-	private byte[] processDocument(PDDocument source, WorkbenchData data) throws IOException {
+	private byte[] processDocument(final PDDocument source, final WorkbenchData data) throws IOException {
 		final List<PDPage> pages = new ArrayList<PDPage>();
 		source.getDocumentCatalog().getPages().forEach(pages::add);
 
-		final ScreenSize screenSize = data.getScreenSize();
+		final var screenSize = data.getScreenSize();
 
-		final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-		final PDDocument target = new PDDocument();
+		final var byteArrayOutputStream = new ByteArrayOutputStream();
+		final var target = new PDDocument();
 
 		PDPageContentStream contentStream = null;
 
@@ -73,7 +70,7 @@ public class DocumentProcessingService {
 					target.addPage(backgroundPage);
 
 					// System.out.println("Page " + (i + 1));
-					final PDFormXObject contentPage = importAsXObject(target, curPdfPage);
+					final var contentPage = importAsXObject(target, curPdfPage);
 
 					backgroundPage.getResources().add(contentPage, "X");
 
@@ -114,16 +111,16 @@ public class DocumentProcessingService {
 		return utils.getFilenameForDownload(fileName, deviceName);
 	}
 
-	private PDFormXObject importAsXObject(PDDocument target, PDPage page) throws IOException {
-		final InputStream is = page.getContents();
+	private PDFormXObject importAsXObject(final PDDocument target, final PDPage page) throws IOException {
+		final var is = page.getContents();
 		if (is != null) {
-			final PDFormXObject xobject = new PDFormXObject(target);
+			final var xobject = new PDFormXObject(target);
 
 			// check if pdf page has a rotation value and rotate it if so
 			if (page.getRotation() != 0)
 				xobject.setMatrix(buildPdfPageManipulationsMatrix(page));
 
-			OutputStream os = xobject.getStream().createOutputStream();
+			final var os = xobject.getStream().createOutputStream();
 			try {
 				IOUtils.copy(is, os);
 			} finally {
@@ -140,52 +137,52 @@ public class DocumentProcessingService {
 	}
 
 	// builds a matrix reflecting any pdf page manipulations present in the document
-	private AffineTransform buildPdfPageManipulationsMatrix(PDPage page) {
-		final AffineTransform at = new AffineTransform();
+	private AffineTransform buildPdfPageManipulationsMatrix(final PDPage page) {
+		final var at = new AffineTransform();
 
 		// apply any pdf page rotation
-		float width = page.getCropBox().getWidth();
-		float height = page.getCropBox().getHeight();
-		float centerX = width / 2;
-		float centerY = height / 2;
+		final var width = page.getCropBox().getWidth();
+		final var height = page.getCropBox().getHeight();
+		final var centerX = width / 2;
+		final var centerY = height / 2;
 		at.translate(centerX, centerY);
 		at.rotate(Math.toRadians(-page.getRotation()));
 		at.translate(-centerX, -centerY);
 
 		// realign to source on bottom left corner if rotation was done
-		float heightWidthDiffHalf = (height - width) / 2;
+		final var heightWidthDiffHalf = (height - width) / 2;
 		if (page.getRotation() % 360 == 90)
 			at.translate(heightWidthDiffHalf, heightWidthDiffHalf);
 		else if (page.getRotation() % 360 == 270)
 			at.translate(-heightWidthDiffHalf, -heightWidthDiffHalf);
 
 		// cater for any offset cropbox (not at source)
-		float lowerLeftX = page.getCropBox().getLowerLeftX();
-		float lowerLeftY = page.getCropBox().getLowerLeftY();
+		final var lowerLeftX = page.getCropBox().getLowerLeftX();
+		final var lowerLeftY = page.getCropBox().getLowerLeftY();
 		at.translate(-lowerLeftX, -lowerLeftY);
 
 		return at;
 	}
 
-	private void performTransformations(ViewPort viewPort, BookPage page, CroppedPage currentCrop, float screenWidth,
-			float screenHeight, PDPageContentStream contentStream, float contentPageWidth, float contentPageHeight)
+	private void performTransformations(final ViewPort viewPort, final BookPage page, final CroppedPage currentCrop, final float screenWidth,
+			final float screenHeight, final PDPageContentStream contentStream, final float contentPageWidth, final float contentPageHeight)
 			throws IOException {
 		// the scaling factor to go from workbench viewport size to device screen size
-		float workbenchScalingFactor = getWorkbenchToDeviceScalingFactor(screenWidth, viewPort.getWidth());
+		final var workbenchScalingFactor = getWorkbenchToDeviceScalingFactor(screenWidth, viewPort.getWidth());
 
 		// scale
-		float scaleX = getScale(page.getWidth(), currentCrop.getScaleX(), workbenchScalingFactor, contentPageWidth);
-		float scaleY = getScale(page.getHeight(), currentCrop.getScaleY(), workbenchScalingFactor, contentPageHeight);
+		final var scaleX = getScale(page.getWidth(), currentCrop.getScaleX(), workbenchScalingFactor, contentPageWidth);
+		final var scaleY = getScale(page.getHeight(), currentCrop.getScaleY(), workbenchScalingFactor, contentPageHeight);
 
 		// position
-		float translateX = getTranslateX(viewPort.getX(), currentCrop.getX(), workbenchScalingFactor);
-		float translateY = getTranslateY(viewPort.getY(), currentCrop.getY(), screenHeight, contentPageHeight, scaleY,
+		final var translateX = getTranslateX(viewPort.getX(), currentCrop.getX(), workbenchScalingFactor);
+		final var translateY = getTranslateY(viewPort.getY(), currentCrop.getY(), screenHeight, contentPageHeight, scaleY,
 				workbenchScalingFactor);
 
 		// rotation
 		// rotate page from the top left corner (like Konva does)
-		float rotateCenterX = translateX;
-		float rotateCenterY = getTranslateY(viewPort.getY(), currentCrop.getY(), screenHeight, 0, scaleY,
+		final var rotateCenterX = translateX;
+		final var rotateCenterY = getTranslateY(viewPort.getY(), currentCrop.getY(), screenHeight, 0, scaleY,
 				workbenchScalingFactor); // get top left of page as page height is set to 0
 
 		// --------------------------------------------------------------------------------
@@ -216,37 +213,37 @@ public class DocumentProcessingService {
 //		contentStream.fill();
 //	}
 
-	private float getScale(float previewPageSize, float previewPageScale, float workbenchScalingFactor,
-			float documentPageSize) {
-		float pageWidth = previewPageSize * previewPageScale * workbenchScalingFactor;
-		float scaleX = pageWidth / documentPageSize;
+	private float getScale(final float previewPageSize, final float previewPageScale, final float workbenchScalingFactor,
+			final float documentPageSize) {
+		final var pageWidth = previewPageSize * previewPageScale * workbenchScalingFactor;
+		final var scaleX = pageWidth / documentPageSize;
 
 		return scaleX;
 	}
 
 	// get the y position relative to the viewport
 	// also convert Y position from being top-left-based to bottom-left-based
-	private float getTranslateY(float viewportY, float pageY, float screenHeight, float pdfPageHeight, float scaleY,
-			float workbenchScaleFactor) {
-		float viewportRelativePosY = pageY - viewportY;
-		float viewportRelativePosYScaled = viewportRelativePosY * workbenchScaleFactor;
+	private float getTranslateY(final float viewportY, final float pageY, final float screenHeight, final float pdfPageHeight, final float scaleY,
+			final float workbenchScaleFactor) {
+		final var viewportRelativePosY = pageY - viewportY;
+		final var viewportRelativePosYScaled = viewportRelativePosY * workbenchScaleFactor;
 
-		float pdfPageHeightScaled = pdfPageHeight * scaleY;
+		final var pdfPageHeightScaled = pdfPageHeight * scaleY;
 
-		float bottomLeftBasedPosY = screenHeight - (viewportRelativePosYScaled + pdfPageHeightScaled);
+		final var bottomLeftBasedPosY = screenHeight - (viewportRelativePosYScaled + pdfPageHeightScaled);
 
 		return bottomLeftBasedPosY;
 	}
 
 	// get x position relative to the viewport
-	private float getTranslateX(float viewportX, float pageX, float workbenchScaleFactor) {
-		float viewportRelativePosX = pageX - viewportX;
+	private float getTranslateX(final float viewportX, final float pageX, final float workbenchScaleFactor) {
+		final var viewportRelativePosX = pageX - viewportX;
 		return viewportRelativePosX * workbenchScaleFactor;
 	}
 
-	private float getWorkbenchToDeviceScalingFactor(float screenSize, float viewPortPreviewSize) {
+	private float getWorkbenchToDeviceScalingFactor(final float screenSize, final float viewPortPreviewSize) {
 		// get the scale ratio of the preview viewport size to device screen size
-		float viewportToScreenScaleFactor = screenSize / viewPortPreviewSize;
+		final var viewportToScreenScaleFactor = screenSize / viewPortPreviewSize;
 
 		return viewportToScreenScaleFactor;
 	}

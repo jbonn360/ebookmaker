@@ -20,19 +20,19 @@ public class FeedbackController {
 	private final Utils utils;
 
 	@Autowired
-	public FeedbackController(FeedbackService feedbackService, Utils utils) {
+	public FeedbackController(final FeedbackService feedbackService, final Utils utils) {
 		this.feedbackService = feedbackService;
 		this.utils = utils;
 	}
 
 	@PostMapping(path = "/feedback")
 	@ResponseBody
-	public boolean submitFeedback(@RequestParam("email") String email, @RequestParam("message") String message,
-			HttpServletRequest request) {
-		final String ipAddress = utils.getClientIp(request);
+	public boolean submitFeedback(final @RequestParam("email") String email, final @RequestParam("message") String message,
+			final HttpServletRequest request) {
+		final var ipAddress = utils.getClientIp(request);
 		
 		if(!ipAddress.isEmpty()) {
-			final Timestamp now = new Timestamp(System.currentTimeMillis());
+			final var now = new Timestamp(System.currentTimeMillis());
 			return feedbackService.processFeedback(new FeedbackSubmission(email, message, now), ipAddress);			
 		}
 		else

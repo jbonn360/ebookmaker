@@ -29,7 +29,7 @@ public class FeedbackSubmission {
 	@NotNull
 	private Timestamp dateTimeSubmitted;
 
-	public FeedbackSubmission(String emailAddress, String message, Timestamp dateTimeSubmitted) {
+	public FeedbackSubmission(final String emailAddress, final String message, final Timestamp dateTimeSubmitted) {
 		super();
 		this.emailAddress = emailAddress;
 		this.message = message;

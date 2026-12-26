@@ -14,7 +14,6 @@ import com.ebookmaker.model.DownloadData;
 import com.ebookmaker.model.Session;
 import com.ebookmaker.model.SessionData;
 import com.ebookmaker.model.WorkbenchData;
-import com.ebookmaker.model.WorkbenchMode;
 import com.ebookmaker.repository.DownloadDataRepository;
 import com.ebookmaker.repository.SessionDataRepository;
 import com.ebookmaker.repository.SessionRepository;
@@ -31,9 +30,9 @@ public class AnalyticsService {
 	private final WorkbenchModeRepository workbenchModeRepo;
 
 	@Autowired
-	public AnalyticsService(SessionRepository sessionRepo, SessionDataRepository sessionDataRepo,
-			StandardDeviceRepository deviceRepo, DeviceInfoService deviceInfoService,
-			DownloadDataRepository downloadDataRepo, WorkbenchModeRepository workbenchModeRepo) {
+	public AnalyticsService(final SessionRepository sessionRepo, final SessionDataRepository sessionDataRepo,
+			final StandardDeviceRepository deviceRepo, final DeviceInfoService deviceInfoService,
+			final DownloadDataRepository downloadDataRepo, final WorkbenchModeRepository workbenchModeRepo) {
 		this.sessionRepo = sessionRepo;
 		this.sessionDataRepo = sessionDataRepo;
 		this.deviceInfoService = deviceInfoService;
@@ -41,45 +40,43 @@ public class AnalyticsService {
 		this.workbenchModeRepo = workbenchModeRepo;
 	}
 
-	public int logInitialSessionObject(Timestamp startTime) {
-		Session session = new Session(startTime);
+	public int logInitialSessionObject(final Timestamp startTime) {
+		final var session = new Session(startTime);
 
 		return sessionRepo.save(session).getId();
 	}
 
 	@Transactional
-	public void logUploadSessionData(int containerSessionId, Timestamp uploadTime, int pages, long bookSizeBytes,
-			Device device, final HttpSession httpSession) {
-		final Session session = sessionRepo.findById(containerSessionId).get();
+	public void logUploadSessionData(final int containerSessionId, final Timestamp uploadTime, final int pages, final long bookSizeBytes,
+			final Device device, final HttpSession httpSession) {
+		final var session = sessionRepo.findById(containerSessionId).get();
 
-		if (device.isCustomDevice())
-			device = deviceInfoService.persistOrLoadCustomDeviceInstance((CustomDevice) device);
-
-		SessionData sessionData = new SessionData(device, pages, bookSizeBytes, uploadTime, session);
-		sessionData = sessionDataRepo.save(sessionData);
+		final var resolvedDevice = device.isCustomDevice()
+				? deviceInfoService.persistOrLoadCustomDeviceInstance((CustomDevice) device) : device;
+		final var sessionData = sessionDataRepo.save(new SessionData(resolvedDevice, pages, bookSizeBytes, uploadTime, session));
 
 		httpSession.setAttribute(SessionParams.ANALYTICS_SESSION_ID, sessionData.getId());
 	}
 	
-	public void logWorkbenchOpenTime(int sessionDataId, final Timestamp openTime) {
-		final SessionData sessionData = sessionDataRepo.findById(sessionDataId).get();
+	public void logWorkbenchOpenTime(final int sessionDataId, final Timestamp openTime) {
+		final var sessionData = sessionDataRepo.findById(sessionDataId).get();
 		
 		sessionData.setWorkbenchOpenTime(openTime);
 		sessionDataRepo.save(sessionData);
 	}
 
 	@Transactional
-	public void logDownloadSessionData(WorkbenchData workbenchData, Timestamp timestamp, HttpSession httpsSession) {
-		int sessionId = (int) httpsSession.getAttribute(SessionParams.ANALYTICS_SESSION_ID);
+	public void logDownloadSessionData(final WorkbenchData workbenchData, final Timestamp timestamp, final HttpSession httpsSession) {
+		final var sessionId = (int) httpsSession.getAttribute(SessionParams.ANALYTICS_SESSION_ID);
 		
-		final SessionData session = sessionDataRepo.findById(sessionId).get();
-		final WorkbenchMode workbenchMode = workbenchModeRepo.findByNameIgnoreCase(workbenchData.getWorkbenchMode());
+		final var session = sessionDataRepo.findById(sessionId).get();
+		final var workbenchMode = workbenchModeRepo.findByNameIgnoreCase(workbenchData.getWorkbenchMode());
 
 		DownloadData downloadData = new DownloadData(workbenchMode, session, timestamp, workbenchData.getNumberOfCropsTaken());
 		downloadData = downloadDataRepo.save(downloadData);
 	}
 
-	public int getOrCreateSessionIdIfNotExist(HttpSession session) {
+	public int getOrCreateSessionIdIfNotExist(final HttpSession session) {
 		int sessionId = -1;
 
 		if (session.getAttribute(SessionParams.ANALYTICS_CONTAINER_SESSION_ID) == null) {

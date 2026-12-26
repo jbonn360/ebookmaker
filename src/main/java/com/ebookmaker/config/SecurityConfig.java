@@ -45,8 +45,8 @@ public class SecurityConfig {
 	private String tlsKeyStoreType;
 
 	@Autowired
-	public SecurityConfig(@Nullable @Value("${server.ssl.key-store:#{null}}") String tlsKeyStoreURL,
-			ResourceLoader resourceLoader) {
+	public SecurityConfig(final @Nullable @Value("${server.ssl.key-store:#{null}}") String tlsKeyStoreURL,
+			final ResourceLoader resourceLoader) {
 		this.resourceLoader = resourceLoader;
 
 		if (tlsKeyStoreURL != null)
@@ -72,10 +72,10 @@ public class SecurityConfig {
 
 			tomcat = new TomcatServletWebServerFactory() {
 				@Override
-				protected void postProcessContext(Context context) {
-					SecurityConstraint securityConstraint = new SecurityConstraint();
+				protected void postProcessContext(final Context context) {
+					final var securityConstraint = new SecurityConstraint();
 					securityConstraint.setUserConstraint("CONFIDENTIAL");
-					SecurityCollection collection = new SecurityCollection();
+					final var collection = new SecurityCollection();
 					collection.addPattern("/*");
 					securityConstraint.addCollection(collection);
 					context.addConstraint(securityConstraint);
@@ -90,7 +90,7 @@ public class SecurityConfig {
 	}
 
 	private Connector createHTTPConnector() {
-		final Connector httpConnector = new Connector("org.apache.coyote.http11.Http11NioProtocol");
+		final var httpConnector = new Connector("org.apache.coyote.http11.Http11NioProtocol");
 
 		httpConnector.setScheme("http");
 		httpConnector.setPort(tomcatConnectorPort);
@@ -101,7 +101,7 @@ public class SecurityConfig {
 	}
 
 	private Connector createHTTPSRedirectConnector() {
-		final Connector redirectConnector = new Connector("org.apache.coyote.http11.Http11NioProtocol");
+		final var redirectConnector = new Connector("org.apache.coyote.http11.Http11NioProtocol");
 
 		redirectConnector.setScheme("http");
 		redirectConnector.setPort(tomcatConnectorPort);
@@ -112,8 +112,8 @@ public class SecurityConfig {
 	}
 
 	private Connector createHTTPSConnector() {
-		final Connector httpsConnector = new Connector("org.apache.coyote.http11.Http11NioProtocol");
-		final Http11NioProtocol protocol = (Http11NioProtocol) httpsConnector.getProtocolHandler();
+		final var httpsConnector = new Connector("org.apache.coyote.http11.Http11NioProtocol");
+		final var protocol = (Http11NioProtocol) httpsConnector.getProtocolHandler();
 
 		httpsConnector.setScheme("https");
 		httpsConnector.setSecure(true);
@@ -127,7 +127,7 @@ public class SecurityConfig {
 		return httpsConnector;
 	}
 
-	private String processTLSKeystoreDirectory(String url) {
+	private String processTLSKeystoreDirectory(final String url) {
 		String result = url;
 
 		if (!new File(url).isAbsolute()) {

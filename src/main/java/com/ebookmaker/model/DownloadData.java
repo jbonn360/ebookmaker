@@ -24,7 +24,7 @@ public class DownloadData {
 	
 	private int cropsTaken;
 
-	public DownloadData(WorkbenchMode workbenchMode, SessionData sessionData, Timestamp time, int cropsTaken) {
+	public DownloadData(final WorkbenchMode workbenchMode, final SessionData sessionData, final Timestamp time, final int cropsTaken) {
 		this.workbenchMode = workbenchMode;
 		this.sessionData = sessionData;
 		this.time = time;
