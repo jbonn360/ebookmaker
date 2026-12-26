@@ -71,6 +71,7 @@ class DocumentUploadServiceTest {
         final var file = mock(MultipartFile.class);
         final var request = mock(HttpServletRequest.class);
         final var analytics = mock(AnalyticsService.class);
+        
         when(file.getBytes()).thenReturn(new byte[] { 1, 2, 3 });
 
         assertThrows(IOException.class, () -> new DocumentUploadService(analytics)
