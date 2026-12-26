@@ -31,6 +31,7 @@ class WorkbenchDocumentTest {
         final var first = pdf(1);
         final var second = pdf(2);
         final var previews = new DocumentPreviewService(new Utils());
+        
         try {
             assertEquals(1, previews.getDocumentPagesImageData(first, (short) 16, null, null, false, false).size());
             assertEquals(2, previews.getDocumentPagesImageData(second, (short) 16, null, null, false, false).size());
@@ -54,6 +55,7 @@ class WorkbenchDocumentTest {
                 List.of(page), 0, List.of(), new ScreenSize((short) 100, (short) 100));
         final var service = new DocumentProcessingService(new Utils());
         final var executor = Executors.newFixedThreadPool(2);
+        
         try {
             final List<Callable<byte[]>> jobs = new ArrayList<>();
             for (int i = 0; i < 4; i++) jobs.add(() -> service.processDocument(input, data));

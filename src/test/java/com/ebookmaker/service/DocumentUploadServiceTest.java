@@ -31,17 +31,20 @@ class DocumentUploadServiceTest {
     @Test
     void storesDocumentAndLogsUpload() throws Exception {
         final var bytes = new ByteArrayOutputStream();
+        
         try (final var pdf = new PDDocument()) {
             pdf.addPage(new PDPage());
             pdf.addPage(new PDPage());
             pdf.save(bytes);
         }
+        
         final var content = bytes.toByteArray();
         final var file = mock(MultipartFile.class);
         final var device = mock(Device.class);
         final var request = mock(HttpServletRequest.class);
         final var session = mock(HttpSession.class);
         final var analytics = mock(AnalyticsService.class);
+        
         when(file.getBytes()).thenReturn(content);
         when(file.getOriginalFilename()).thenReturn("book.pdf");
         when(file.getSize()).thenReturn((long) content.length);
@@ -51,6 +54,7 @@ class DocumentUploadServiceTest {
         new DocumentUploadService(analytics).prepareUpload(file, device, request);
 
         final var document = ArgumentCaptor.forClass(PdfDocument.class);
+        
         verify(session).setAttribute(eq(SessionParams.PDF_DOCUMENT), document.capture());
         assertArrayEquals(content, document.getValue().getBytearray());
         assertEquals("book.pdf", document.getValue().getFileName());

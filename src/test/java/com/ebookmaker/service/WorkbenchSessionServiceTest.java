@@ -22,6 +22,7 @@ import com.ebookmaker.utils.SessionParams;
 import com.ebookmaker.utils.Utils;
 
 class WorkbenchSessionServiceTest {
+    
     private final AnalyticsService analytics = mock(AnalyticsService.class);
     private final DocumentPreviewService previews = mock(DocumentPreviewService.class);
     private final HttpSession session = mock(HttpSession.class);
@@ -41,6 +42,7 @@ class WorkbenchSessionServiceTest {
 
         assertEquals(List.of("page"), attributes.get("pages"));
         assertEquals("overlay", attributes.get("overlaid"));
+        
         verify(session).setAttribute(SessionParams.WORKBENCH_PROGRESS, null);
         verify(session).setAttribute(SessionParams.IS_NEW_BOOK, false);
         verify(analytics).logWorkbenchOpenTime(eq(17), any(Timestamp.class));

@@ -31,6 +31,7 @@ class WorkbenchDownloadServiceTest {
         final var input = new byte[] { 1, 2 };
         final var output = new byte[] { 3, 4 };
         final var document = new PdfDocument(input, "book.pdf", input.length, 1);
+        
         when(device.getName()).thenReturn("Reader");
         when(documents.processDocument(eq(input), any(WorkbenchData.class))).thenReturn(output);
         when(documents.getDocumentNameForDownload("Reader", "book.pdf")).thenReturn("reader-book.pdf");
