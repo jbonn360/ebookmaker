@@ -8,6 +8,7 @@
     <link rel="icon" type="image/x-icon" th:href="@{/img/favicon.ico}" href="/img/favicon.ico">
     <link rel="stylesheet" th:href="@{/css/portfolio.css}" href="/css/portfolio.css">
     <link rel="stylesheet" th:href="@{/css/site-header.css}" href="/css/site-header.css">
+<link rel="stylesheet" th:href="@{/css/site-footer.css}" href="/css/site-footer.css" />
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -23,8 +24,8 @@
                          src="/img/portfolio/justin-bonnici.jpg" alt="Portrait of Justin Bonnici"
                          width="800" height="800">
                 </div>
-                <p class="hero-role">Software engineer</p>
-                <p class="hero-description">I have over 10 years of software engineering experience building backend services and web applications. eBookMaker is a personal project that brings together Java, document processing and an interactive browser workbench.</p>
+                <p class="hero-role">Software Engineer</p>
+                <p class="hero-description">I have over 10 years of software engineering experience building backend services and web applications. eBookMaker is a personal project that brings together Java, document processing, and an interactive browser workbench.</p>
                 <div class="actions">
                     <a class="button button-primary" href="#project">Explore the project <span aria-hidden="true">↓</span></a>
                     <a class="button button-secondary" href="https://github.com/jbonn360">GitHub <span aria-hidden="true">↗</span></a>
@@ -62,7 +63,7 @@
 
         <section id="project" class="section section-project">
             <div class="shell">
-                <p class="eyebrow"><span class="section-index">01</span> Selected project</p>
+                <p class="eyebrow"><span class="section-index">01</span> Project Overview</p>
                 <div class="project-grid">
                     <div>
                         <h2>eBookMaker</h2>
@@ -71,7 +72,7 @@
                     <div class="project-detail">
                         <p>Large page margins and fixed layouts can make PDFs difficult to read on small screens. eBookMaker lets readers choose a device size, adjust crops and rotation, and export a PDF sized for that display.</p>
                         <ul class="tags" aria-label="Project technologies">
-                            <li>Java</li><li>Spring Boot</li><li>PDFBox</li><li>JavaScript</li><li>MariaDB</li><li>Flyway</li>
+                            <li>Java</li><li>Spring Boot</li><li>MariaDB</li><li>Flyway</li><li>jOOQ</li><li>PDFBox</li><li>JavaScript</li>
                         </ul>
                         <a class="text-link" th:href="@{/}" href="/">Try eBookMaker <span aria-hidden="true">↗</span></a>
                     </div>
@@ -114,11 +115,8 @@
             </div>
         </section>
     </main>
-    <footer class="portfolio-footer">
-        <div class="shell footer-inner">
-            <span>Justin Bonnici · Engineering portfolio</span>
-            <a th:href="@{/}" href="/">Back to eBookMaker</a>
-        </div>
+    <footer class="site-footer">
+        <span>© 2027 - eBookMaker.io | <a th:href="@{/attribution}" href="/attribution">Attribution</a></span>
     </footer>
 </body>
 </html>

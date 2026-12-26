@@ -1525,11 +1525,29 @@ body.home-page #homeContentContainer .about-section::before {
 }
 
 /* Homepage content width follows the portfolio. */
+body.home-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
 body.home-page #mainContainer {
+    flex: 1 0 auto;
     width: calc(100% - 64px);
     max-width: 1120px;
-    grid-template-rows: auto auto;
-    margin-top: 0;
+    min-height: 0;
+    grid-template-rows: auto;
+    margin: 0 auto;
+}
+
+body.home-page #mainContainer > main { height: auto; }
+
+body.home-page > .site-footer {
+    border-top: 1px solid rgba(255, 255, 255, .35);
+}
+
+body.home-page #homeContentContainer .about-section::before {
+    border-bottom: 0;
 }
 
 body.home-page #homeContentContainer {

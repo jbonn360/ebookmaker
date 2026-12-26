@@ -26,7 +26,6 @@ a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
 .shell { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
 .skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 5; padding: .6rem 1rem; background: var(--deep); }
 .skip-link:focus { top: 1rem; }
-.portfolio-footer a:hover { color: var(--orange); }
 
 .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(36px, 6vw, 88px); padding-block: clamp(64px, 9vw, 124px); }
 .eyebrow { margin: 0 0 18px; color: var(--cyan); font-family: var(--mono); font-size: .75rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }
@@ -115,20 +114,17 @@ h3 { font-size: 1.3rem; line-height: 1.25; letter-spacing: -.025em; margin-botto
 .note-number { display: block; color: var(--cyan); font: .7rem var(--mono); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 22px; }
 .note p { margin-bottom: 0; font-size: .94rem; }
 .contact-section { background: var(--deep); border-top: 1px solid var(--line); padding-block: 48px; }
-.contact-inner, .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.contact-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
 .contact-inner .eyebrow { margin-bottom: 10px; }
 .contact-inner h2 { font-size: clamp(2rem, 3.5vw, 3rem); margin-bottom: 8px; }
 .contact-inner p { margin-bottom: 0; }
-.portfolio-footer { border-top: 1px solid var(--line); padding-block: 20px; color: var(--muted); font-size: .8rem; }
-.portfolio-footer a { text-underline-offset: 3px; }
-
 @media (max-width: 760px) {
     .shell { width: min(100% - 36px, 560px); }
     .hero, .project-grid, .notes-grid { grid-template-columns: 1fr; }
     .hero { padding-block: 50px; gap: 36px; }
     .project-grid { gap: 8px; }
     .art-body { height: 300px; }
-    .contact-inner, .footer-inner { align-items: flex-start; flex-direction: column; }
+    .contact-inner { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }

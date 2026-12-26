@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="/css/dropzone.min.css"></link>
 <link rel="stylesheet" href="/css/style.css" />
 <link rel="stylesheet" th:href="@{/css/site-header.css}" href="/css/site-header.css" />
+<link rel="stylesheet" th:href="@{/css/site-footer.css}" href="/css/site-footer.css" />
 
 
 </head>
@@ -203,9 +204,9 @@
 				</section>
 			</div>
 		</main>
-		<footer>
-			<span>© 2027 - eBookMaker.io | <a href="attribution">Attribution</a></span>
-		</footer>
 	</div>
+    <footer class="site-footer">
+        <span>© 2027 - eBookMaker.io | <a th:href="@{/attribution}" href="/attribution">Attribution</a></span>
+    </footer>
 </body>
 </html>
