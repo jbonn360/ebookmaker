@@ -1,0 +1,13 @@
+*
+!pom.xml
+!src/
+!src/main/
+!src/main/**
+!deployment/
+!deployment/lightsail/
+!deployment/lightsail/application.properties
+src/main/resources/application.properties
+**/*.pfx
+**/*.p12
+**/*.jks
+**/.env

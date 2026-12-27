@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: ../..
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:mariadb://db:3306/ebookmaker
+      DB_USER: ebookmaker
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in deployment/lightsail/.env}
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8080"
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ebookmaker
+      MARIADB_USER: ebookmaker
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in deployment/lightsail/.env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in deployment/lightsail/.env}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in deployment/lightsail/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:
