@@ -89,6 +89,24 @@ $(function() {
         showWorkflow();
     });
 
+    var featuresLink = document.querySelector('.site-header nav a[href$="#promoContainer"]');
+    var features = document.getElementById("promoContainer");
+
+    if (featuresLink && features) {
+        featuresLink.addEventListener("click", function(event) {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            if (window.location.hash !== "#promoContainer") {
+                window.history.pushState(null, "", "#promoContainer");
+            }
+            var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            features.scrollIntoView({
+                behavior: reducedMotion ? "auto" : "smooth",
+                block: "start"
+            });
+        });
+    }
+
     if (window.location.hash === "#workflowContainer") {
         window.addEventListener("load", showWorkflow);
     }

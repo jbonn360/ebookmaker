@@ -1526,6 +1526,7 @@ body.home-page #homeContentContainer .about-section::before {
 
 /* Homepage content width follows the portfolio. */
 body.home-page {
+    background-color: #102b3c;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
@@ -1592,6 +1593,7 @@ body.home-page #workflowContainer::before {
 }
 
 body.home-page #promoContainer {
+    background-color: #102b3c;
     margin: clamp(32px, 5vw, 72px) 0 0;
 }
 
