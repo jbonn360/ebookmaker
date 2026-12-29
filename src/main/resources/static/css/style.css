@@ -1623,3 +1623,10 @@ body.home-page #promoContainer .promoRow:last-child { margin-bottom: 0; }
 		padding-bottom: 3rem;
 	}
 }
+
+@media (max-width: 426px) {
+    /* Match the upload box's extra 1rem top margin when the newsletter is absent. */
+    body.home-page #homeContentContainer:not(:has(#newsLetterContainer)) #workflowContainer {
+        margin-top: 2.5rem;
+    }
+}
