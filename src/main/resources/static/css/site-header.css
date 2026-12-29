@@ -1,4 +1,5 @@
 /* Shared by the homepage and portfolio. */
+:root { color-scheme: dark; }
 .site-header {
     display: block;
     height: auto;
@@ -60,12 +61,31 @@
 
 @media (max-width: 760px) {
     .site-header-inner {
-        width: min(560px, calc(100% - 36px));
+        width: min(560px, calc(100% - 24px));
         min-height: 64px;
-        flex-wrap: wrap;
-        padding-block: 14px;
+        padding-block: 6px;
+        flex-wrap: nowrap;
+        gap: 6px;
+        box-sizing: border-box;
     }
 
-    .site-header nav { gap: 12px; flex-wrap: wrap; }
-    .site-header nav a { font-size: 12.8px; }
+    .site-header .site-brand {
+        font-size: clamp(16px, 4.7vw, 22px);
+        flex: 0 0 auto;
+    }
+
+    .site-header nav {
+        margin-left: auto;
+        margin-right: 0;
+        justify-content: flex-end;
+        gap: clamp(4px, 1.3vw, 10px);
+        flex-wrap: nowrap;
+    }
+
+    .site-header nav a {
+        font-size: clamp(10px, 2.9vw, 13px);
+        white-space: nowrap;
+    }
+
+    .site-header nav .site-header-action { padding: 4px 5px; }
 }

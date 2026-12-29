@@ -804,7 +804,7 @@ $(function() {
 	}
 
 	function constructViewPortOverlay() {
-		const vpColor = '#122D42';
+		const vpColor = '#102b3c';
 		const vpOpacity = 0.8;
 
 		const vpHeight = (70 / 100) * stage.height();

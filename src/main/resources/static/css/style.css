@@ -1597,6 +1597,8 @@ body.home-page #promoContainer {
     margin: clamp(32px, 5vw, 72px) 0 0;
 }
 
+body.home-page #promoContainer .promoText h3 { color: #b6cad4; }
+
 body.home-page #promoContainer .promoRow:last-child { margin-bottom: 0; }
 
 @media (max-width: 760px) {
@@ -1606,4 +1608,18 @@ body.home-page #promoContainer .promoRow:last-child { margin-bottom: 0; }
         width: calc(100% - 36px);
         max-width: 560px;
     }
+
+    body.home-page #dropBox { margin-bottom: 0; }
+
+	body.home-page #workflowContainer {
+		margin: 1.5rem 0 0;
+		padding-top: 3rem;
+		padding-bottom: 3rem;
+	}
+
+	body.home-page #promoContainer {
+		margin: 0 0 0;
+		padding-top: 3rem;
+		padding-bottom: 3rem;
+	}
 }

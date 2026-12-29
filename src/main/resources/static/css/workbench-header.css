@@ -1,4 +1,6 @@
 /* Keep the workbench canvas below the shared site header. */
+html#workbench, body#workbench { background-color: #102b3c; }
+
 body#workbench {
     display: flex;
     flex-direction: column;
@@ -72,14 +74,22 @@ body#workbench {
 
     #workbench .workbench-header-inner {
         display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
         min-height: 64px;
-        padding-block: 10px;
+        padding-block: 8px;
         gap: 6px;
+    }
+
+    #workbench .workbench-header-inner #headerMid {
+        justify-self: center;
+    }
+
+    #workbench .workbench-header-inner #headerRight {
+        justify-self: end;
     }
 }
 
 @media (max-width: 480px) {
-    #workbench .workbench-header-inner .site-brand { font-size: clamp(15px, 4vw, 22px); }
     #workbench #previewSelect,
     #workbench #headerRight #btnSave { font-size: 11px; padding: 7px 5px; }
 }
